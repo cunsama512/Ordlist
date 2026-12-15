@@ -1,0 +1,15 @@
+# .NET & Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+
+# Local runtime DB & Exports
+Data/
+Backup/
+*.db
+*.db-shm
+*.db-wal
+TestResults/

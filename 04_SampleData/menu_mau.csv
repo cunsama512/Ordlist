@@ -1,0 +1,13 @@
+ItemCode,ItemName,CategoryCode,UnitPrice,Unit,Status
+MC01,Phở Bò Đặc Biệt,MONCHINH,65000,Tô,Available
+MC02,Cơm Tấm Sườn Bì Chả,MONCHINH,55000,Đĩa,Available
+KV01,Gỏi Cuốn Tôm Thịt,KHAIVI,35000,Phần,Available
+DU01,Trà Đào Cam Sả,DOUONG,30000,Ly,Available
+DU02,Cà Phê Sữa Đá,DOUONG,25000,Ly,Available
+KV02,Gỏi Ngó Sen Tôm Thịt,KHAIVI,120000,Đĩa,Available
+KV03,Chả Giò Hải Sản,KHAIVI,95000,Đĩa,Available
+MC03,Gà Ta Hấp Lá Chanh,MONCHINH,280000,Con,Available
+LN01,Lẩu Thái Hải Sản,LAU_NUONG,350000,Nồi,Available
+LN02,Bò Nướng Tảng Sốt Tiêu,LAU_NUONG,240000,Phần,OutOfStock
+DU03,Nước Ép Dưa Hấu,DOUONG,28000,Ly,Available
+TM01,Trái Cây Thập Cẩm,TRANGMIENG,85000,Đĩa,Available

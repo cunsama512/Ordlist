@@ -1,0 +1,177 @@
+{
+  "version": 2,
+  "www": "erdplus.com",
+  "shapes": [
+    {
+      "type": "Table",
+      "details": {
+        "name": "Users",
+        "x": 60,
+        "y": 60,
+        "sort": "automatic",
+        "attributes": [
+          { "names": ["UserId"], "order": 0, "pkMember": true, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 101 },
+          { "names": ["Username"], "order": 1, "pkMember": false, "optional": false, "soloUnique": true, "fk": false, "dataType": "varchar", "dataTypeSize": 50, "id": 102 },
+          { "names": ["PasswordHash"], "order": 2, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 255, "id": 103 },
+          { "names": ["FullName"], "order": 3, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 100, "id": 104 },
+          { "names": ["Role"], "order": 4, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 20, "id": 105 },
+          { "names": ["IsActive"], "order": 5, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 106 }
+        ],
+        "uniqueGroups": [],
+        "id": 1
+      }
+    },
+    {
+      "type": "Table",
+      "details": {
+        "name": "Categories",
+        "x": 60,
+        "y": 330,
+        "sort": "automatic",
+        "attributes": [
+          { "names": ["CategoryId"], "order": 0, "pkMember": true, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 201 },
+          { "names": ["CategoryCode"], "order": 1, "pkMember": false, "optional": false, "soloUnique": true, "fk": false, "dataType": "varchar", "dataTypeSize": 30, "id": 202 },
+          { "names": ["CategoryName"], "order": 2, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 100, "id": 203 },
+          { "names": ["SortOrder"], "order": 3, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 204 }
+        ],
+        "uniqueGroups": [],
+        "id": 2
+      }
+    },
+    {
+      "type": "Table",
+      "details": {
+        "name": "MenuItems",
+        "x": 360,
+        "y": 310,
+        "sort": "automatic",
+        "attributes": [
+          { "names": ["MenuItemId"], "order": 0, "pkMember": true, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 301 },
+          { "names": ["ItemCode"], "order": 1, "pkMember": false, "optional": false, "soloUnique": true, "fk": false, "dataType": "varchar", "dataTypeSize": 30, "id": 302 },
+          { "names": ["ItemName"], "order": 2, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 150, "id": 303 },
+          { "names": ["CategoryId"], "order": 3, "pkMember": false, "optional": false, "soloUnique": false, "fk": true, "dataType": "int", "dataTypeSize": null, "id": 304 },
+          { "names": ["UnitPrice"], "order": 4, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "numeric", "dataTypeSize": null, "id": 305 },
+          { "names": ["Unit"], "order": 5, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 30, "id": 306 },
+          { "names": ["Status"], "order": 6, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 20, "id": 307 },
+          { "names": ["IsDeleted"], "order": 7, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 308 }
+        ],
+        "uniqueGroups": [],
+        "id": 3
+      }
+    },
+    {
+      "type": "Table",
+      "details": {
+        "name": "MenuTemplates",
+        "x": 700,
+        "y": 540,
+        "sort": "automatic",
+        "attributes": [
+          { "names": ["TemplateId"], "order": 0, "pkMember": true, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 401 },
+          { "names": ["TemplateCode"], "order": 1, "pkMember": false, "optional": false, "soloUnique": true, "fk": false, "dataType": "varchar", "dataTypeSize": 30, "id": 402 },
+          { "names": ["TemplateName"], "order": 2, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 150, "id": 403 },
+          { "names": ["Description"], "order": 3, "pkMember": false, "optional": true, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 300, "id": 404 },
+          { "names": ["DefaultNote"], "order": 4, "pkMember": false, "optional": true, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 300, "id": 405 },
+          { "names": ["IsActive"], "order": 5, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 406 }
+        ],
+        "uniqueGroups": [],
+        "id": 4
+      }
+    },
+    {
+      "type": "Table",
+      "details": {
+        "name": "MenuTemplateItems",
+        "x": 360,
+        "y": 560,
+        "sort": "automatic",
+        "attributes": [
+          { "names": ["TemplateItemId"], "order": 0, "pkMember": true, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 501 },
+          { "names": ["TemplateId"], "order": 1, "pkMember": false, "optional": false, "soloUnique": false, "fk": true, "dataType": "int", "dataTypeSize": null, "id": 502 },
+          { "names": ["MenuItemId"], "order": 2, "pkMember": false, "optional": false, "soloUnique": false, "fk": true, "dataType": "int", "dataTypeSize": null, "id": 503 },
+          { "names": ["DefaultQuantity"], "order": 3, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 504 },
+          { "names": ["DefaultNote"], "order": 4, "pkMember": false, "optional": true, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 255, "id": 505 }
+        ],
+        "uniqueGroups": [],
+        "id": 5
+      }
+    },
+    {
+      "type": "Table",
+      "details": {
+        "name": "Orders",
+        "x": 700,
+        "y": 40,
+        "sort": "automatic",
+        "attributes": [
+          { "names": ["OrderId"], "order": 0, "pkMember": true, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 601 },
+          { "names": ["OrderCode"], "order": 1, "pkMember": false, "optional": false, "soloUnique": true, "fk": false, "dataType": "varchar", "dataTypeSize": 40, "id": 602 },
+          { "names": ["CustomerName"], "order": 2, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 120, "id": 603 },
+          { "names": ["TableOrAddress"], "order": 3, "pkMember": false, "optional": true, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 200, "id": 604 },
+          { "names": ["OrderDate"], "order": 4, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "date", "dataTypeSize": null, "id": 605 },
+          { "names": ["TemplateId"], "order": 5, "pkMember": false, "optional": true, "soloUnique": false, "fk": true, "dataType": "int", "dataTypeSize": null, "id": 606 },
+          { "names": ["UserId"], "order": 6, "pkMember": false, "optional": false, "soloUnique": false, "fk": true, "dataType": "int", "dataTypeSize": null, "id": 607 },
+          { "names": ["Subtotal"], "order": 7, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "numeric", "dataTypeSize": null, "id": 608 },
+          { "names": ["DiscountAmount"], "order": 8, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "numeric", "dataTypeSize": null, "id": 609 },
+          { "names": ["Surcharge"], "order": 9, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "numeric", "dataTypeSize": null, "id": 610 },
+          { "names": ["VatAmount"], "order": 10, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "numeric", "dataTypeSize": null, "id": 611 },
+          { "names": ["GrandTotal"], "order": 11, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "numeric", "dataTypeSize": null, "id": 612 },
+          { "names": ["Status"], "order": 12, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 20, "id": 613 }
+        ],
+        "uniqueGroups": [],
+        "id": 6
+      }
+    },
+    {
+      "type": "Table",
+      "details": {
+        "name": "OrderItems",
+        "x": 360,
+        "y": 40,
+        "sort": "automatic",
+        "attributes": [
+          { "names": ["OrderItemId"], "order": 0, "pkMember": true, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 701 },
+          { "names": ["OrderId"], "order": 1, "pkMember": false, "optional": false, "soloUnique": false, "fk": true, "dataType": "int", "dataTypeSize": null, "id": 702 },
+          { "names": ["MenuItemId"], "order": 2, "pkMember": false, "optional": true, "soloUnique": false, "fk": true, "dataType": "int", "dataTypeSize": null, "id": 703 },
+          { "names": ["ItemNameSnapshot"], "order": 3, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 150, "id": 704 },
+          { "names": ["UnitPriceSnapshot"], "order": 4, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "numeric", "dataTypeSize": null, "id": 705 },
+          { "names": ["Quantity"], "order": 5, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 706 },
+          { "names": ["LineTotal"], "order": 6, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "numeric", "dataTypeSize": null, "id": 707 },
+          { "names": ["ItemNote"], "order": 7, "pkMember": false, "optional": true, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 255, "id": 708 }
+        ],
+        "uniqueGroups": [],
+        "id": 7
+      }
+    },
+    {
+      "type": "Table",
+      "details": {
+        "name": "StoreSettings",
+        "x": 60,
+        "y": 560,
+        "sort": "automatic",
+        "attributes": [
+          { "names": ["SettingId"], "order": 0, "pkMember": true, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 801 },
+          { "names": ["StoreName"], "order": 1, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 150, "id": 802 },
+          { "names": ["Address"], "order": 2, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 300, "id": 803 },
+          { "names": ["Phone"], "order": 3, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 30, "id": 804 },
+          { "names": ["DocxTemplatePath"], "order": 4, "pkMember": false, "optional": true, "soloUnique": false, "fk": false, "dataType": "varchar", "dataTypeSize": 500, "id": 805 },
+          { "names": ["DefaultVatPercent"], "order": 5, "pkMember": false, "optional": false, "soloUnique": false, "fk": false, "dataType": "numeric", "dataTypeSize": null, "id": 806 }
+        ],
+        "uniqueGroups": [],
+        "id": 8
+      }
+    }
+  ],
+  "connectors": [
+    { "type": "TableConnector", "details": { "id": 901, "fkAttributeId": 304 }, "source": 2, "destination": 3 },
+    { "type": "TableConnector", "details": { "id": 902, "fkAttributeId": 502 }, "source": 4, "destination": 5 },
+    { "type": "TableConnector", "details": { "id": 903, "fkAttributeId": 503 }, "source": 3, "destination": 5 },
+    { "type": "TableConnector", "details": { "id": 904, "fkAttributeId": 607 }, "source": 1, "destination": 6 },
+    { "type": "TableConnector", "details": { "id": 905, "fkAttributeId": 606 }, "source": 4, "destination": 6 },
+    { "type": "TableConnector", "details": { "id": 906, "fkAttributeId": 702 }, "source": 6, "destination": 7 },
+    { "type": "TableConnector", "details": { "id": 907, "fkAttributeId": 703 }, "source": 3, "destination": 7 }
+  ],
+  "width": 1200,
+  "height": 900
+}
