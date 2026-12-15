@@ -26,7 +26,7 @@
       "details": {
         "name": "Categories",
         "x": 60,
-        "y": 330,
+        "y": 460,
         "sort": "automatic",
         "attributes": [
           { "names": ["CategoryId"], "order": 0, "pkMember": true, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 201 },
@@ -42,8 +42,8 @@
       "type": "Table",
       "details": {
         "name": "MenuItems",
-        "x": 360,
-        "y": 310,
+        "x": 470,
+        "y": 460,
         "sort": "automatic",
         "attributes": [
           { "names": ["MenuItemId"], "order": 0, "pkMember": true, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 301 },
@@ -63,8 +63,8 @@
       "type": "Table",
       "details": {
         "name": "MenuTemplates",
-        "x": 700,
-        "y": 540,
+        "x": 920,
+        "y": 460,
         "sort": "automatic",
         "attributes": [
           { "names": ["TemplateId"], "order": 0, "pkMember": true, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 401 },
@@ -82,8 +82,8 @@
       "type": "Table",
       "details": {
         "name": "MenuTemplateItems",
-        "x": 360,
-        "y": 560,
+        "x": 680,
+        "y": 800,
         "sort": "automatic",
         "attributes": [
           { "names": ["TemplateItemId"], "order": 0, "pkMember": true, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 501 },
@@ -100,7 +100,7 @@
       "type": "Table",
       "details": {
         "name": "Orders",
-        "x": 700,
+        "x": 470,
         "y": 40,
         "sort": "automatic",
         "attributes": [
@@ -126,8 +126,8 @@
       "type": "Table",
       "details": {
         "name": "OrderItems",
-        "x": 360,
-        "y": 40,
+        "x": 920,
+        "y": 60,
         "sort": "automatic",
         "attributes": [
           { "names": ["OrderItemId"], "order": 0, "pkMember": true, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 701 },
@@ -148,7 +148,7 @@
       "details": {
         "name": "StoreSettings",
         "x": 60,
-        "y": 560,
+        "y": 780,
         "sort": "automatic",
         "attributes": [
           { "names": ["SettingId"], "order": 0, "pkMember": true, "optional": false, "soloUnique": false, "fk": false, "dataType": "int", "dataTypeSize": null, "id": 801 },
@@ -164,14 +164,14 @@
     }
   ],
   "connectors": [
-    { "type": "TableConnector", "details": { "id": 901, "fkAttributeId": 304 }, "source": 2, "destination": 3 },
-    { "type": "TableConnector", "details": { "id": 902, "fkAttributeId": 502 }, "source": 4, "destination": 5 },
-    { "type": "TableConnector", "details": { "id": 903, "fkAttributeId": 503 }, "source": 3, "destination": 5 },
-    { "type": "TableConnector", "details": { "id": 904, "fkAttributeId": 607 }, "source": 1, "destination": 6 },
-    { "type": "TableConnector", "details": { "id": 905, "fkAttributeId": 606 }, "source": 4, "destination": 6 },
-    { "type": "TableConnector", "details": { "id": 906, "fkAttributeId": 702 }, "source": 6, "destination": 7 },
-    { "type": "TableConnector", "details": { "id": 907, "fkAttributeId": 703 }, "source": 3, "destination": 7 }
+    { "type": "TableConnector", "details": { "id": 901, "fkAttributeId": 304 }, "source": 3, "destination": 2 },
+    { "type": "TableConnector", "details": { "id": 902, "fkAttributeId": 502 }, "source": 5, "destination": 4 },
+    { "type": "TableConnector", "details": { "id": 903, "fkAttributeId": 503 }, "source": 5, "destination": 3 },
+    { "type": "TableConnector", "details": { "id": 904, "fkAttributeId": 607 }, "source": 6, "destination": 1 },
+    { "type": "TableConnector", "details": { "id": 905, "fkAttributeId": 606 }, "source": 6, "destination": 4 },
+    { "type": "TableConnector", "details": { "id": 906, "fkAttributeId": 702 }, "source": 7, "destination": 6 },
+    { "type": "TableConnector", "details": { "id": 907, "fkAttributeId": 703 }, "source": 7, "destination": 3 }
   ],
-  "width": 1200,
-  "height": 900
+  "width": 1500,
+  "height": 1080
 }
