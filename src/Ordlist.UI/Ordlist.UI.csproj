@@ -9,9 +9,33 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
-    <Nullable>enable</Nullable>
+    <Nullable>disable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Update="Forms\Main\frmLogin.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\Main\frmMain.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\Menu\frmQuanLyCombo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\Menu\frmQuanLyMon.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\Orders\frmLenDon.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\Orders\frmLichSuDon.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\Settings\frmCaiDat.cs">
+      <SubType>Form</SubType>
+    </Compile>
+  </ItemGroup>
 
 </Project>

@@ -1,129 +1,38 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Drawing;
 using System.Windows.Forms;
 using Ordlist.Core.Entities;
 using Ordlist.Core.Enums;
 
 namespace Ordlist.UI.Forms.Orders
 {
-    /// <summary>
-    /// Giao diện 6 (Chức năng 4): Quản lý lịch sử đơn hàng, lọc, xem chi tiết, sửa/nhân bản và xuất lại .docx.
-    /// </summary>
-    public class frmLichSuDon : Form
+    public partial class frmLichSuDon : Form
     {
-        private readonly AppServices _services;
-        private readonly User _currentUser;
-        private readonly Action<Order, string> _onOpenOrder;
+        private readonly AppServices? _services;
+        private readonly User? _currentUser;
+        private readonly Action<Order, string>? _onOpenOrder;
         private List<Order> _orders = new();
 
-        private readonly TextBox txtSearch = new();
-        private readonly ComboBox cboStatus = new();
-        private readonly DataGridView dgvOrders = new();
-        private readonly DataGridView dgvDetails = new();
+        public frmLichSuDon()
+        {
+            InitializeComponent();
+        }
 
-        public frmLichSuDon(AppServices services, User currentUser, Action<Order, string> onOpenOrder)
+        public frmLichSuDon(AppServices services, User currentUser, Action<Order, string> onOpenOrder) : this()
         {
             _services = services;
             _currentUser = currentUser;
             _onOpenOrder = onOpenOrder;
-            BuildUi();
+            cboStatus.SelectedIndex = 0;
             LoadOrders();
         }
 
-        private void BuildUi()
-        {
-            BackColor = Color.FromArgb(245, 247, 250);
-            Font = new Font("Segoe UI", 9.5F);
-
-            var pnlTop = new Panel { Dock = DockStyle.Top, Height = 58, BackColor = Color.White, Padding = new Padding(10) };
-            pnlTop.Controls.Add(new Label { Text = "Tìm đơn:", Location = new Point(12, 18), AutoSize = true });
-            txtSearch.Location = new Point(78, 15);
-            txtSearch.Width = 220;
-            txtSearch.PlaceholderText = "Mã đơn, tên khách, bàn...";
-            txtSearch.TextChanged += (s, e) => LoadOrders();
-
-            pnlTop.Controls.Add(new Label { Text = "Trạng thái:", Location = new Point(312, 18), AutoSize = true });
-            cboStatus.Location = new Point(386, 15);
-            cboStatus.Width = 140;
-            cboStatus.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboStatus.Items.AddRange(new object[] { "Tất cả", "Nháp", "Đã xác nhận", "Đã xuất .docx", "Hoàn thành", "Đã hủy" });
-            cboStatus.SelectedIndex = 0;
-            cboStatus.SelectedIndexChanged += (s, e) => LoadOrders();
-
-            var btnEdit = new Button { Text = "Mở sửa đơn", Location = new Point(545, 13), Size = new Size(110, 30), FlatStyle = FlatStyle.Flat };
-            btnEdit.Click += BtnEdit_Click;
-
-            var btnClone = new Button
-            {
-                Text = "Nhân bản đơn cũ",
-                Location = new Point(665, 13),
-                Size = new Size(135, 30),
-                BackColor = Color.FromArgb(41, 128, 185),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
-            };
-            btnClone.Click += BtnClone_Click;
-
-            var btnReExport = new Button
-            {
-                Text = "Xuất lại .docx",
-                Location = new Point(810, 13),
-                Size = new Size(125, 30),
-                BackColor = Color.FromArgb(22, 160, 133),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
-            };
-            btnReExport.Click += BtnReExport_Click;
-
-            pnlTop.Controls.AddRange(new Control[] { txtSearch, cboStatus, btnEdit, btnClone, btnReExport });
-
-            var split = new SplitContainer
-            {
-                Dock = DockStyle.Fill,
-                Orientation = Orientation.Horizontal,
-                SplitterDistance = 320
-            };
-
-            dgvOrders.Dock = DockStyle.Fill;
-            dgvOrders.BackgroundColor = Color.White;
-            dgvOrders.ReadOnly = true;
-            dgvOrders.AllowUserToAddRows = false;
-            dgvOrders.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvOrders.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvOrders.RowHeadersVisible = false;
-            dgvOrders.Columns.Add("colCode", "Mã đơn");
-            dgvOrders.Columns.Add("colCustomer", "Khách hàng");
-            dgvOrders.Columns.Add("colTable", "Bàn / Địa chỉ");
-            dgvOrders.Columns.Add("colDate", "Ngày lập");
-            dgvOrders.Columns.Add("colTemplate", "Thực đơn mẫu");
-            dgvOrders.Columns.Add("colTotal", "Tổng thanh toán");
-            dgvOrders.Columns.Add("colStatus", "Trạng thái");
-            dgvOrders.SelectionChanged += DgvOrders_SelectionChanged;
-
-            dgvDetails.Dock = DockStyle.Fill;
-            dgvDetails.BackgroundColor = Color.White;
-            dgvDetails.ReadOnly = true;
-            dgvDetails.AllowUserToAddRows = false;
-            dgvDetails.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvDetails.RowHeadersVisible = false;
-            dgvDetails.Columns.Add("colMon", "Tên món");
-            dgvDetails.Columns.Add("colDvt", "ĐVT");
-            dgvDetails.Columns.Add("colSl", "SL");
-            dgvDetails.Columns.Add("colGia", "Đơn giá");
-            dgvDetails.Columns.Add("colTT", "Thành tiền");
-            dgvDetails.Columns.Add("colNote", "Ghi chú");
-
-            split.Panel1.Controls.Add(dgvOrders);
-            split.Panel2.Controls.Add(dgvDetails);
-
-            Controls.Add(split);
-            Controls.Add(pnlTop);
-        }
+        private void FilterChanged(object? sender, EventArgs e) => LoadOrders();
 
         private void LoadOrders()
         {
+            if (_services == null) return;
             OrderStatus? st = cboStatus.SelectedIndex switch
             {
                 1 => OrderStatus.Draft,
@@ -148,13 +57,13 @@ namespace Ordlist.UI.Forms.Orders
 
         private Order? GetSelectedFullOrder()
         {
-            if (dgvOrders.CurrentRow == null) return null;
+            if (_services == null || dgvOrders.CurrentRow == null) return null;
             int idx = dgvOrders.CurrentRow.Index;
             if (idx < 0 || idx >= _orders.Count) return null;
             return _services.Orders.GetOrderWithItems(_orders[idx].OrderId);
         }
 
-        private void DgvOrders_SelectionChanged(object? sender, EventArgs e)
+        private void dgvOrders_SelectionChanged(object? sender, EventArgs e)
         {
             var full = GetSelectedFullOrder();
             dgvDetails.Rows.Clear();
@@ -167,23 +76,25 @@ namespace Ordlist.UI.Forms.Orders
             }
         }
 
-        private void BtnEdit_Click(object? sender, EventArgs e)
+        private void btnEdit_Click(object? sender, EventArgs e)
         {
             var full = GetSelectedFullOrder();
-            if (full == null) return;
+            if (full == null || _onOpenOrder == null) return;
             _onOpenOrder(full, $"Chỉnh Sửa Đơn Hàng [{full.OrderCode}]");
         }
 
-        private void BtnClone_Click(object? sender, EventArgs e)
+        private void btnClone_Click(object? sender, EventArgs e)
         {
+            if (_services == null || _currentUser == null || _onOpenOrder == null) return;
             var full = GetSelectedFullOrder();
             if (full == null) return;
             var cloned = _services.Orders.CloneOrder(full, _currentUser.UserId);
             _onOpenOrder(cloned, $"Nhân Bản Đơn Mới (từ {full.OrderCode})");
         }
 
-        private void BtnReExport_Click(object? sender, EventArgs e)
+        private void btnReExport_Click(object? sender, EventArgs e)
         {
+            if (_services == null) return;
             var full = GetSelectedFullOrder();
             if (full == null) return;
 
