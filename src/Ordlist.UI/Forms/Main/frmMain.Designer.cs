@@ -84,7 +84,7 @@ namespace Ordlist.UI.Forms.Main
             this.btnLenDon.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
             this.btnLenDon.Checked = true;
             this.btnLenDon.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
-            this.btnLenDon.FillColor = System.Drawing.Color.Transparent;
+            this.btnLenDon.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(26)))), ((int)(((byte)(62)))), ((int)(((byte)(99)))));
             this.btnLenDon.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnLenDon.ForeColor = System.Drawing.Color.White;
             this.btnLenDon.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(92)))), ((int)(((byte)(145)))));
@@ -102,7 +102,7 @@ namespace Ordlist.UI.Forms.Main
             this.btnQuanLyMon.BorderRadius = 10;
             this.btnQuanLyMon.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
             this.btnQuanLyMon.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
-            this.btnQuanLyMon.FillColor = System.Drawing.Color.Transparent;
+            this.btnQuanLyMon.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(26)))), ((int)(((byte)(62)))), ((int)(((byte)(99)))));
             this.btnQuanLyMon.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnQuanLyMon.ForeColor = System.Drawing.Color.White;
             this.btnQuanLyMon.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(92)))), ((int)(((byte)(145)))));
@@ -120,7 +120,7 @@ namespace Ordlist.UI.Forms.Main
             this.btnQuanLyCombo.BorderRadius = 10;
             this.btnQuanLyCombo.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
             this.btnQuanLyCombo.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
-            this.btnQuanLyCombo.FillColor = System.Drawing.Color.Transparent;
+            this.btnQuanLyCombo.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(26)))), ((int)(((byte)(62)))), ((int)(((byte)(99)))));
             this.btnQuanLyCombo.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnQuanLyCombo.ForeColor = System.Drawing.Color.White;
             this.btnQuanLyCombo.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(92)))), ((int)(((byte)(145)))));
@@ -138,7 +138,7 @@ namespace Ordlist.UI.Forms.Main
             this.btnLichSu.BorderRadius = 10;
             this.btnLichSu.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
             this.btnLichSu.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
-            this.btnLichSu.FillColor = System.Drawing.Color.Transparent;
+            this.btnLichSu.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(26)))), ((int)(((byte)(62)))), ((int)(((byte)(99)))));
             this.btnLichSu.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnLichSu.ForeColor = System.Drawing.Color.White;
             this.btnLichSu.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(92)))), ((int)(((byte)(145)))));
@@ -156,7 +156,7 @@ namespace Ordlist.UI.Forms.Main
             this.btnCaiDat.BorderRadius = 10;
             this.btnCaiDat.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
             this.btnCaiDat.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
-            this.btnCaiDat.FillColor = System.Drawing.Color.Transparent;
+            this.btnCaiDat.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(26)))), ((int)(((byte)(62)))), ((int)(((byte)(99)))));
             this.btnCaiDat.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
             this.btnCaiDat.ForeColor = System.Drawing.Color.White;
             this.btnCaiDat.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(92)))), ((int)(((byte)(145)))));
@@ -164,7 +164,7 @@ namespace Ordlist.UI.Forms.Main
             this.btnCaiDat.Name = "btnCaiDat";
             this.btnCaiDat.Size = new System.Drawing.Size(218, 44);
             this.btnCaiDat.TabIndex = 5;
-            this.btnCaiDat.Text = "  5. Cài đặt & Sao lưu";
+            this.btnCaiDat.Text = "  5. Cài đặt && Sao lưu";
             this.btnCaiDat.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
             this.btnCaiDat.Click += new System.EventHandler(this.btnCaiDat_Click);
             // 
@@ -207,6 +207,7 @@ namespace Ordlist.UI.Forms.Main
             this.lblPageTitle.TabIndex = 0;
             this.lblPageTitle.Text = "Lên Đơn Món Ăn Theo Mẫu & Xuất .docx";
             this.lblPageTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblPageTitle.UseMnemonic = false;
             // 
             // pnlContent
             // 
