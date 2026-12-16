@@ -17,16 +17,16 @@ namespace Ordlist.UI.Forms.Main
 
         private void InitializeComponent()
         {
-            this.pnlSidebar = new System.Windows.Forms.Panel();
-            this.btnLenDon = new System.Windows.Forms.Button();
-            this.btnQuanLyMon = new System.Windows.Forms.Button();
-            this.btnQuanLyCombo = new System.Windows.Forms.Button();
-            this.btnLichSu = new System.Windows.Forms.Button();
-            this.btnCaiDat = new System.Windows.Forms.Button();
-            this.btnLogout = new System.Windows.Forms.Button();
+            this.pnlSidebar = new Guna.UI2.WinForms.Guna2GradientPanel();
+            this.btnLenDon = new Guna.UI2.WinForms.Guna2Button();
+            this.btnQuanLyMon = new Guna.UI2.WinForms.Guna2Button();
+            this.btnQuanLyCombo = new Guna.UI2.WinForms.Guna2Button();
+            this.btnLichSu = new Guna.UI2.WinForms.Guna2Button();
+            this.btnCaiDat = new Guna.UI2.WinForms.Guna2Button();
+            this.btnLogout = new Guna.UI2.WinForms.Guna2Button();
             this.lblUserBadge = new System.Windows.Forms.Label();
             this.lblBrand = new System.Windows.Forms.Label();
-            this.pnlTopBar = new System.Windows.Forms.Panel();
+            this.pnlTopBar = new Guna.UI2.WinForms.Guna2Panel();
             this.lblPageTitle = new System.Windows.Forms.Label();
             this.pnlContent = new System.Windows.Forms.Panel();
             this.pnlSidebar.SuspendLayout();
@@ -35,7 +35,6 @@ namespace Ordlist.UI.Forms.Main
             // 
             // pnlSidebar
             // 
-            this.pnlSidebar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(54)))), ((int)(((byte)(86)))));
             this.pnlSidebar.Controls.Add(this.btnLenDon);
             this.pnlSidebar.Controls.Add(this.btnQuanLyMon);
             this.pnlSidebar.Controls.Add(this.btnQuanLyCombo);
@@ -45,164 +44,178 @@ namespace Ordlist.UI.Forms.Main
             this.pnlSidebar.Controls.Add(this.lblUserBadge);
             this.pnlSidebar.Controls.Add(this.lblBrand);
             this.pnlSidebar.Dock = System.Windows.Forms.DockStyle.Left;
+            this.pnlSidebar.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(45)))), ((int)(((byte)(76)))));
+            this.pnlSidebar.FillColor2 = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(121)))));
             this.pnlSidebar.Location = new System.Drawing.Point(0, 0);
             this.pnlSidebar.Name = "pnlSidebar";
-            this.pnlSidebar.Size = new System.Drawing.Size(235, 720);
+            this.pnlSidebar.Size = new System.Drawing.Size(242, 720);
             this.pnlSidebar.TabIndex = 0;
-            // 
-            // btnLenDon
-            // 
-            this.btnLenDon.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(34)))), ((int)(((byte)(74)))), ((int)(((byte)(114)))));
-            this.btnLenDon.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLenDon.FlatAppearance.BorderSize = 0;
-            this.btnLenDon.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLenDon.ForeColor = System.Drawing.Color.White;
-            this.btnLenDon.Location = new System.Drawing.Point(10, 125);
-            this.btnLenDon.Name = "btnLenDon";
-            this.btnLenDon.Size = new System.Drawing.Size(215, 44);
-            this.btnLenDon.TabIndex = 1;
-            this.btnLenDon.Text = "  1. Lên đơn theo mẫu";
-            this.btnLenDon.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnLenDon.UseVisualStyleBackColor = false;
-            this.btnLenDon.Click += new System.EventHandler(this.btnLenDon_Click);
-            // 
-            // btnQuanLyMon
-            // 
-            this.btnQuanLyMon.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(34)))), ((int)(((byte)(74)))), ((int)(((byte)(114)))));
-            this.btnQuanLyMon.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnQuanLyMon.FlatAppearance.BorderSize = 0;
-            this.btnQuanLyMon.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnQuanLyMon.ForeColor = System.Drawing.Color.White;
-            this.btnQuanLyMon.Location = new System.Drawing.Point(10, 178);
-            this.btnQuanLyMon.Name = "btnQuanLyMon";
-            this.btnQuanLyMon.Size = new System.Drawing.Size(215, 44);
-            this.btnQuanLyMon.TabIndex = 2;
-            this.btnQuanLyMon.Text = "  2. Danh mục món ăn";
-            this.btnQuanLyMon.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnQuanLyMon.UseVisualStyleBackColor = false;
-            this.btnQuanLyMon.Click += new System.EventHandler(this.btnQuanLyMon_Click);
-            // 
-            // btnQuanLyCombo
-            // 
-            this.btnQuanLyCombo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(34)))), ((int)(((byte)(74)))), ((int)(((byte)(114)))));
-            this.btnQuanLyCombo.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnQuanLyCombo.FlatAppearance.BorderSize = 0;
-            this.btnQuanLyCombo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnQuanLyCombo.ForeColor = System.Drawing.Color.White;
-            this.btnQuanLyCombo.Location = new System.Drawing.Point(10, 231);
-            this.btnQuanLyCombo.Name = "btnQuanLyCombo";
-            this.btnQuanLyCombo.Size = new System.Drawing.Size(215, 44);
-            this.btnQuanLyCombo.TabIndex = 3;
-            this.btnQuanLyCombo.Text = "  3. Combo / Thực đơn mẫu";
-            this.btnQuanLyCombo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnQuanLyCombo.UseVisualStyleBackColor = false;
-            this.btnQuanLyCombo.Click += new System.EventHandler(this.btnQuanLyCombo_Click);
-            // 
-            // btnLichSu
-            // 
-            this.btnLichSu.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(34)))), ((int)(((byte)(74)))), ((int)(((byte)(114)))));
-            this.btnLichSu.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLichSu.FlatAppearance.BorderSize = 0;
-            this.btnLichSu.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLichSu.ForeColor = System.Drawing.Color.White;
-            this.btnLichSu.Location = new System.Drawing.Point(10, 284);
-            this.btnLichSu.Name = "btnLichSu";
-            this.btnLichSu.Size = new System.Drawing.Size(215, 44);
-            this.btnLichSu.TabIndex = 4;
-            this.btnLichSu.Text = "  4. Lịch sử đơn hàng";
-            this.btnLichSu.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnLichSu.UseVisualStyleBackColor = false;
-            this.btnLichSu.Click += new System.EventHandler(this.btnLichSu_Click);
-            // 
-            // btnCaiDat
-            // 
-            this.btnCaiDat.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(34)))), ((int)(((byte)(74)))), ((int)(((byte)(114)))));
-            this.btnCaiDat.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnCaiDat.FlatAppearance.BorderSize = 0;
-            this.btnCaiDat.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCaiDat.ForeColor = System.Drawing.Color.White;
-            this.btnCaiDat.Location = new System.Drawing.Point(10, 337);
-            this.btnCaiDat.Name = "btnCaiDat";
-            this.btnCaiDat.Size = new System.Drawing.Size(215, 44);
-            this.btnCaiDat.TabIndex = 5;
-            this.btnCaiDat.Text = "  5. Cài đặt & Sao lưu";
-            this.btnCaiDat.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.btnCaiDat.UseVisualStyleBackColor = false;
-            this.btnCaiDat.Click += new System.EventHandler(this.btnCaiDat_Click);
-            // 
-            // btnLogout
-            // 
-            this.btnLogout.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(45)))), ((int)(((byte)(45)))));
-            this.btnLogout.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnLogout.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.btnLogout.FlatAppearance.BorderSize = 0;
-            this.btnLogout.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLogout.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.btnLogout.ForeColor = System.Drawing.Color.White;
-            this.btnLogout.Location = new System.Drawing.Point(0, 674);
-            this.btnLogout.Name = "btnLogout";
-            this.btnLogout.Size = new System.Drawing.Size(235, 46);
-            this.btnLogout.TabIndex = 6;
-            this.btnLogout.Text = "Đăng xuất";
-            this.btnLogout.UseVisualStyleBackColor = false;
-            this.btnLogout.Click += new System.EventHandler(this.btnLogout_Click);
-            // 
-            // lblUserBadge
-            // 
-            this.lblUserBadge.Dock = System.Windows.Forms.DockStyle.Top;
-            this.lblUserBadge.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.lblUserBadge.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(190)))), ((int)(((byte)(215)))), ((int)(((byte)(240)))));
-            this.lblUserBadge.Location = new System.Drawing.Point(0, 62);
-            this.lblUserBadge.Name = "lblUserBadge";
-            this.lblUserBadge.Size = new System.Drawing.Size(235, 52);
-            this.lblUserBadge.TabIndex = 7;
-            this.lblUserBadge.Text = "Người dùng\r\n(Vai trò)";
-            this.lblUserBadge.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // lblBrand
             // 
-            this.lblBrand.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(18)))), ((int)(((byte)(42)))), ((int)(((byte)(68)))));
+            this.lblBrand.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(35)))), ((int)(((byte)(60)))));
             this.lblBrand.Dock = System.Windows.Forms.DockStyle.Top;
-            this.lblBrand.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
+            this.lblBrand.Font = new System.Drawing.Font("Segoe UI", 21F, System.Drawing.FontStyle.Bold);
             this.lblBrand.ForeColor = System.Drawing.Color.White;
             this.lblBrand.Location = new System.Drawing.Point(0, 0);
             this.lblBrand.Name = "lblBrand";
-            this.lblBrand.Size = new System.Drawing.Size(235, 62);
+            this.lblBrand.Size = new System.Drawing.Size(242, 66);
             this.lblBrand.TabIndex = 8;
             this.lblBrand.Text = "ORDLIST";
             this.lblBrand.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
+            // lblUserBadge
+            // 
+            this.lblUserBadge.BackColor = System.Drawing.Color.Transparent;
+            this.lblUserBadge.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblUserBadge.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.lblUserBadge.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(222)))), ((int)(((byte)(245)))));
+            this.lblUserBadge.Location = new System.Drawing.Point(0, 66);
+            this.lblUserBadge.Name = "lblUserBadge";
+            this.lblUserBadge.Size = new System.Drawing.Size(242, 54);
+            this.lblUserBadge.TabIndex = 7;
+            this.lblUserBadge.Text = "Người dùng\r\n(Vai trò)";
+            this.lblUserBadge.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // btnLenDon
+            // 
+            this.btnLenDon.Animated = true;
+            this.btnLenDon.BorderRadius = 10;
+            this.btnLenDon.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
+            this.btnLenDon.Checked = true;
+            this.btnLenDon.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
+            this.btnLenDon.FillColor = System.Drawing.Color.Transparent;
+            this.btnLenDon.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnLenDon.ForeColor = System.Drawing.Color.White;
+            this.btnLenDon.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(92)))), ((int)(((byte)(145)))));
+            this.btnLenDon.Location = new System.Drawing.Point(12, 132);
+            this.btnLenDon.Name = "btnLenDon";
+            this.btnLenDon.Size = new System.Drawing.Size(218, 44);
+            this.btnLenDon.TabIndex = 1;
+            this.btnLenDon.Text = "  1. Lên đơn theo mẫu";
+            this.btnLenDon.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            this.btnLenDon.Click += new System.EventHandler(this.btnLenDon_Click);
+            // 
+            // btnQuanLyMon
+            // 
+            this.btnQuanLyMon.Animated = true;
+            this.btnQuanLyMon.BorderRadius = 10;
+            this.btnQuanLyMon.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
+            this.btnQuanLyMon.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
+            this.btnQuanLyMon.FillColor = System.Drawing.Color.Transparent;
+            this.btnQuanLyMon.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnQuanLyMon.ForeColor = System.Drawing.Color.White;
+            this.btnQuanLyMon.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(92)))), ((int)(((byte)(145)))));
+            this.btnQuanLyMon.Location = new System.Drawing.Point(12, 184);
+            this.btnQuanLyMon.Name = "btnQuanLyMon";
+            this.btnQuanLyMon.Size = new System.Drawing.Size(218, 44);
+            this.btnQuanLyMon.TabIndex = 2;
+            this.btnQuanLyMon.Text = "  2. Danh mục món ăn";
+            this.btnQuanLyMon.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            this.btnQuanLyMon.Click += new System.EventHandler(this.btnQuanLyMon_Click);
+            // 
+            // btnQuanLyCombo
+            // 
+            this.btnQuanLyCombo.Animated = true;
+            this.btnQuanLyCombo.BorderRadius = 10;
+            this.btnQuanLyCombo.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
+            this.btnQuanLyCombo.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
+            this.btnQuanLyCombo.FillColor = System.Drawing.Color.Transparent;
+            this.btnQuanLyCombo.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnQuanLyCombo.ForeColor = System.Drawing.Color.White;
+            this.btnQuanLyCombo.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(92)))), ((int)(((byte)(145)))));
+            this.btnQuanLyCombo.Location = new System.Drawing.Point(12, 236);
+            this.btnQuanLyCombo.Name = "btnQuanLyCombo";
+            this.btnQuanLyCombo.Size = new System.Drawing.Size(218, 44);
+            this.btnQuanLyCombo.TabIndex = 3;
+            this.btnQuanLyCombo.Text = "  3. Combo / Thực đơn mẫu";
+            this.btnQuanLyCombo.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            this.btnQuanLyCombo.Click += new System.EventHandler(this.btnQuanLyCombo_Click);
+            // 
+            // btnLichSu
+            // 
+            this.btnLichSu.Animated = true;
+            this.btnLichSu.BorderRadius = 10;
+            this.btnLichSu.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
+            this.btnLichSu.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
+            this.btnLichSu.FillColor = System.Drawing.Color.Transparent;
+            this.btnLichSu.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnLichSu.ForeColor = System.Drawing.Color.White;
+            this.btnLichSu.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(92)))), ((int)(((byte)(145)))));
+            this.btnLichSu.Location = new System.Drawing.Point(12, 288);
+            this.btnLichSu.Name = "btnLichSu";
+            this.btnLichSu.Size = new System.Drawing.Size(218, 44);
+            this.btnLichSu.TabIndex = 4;
+            this.btnLichSu.Text = "  4. Lịch sử đơn hàng";
+            this.btnLichSu.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            this.btnLichSu.Click += new System.EventHandler(this.btnLichSu_Click);
+            // 
+            // btnCaiDat
+            // 
+            this.btnCaiDat.Animated = true;
+            this.btnCaiDat.BorderRadius = 10;
+            this.btnCaiDat.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
+            this.btnCaiDat.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
+            this.btnCaiDat.FillColor = System.Drawing.Color.Transparent;
+            this.btnCaiDat.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnCaiDat.ForeColor = System.Drawing.Color.White;
+            this.btnCaiDat.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(92)))), ((int)(((byte)(145)))));
+            this.btnCaiDat.Location = new System.Drawing.Point(12, 340);
+            this.btnCaiDat.Name = "btnCaiDat";
+            this.btnCaiDat.Size = new System.Drawing.Size(218, 44);
+            this.btnCaiDat.TabIndex = 5;
+            this.btnCaiDat.Text = "  5. Cài đặt & Sao lưu";
+            this.btnCaiDat.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            this.btnCaiDat.Click += new System.EventHandler(this.btnCaiDat_Click);
+            // 
+            // btnLogout
+            // 
+            this.btnLogout.Animated = true;
+            this.btnLogout.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.btnLogout.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(176)))), ((int)(((byte)(46)))), ((int)(((byte)(46)))));
+            this.btnLogout.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnLogout.ForeColor = System.Drawing.Color.White;
+            this.btnLogout.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(204)))), ((int)(((byte)(58)))), ((int)(((byte)(58)))));
+            this.btnLogout.Location = new System.Drawing.Point(0, 672);
+            this.btnLogout.Name = "btnLogout";
+            this.btnLogout.Size = new System.Drawing.Size(242, 48);
+            this.btnLogout.TabIndex = 6;
+            this.btnLogout.Text = "Đăng xuất";
+            this.btnLogout.Click += new System.EventHandler(this.btnLogout_Click);
+            // 
             // pnlTopBar
             // 
             this.pnlTopBar.BackColor = System.Drawing.Color.White;
+            this.pnlTopBar.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(232)))), ((int)(((byte)(240)))));
             this.pnlTopBar.Controls.Add(this.lblPageTitle);
             this.pnlTopBar.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlTopBar.Location = new System.Drawing.Point(235, 0);
+            this.pnlTopBar.FillColor = System.Drawing.Color.White;
+            this.pnlTopBar.Location = new System.Drawing.Point(242, 0);
             this.pnlTopBar.Name = "pnlTopBar";
-            this.pnlTopBar.Padding = new System.Windows.Forms.Padding(18, 0, 18, 0);
-            this.pnlTopBar.Size = new System.Drawing.Size(945, 56);
+            this.pnlTopBar.Padding = new System.Windows.Forms.Padding(20, 0, 20, 0);
+            this.pnlTopBar.Size = new System.Drawing.Size(938, 60);
             this.pnlTopBar.TabIndex = 1;
             // 
             // lblPageTitle
             // 
             this.lblPageTitle.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblPageTitle.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold);
+            this.lblPageTitle.Font = new System.Drawing.Font("Segoe UI", 14.5F, System.Drawing.FontStyle.Bold);
             this.lblPageTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(121)))));
-            this.lblPageTitle.Location = new System.Drawing.Point(18, 0);
+            this.lblPageTitle.Location = new System.Drawing.Point(20, 0);
             this.lblPageTitle.Name = "lblPageTitle";
-            this.lblPageTitle.Size = new System.Drawing.Size(909, 56);
+            this.lblPageTitle.Size = new System.Drawing.Size(898, 60);
             this.lblPageTitle.TabIndex = 0;
             this.lblPageTitle.Text = "Lên Đơn Món Ăn Theo Mẫu & Xuất .docx";
             this.lblPageTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // pnlContent
             // 
-            this.pnlContent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.pnlContent.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(244)))), ((int)(((byte)(249)))));
             this.pnlContent.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlContent.Location = new System.Drawing.Point(235, 56);
+            this.pnlContent.Location = new System.Drawing.Point(242, 60);
             this.pnlContent.Name = "pnlContent";
-            this.pnlContent.Padding = new System.Windows.Forms.Padding(12);
-            this.pnlContent.Size = new System.Drawing.Size(945, 664);
+            this.pnlContent.Padding = new System.Windows.Forms.Padding(14);
+            this.pnlContent.Size = new System.Drawing.Size(938, 660);
             this.pnlContent.TabIndex = 2;
             // 
             // frmMain
@@ -226,16 +239,16 @@ namespace Ordlist.UI.Forms.Main
 
         #endregion
 
-        private System.Windows.Forms.Panel pnlSidebar;
-        private System.Windows.Forms.Button btnLenDon;
-        private System.Windows.Forms.Button btnQuanLyMon;
-        private System.Windows.Forms.Button btnQuanLyCombo;
-        private System.Windows.Forms.Button btnLichSu;
-        private System.Windows.Forms.Button btnCaiDat;
-        private System.Windows.Forms.Button btnLogout;
+        private Guna.UI2.WinForms.Guna2GradientPanel pnlSidebar;
+        private Guna.UI2.WinForms.Guna2Button btnLenDon;
+        private Guna.UI2.WinForms.Guna2Button btnQuanLyMon;
+        private Guna.UI2.WinForms.Guna2Button btnQuanLyCombo;
+        private Guna.UI2.WinForms.Guna2Button btnLichSu;
+        private Guna.UI2.WinForms.Guna2Button btnCaiDat;
+        private Guna.UI2.WinForms.Guna2Button btnLogout;
         private System.Windows.Forms.Label lblUserBadge;
         private System.Windows.Forms.Label lblBrand;
-        private System.Windows.Forms.Panel pnlTopBar;
+        private Guna.UI2.WinForms.Guna2Panel pnlTopBar;
         private System.Windows.Forms.Label lblPageTitle;
         private System.Windows.Forms.Panel pnlContent;
     }

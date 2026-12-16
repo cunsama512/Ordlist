@@ -17,49 +17,52 @@ namespace Ordlist.UI.Forms.Orders
 
         private void InitializeComponent()
         {
-            this.grpInfo = new System.Windows.Forms.GroupBox();
-            this.btnLoadTemplate = new System.Windows.Forms.Button();
-            this.cboTemplate = new System.Windows.Forms.ComboBox();
+            System.Windows.Forms.DataGridViewCellStyle headerStyle = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle altRowStyle = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle rowStyle = new System.Windows.Forms.DataGridViewCellStyle();
+            this.grpInfo = new Guna.UI2.WinForms.Guna2GroupBox();
+            this.btnLoadTemplate = new Guna.UI2.WinForms.Guna2Button();
+            this.cboTemplate = new Guna.UI2.WinForms.Guna2ComboBox();
             this.lblTemplate = new System.Windows.Forms.Label();
-            this.txtOrderNote = new System.Windows.Forms.TextBox();
+            this.txtOrderNote = new Guna.UI2.WinForms.Guna2TextBox();
             this.lblOrderNote = new System.Windows.Forms.Label();
-            this.txtDeliveryDate = new System.Windows.Forms.TextBox();
+            this.txtDeliveryDate = new Guna.UI2.WinForms.Guna2TextBox();
             this.lblDeliveryDate = new System.Windows.Forms.Label();
-            this.txtTableOrAddress = new System.Windows.Forms.TextBox();
+            this.txtTableOrAddress = new Guna.UI2.WinForms.Guna2TextBox();
             this.lblTable = new System.Windows.Forms.Label();
-            this.txtCustomerPhone = new System.Windows.Forms.TextBox();
+            this.txtCustomerPhone = new Guna.UI2.WinForms.Guna2TextBox();
             this.lblPhone = new System.Windows.Forms.Label();
-            this.txtCustomerName = new System.Windows.Forms.TextBox();
+            this.txtCustomerName = new Guna.UI2.WinForms.Guna2TextBox();
             this.lblCustomer = new System.Windows.Forms.Label();
-            this.txtOrderCode = new System.Windows.Forms.TextBox();
+            this.txtOrderCode = new Guna.UI2.WinForms.Guna2TextBox();
             this.lblOrderCode = new System.Windows.Forms.Label();
-            this.grpAdd = new System.Windows.Forms.GroupBox();
-            this.btnRemoveItem = new System.Windows.Forms.Button();
-            this.btnAddItem = new System.Windows.Forms.Button();
-            this.txtItemNote = new System.Windows.Forms.TextBox();
+            this.grpAdd = new Guna.UI2.WinForms.Guna2GroupBox();
+            this.btnRemoveItem = new Guna.UI2.WinForms.Guna2Button();
+            this.btnAddItem = new Guna.UI2.WinForms.Guna2Button();
+            this.txtItemNote = new Guna.UI2.WinForms.Guna2TextBox();
             this.lblItemNote = new System.Windows.Forms.Label();
-            this.nudQty = new System.Windows.Forms.NumericUpDown();
+            this.nudQty = new Guna.UI2.WinForms.Guna2NumericUpDown();
             this.lblQty = new System.Windows.Forms.Label();
-            this.cboMenuItem = new System.Windows.Forms.ComboBox();
+            this.cboMenuItem = new Guna.UI2.WinForms.Guna2ComboBox();
             this.lblMenuItem = new System.Windows.Forms.Label();
-            this.pnlFooter = new System.Windows.Forms.Panel();
-            this.btnExportDocx = new System.Windows.Forms.Button();
-            this.btnSaveOrder = new System.Windows.Forms.Button();
-            this.btnReset = new System.Windows.Forms.Button();
+            this.pnlFooter = new Guna.UI2.WinForms.Guna2Panel();
+            this.btnExportDocx = new Guna.UI2.WinForms.Guna2Button();
+            this.btnSaveOrder = new Guna.UI2.WinForms.Guna2Button();
+            this.btnReset = new Guna.UI2.WinForms.Guna2Button();
             this.lblGrandTotal = new System.Windows.Forms.Label();
             this.lblVat = new System.Windows.Forms.Label();
             this.lblSurcharge = new System.Windows.Forms.Label();
             this.lblDiscount = new System.Windows.Forms.Label();
             this.lblSubtotal = new System.Windows.Forms.Label();
             this.lblStatusMsg = new System.Windows.Forms.Label();
-            this.nudVat = new System.Windows.Forms.NumericUpDown();
+            this.nudVat = new Guna.UI2.WinForms.Guna2NumericUpDown();
             this.lblVatInput = new System.Windows.Forms.Label();
-            this.nudSurcharge = new System.Windows.Forms.NumericUpDown();
+            this.nudSurcharge = new Guna.UI2.WinForms.Guna2NumericUpDown();
             this.lblSurchargeInput = new System.Windows.Forms.Label();
-            this.btnApplyDiscount = new System.Windows.Forms.Button();
-            this.txtDiscountCode = new System.Windows.Forms.TextBox();
+            this.btnApplyDiscount = new Guna.UI2.WinForms.Guna2Button();
+            this.txtDiscountCode = new Guna.UI2.WinForms.Guna2TextBox();
             this.lblDiscountCode = new System.Windows.Forms.Label();
-            this.dgvItems = new System.Windows.Forms.DataGridView();
+            this.dgvItems = new Guna.UI2.WinForms.Guna2DataGridView();
             this.colSTT = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colTenMon = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDVT = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -78,7 +81,8 @@ namespace Ordlist.UI.Forms.Orders
             // 
             // grpInfo
             // 
-            this.grpInfo.BackColor = System.Drawing.Color.White;
+            this.grpInfo.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(220)))), ((int)(((byte)(230)))));
+            this.grpInfo.BorderRadius = 10;
             this.grpInfo.Controls.Add(this.btnLoadTemplate);
             this.grpInfo.Controls.Add(this.cboTemplate);
             this.grpInfo.Controls.Add(this.lblTemplate);
@@ -94,116 +98,146 @@ namespace Ordlist.UI.Forms.Orders
             this.grpInfo.Controls.Add(this.lblCustomer);
             this.grpInfo.Controls.Add(this.txtOrderCode);
             this.grpInfo.Controls.Add(this.lblOrderCode);
+            this.grpInfo.CustomBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(121)))));
             this.grpInfo.Dock = System.Windows.Forms.DockStyle.Top;
+            this.grpInfo.FillColor = System.Drawing.Color.White;
+            this.grpInfo.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.grpInfo.ForeColor = System.Drawing.Color.White;
             this.grpInfo.Location = new System.Drawing.Point(0, 0);
             this.grpInfo.Name = "grpInfo";
-            this.grpInfo.Size = new System.Drawing.Size(1060, 148);
+            this.grpInfo.Size = new System.Drawing.Size(1080, 174);
             this.grpInfo.TabIndex = 0;
-            this.grpInfo.TabStop = false;
             this.grpInfo.Text = "Thông tin khách hàng & Nạp Thực đơn mẫu / Combo";
             // 
             // lblOrderCode
             // 
             this.lblOrderCode.AutoSize = true;
-            this.lblOrderCode.Location = new System.Drawing.Point(15, 28);
+            this.lblOrderCode.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblOrderCode.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(62)))), ((int)(((byte)(80)))));
+            this.lblOrderCode.Location = new System.Drawing.Point(16, 56);
             this.lblOrderCode.Name = "lblOrderCode";
-            this.lblOrderCode.Size = new System.Drawing.Size(58, 17);
+            this.lblOrderCode.Size = new System.Drawing.Size(55, 15);
             this.lblOrderCode.TabIndex = 0;
             this.lblOrderCode.Text = "Mã đơn:";
             // 
             // txtOrderCode
             // 
-            this.txtOrderCode.Location = new System.Drawing.Point(105, 25);
+            this.txtOrderCode.BorderRadius = 6;
+            this.txtOrderCode.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
+            this.txtOrderCode.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtOrderCode.Location = new System.Drawing.Point(105, 49);
             this.txtOrderCode.Name = "txtOrderCode";
             this.txtOrderCode.ReadOnly = true;
-            this.txtOrderCode.Size = new System.Drawing.Size(175, 24);
+            this.txtOrderCode.Size = new System.Drawing.Size(175, 30);
             this.txtOrderCode.TabIndex = 1;
             // 
             // lblCustomer
             // 
             this.lblCustomer.AutoSize = true;
-            this.lblCustomer.Location = new System.Drawing.Point(295, 28);
+            this.lblCustomer.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblCustomer.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(62)))), ((int)(((byte)(80)))));
+            this.lblCustomer.Location = new System.Drawing.Point(295, 56);
             this.lblCustomer.Name = "lblCustomer";
-            this.lblCustomer.Size = new System.Drawing.Size(96, 17);
+            this.lblCustomer.Size = new System.Drawing.Size(92, 15);
             this.lblCustomer.TabIndex = 2;
             this.lblCustomer.Text = "Khách hàng (*):";
             // 
             // txtCustomerName
             // 
-            this.txtCustomerName.Location = new System.Drawing.Point(405, 25);
+            this.txtCustomerName.BorderRadius = 6;
+            this.txtCustomerName.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtCustomerName.Location = new System.Drawing.Point(400, 49);
             this.txtCustomerName.Name = "txtCustomerName";
-            this.txtCustomerName.Size = new System.Drawing.Size(220, 24);
+            this.txtCustomerName.PlaceholderText = "Nhập tên khách / đơn vị...";
+            this.txtCustomerName.Size = new System.Drawing.Size(225, 30);
             this.txtCustomerName.TabIndex = 3;
             // 
             // lblPhone
             // 
             this.lblPhone.AutoSize = true;
-            this.lblPhone.Location = new System.Drawing.Point(640, 28);
+            this.lblPhone.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblPhone.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(62)))), ((int)(((byte)(80)))));
+            this.lblPhone.Location = new System.Drawing.Point(640, 56);
             this.lblPhone.Name = "lblPhone";
-            this.lblPhone.Size = new System.Drawing.Size(34, 17);
+            this.lblPhone.Size = new System.Drawing.Size(34, 15);
             this.lblPhone.TabIndex = 4;
             this.lblPhone.Text = "SĐT:";
             // 
             // txtCustomerPhone
             // 
-            this.txtCustomerPhone.Location = new System.Drawing.Point(685, 25);
+            this.txtCustomerPhone.BorderRadius = 6;
+            this.txtCustomerPhone.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtCustomerPhone.Location = new System.Drawing.Point(685, 49);
             this.txtCustomerPhone.Name = "txtCustomerPhone";
-            this.txtCustomerPhone.Size = new System.Drawing.Size(145, 24);
+            this.txtCustomerPhone.Size = new System.Drawing.Size(160, 30);
             this.txtCustomerPhone.TabIndex = 5;
             // 
             // lblTable
             // 
             this.lblTable.AutoSize = true;
-            this.lblTable.Location = new System.Drawing.Point(15, 62);
+            this.lblTable.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblTable.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(62)))), ((int)(((byte)(80)))));
+            this.lblTable.Location = new System.Drawing.Point(16, 94);
             this.lblTable.Name = "lblTable";
-            this.lblTable.Size = new System.Drawing.Size(85, 17);
+            this.lblTable.Size = new System.Drawing.Size(81, 15);
             this.lblTable.TabIndex = 6;
             this.lblTable.Text = "Bàn / Địa chỉ:";
             // 
             // txtTableOrAddress
             // 
-            this.txtTableOrAddress.Location = new System.Drawing.Point(105, 59);
+            this.txtTableOrAddress.BorderRadius = 6;
+            this.txtTableOrAddress.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtTableOrAddress.Location = new System.Drawing.Point(105, 87);
             this.txtTableOrAddress.Name = "txtTableOrAddress";
-            this.txtTableOrAddress.Size = new System.Drawing.Size(250, 24);
+            this.txtTableOrAddress.Size = new System.Drawing.Size(250, 30);
             this.txtTableOrAddress.TabIndex = 7;
             // 
             // lblDeliveryDate
             // 
             this.lblDeliveryDate.AutoSize = true;
-            this.lblDeliveryDate.Location = new System.Drawing.Point(370, 62);
+            this.lblDeliveryDate.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblDeliveryDate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(62)))), ((int)(((byte)(80)))));
+            this.lblDeliveryDate.Location = new System.Drawing.Point(370, 94);
             this.lblDeliveryDate.Name = "lblDeliveryDate";
-            this.lblDeliveryDate.Size = new System.Drawing.Size(78, 17);
+            this.lblDeliveryDate.Size = new System.Drawing.Size(75, 15);
             this.lblDeliveryDate.TabIndex = 8;
             this.lblDeliveryDate.Text = "Giờ giao/ăn:";
             // 
             // txtDeliveryDate
             // 
-            this.txtDeliveryDate.Location = new System.Drawing.Point(455, 59);
+            this.txtDeliveryDate.BorderRadius = 6;
+            this.txtDeliveryDate.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtDeliveryDate.Location = new System.Drawing.Point(455, 87);
             this.txtDeliveryDate.Name = "txtDeliveryDate";
-            this.txtDeliveryDate.Size = new System.Drawing.Size(170, 24);
+            this.txtDeliveryDate.Size = new System.Drawing.Size(170, 30);
             this.txtDeliveryDate.TabIndex = 9;
             // 
             // lblOrderNote
             // 
             this.lblOrderNote.AutoSize = true;
-            this.lblOrderNote.Location = new System.Drawing.Point(640, 62);
+            this.lblOrderNote.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblOrderNote.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(62)))), ((int)(((byte)(80)))));
+            this.lblOrderNote.Location = new System.Drawing.Point(640, 94);
             this.lblOrderNote.Name = "lblOrderNote";
-            this.lblOrderNote.Size = new System.Drawing.Size(82, 17);
+            this.lblOrderNote.Size = new System.Drawing.Size(79, 15);
             this.lblOrderNote.TabIndex = 10;
             this.lblOrderNote.Text = "Ghi chú đơn:";
             // 
             // txtOrderNote
             // 
-            this.txtOrderNote.Location = new System.Drawing.Point(730, 59);
+            this.txtOrderNote.BorderRadius = 6;
+            this.txtOrderNote.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtOrderNote.Location = new System.Drawing.Point(725, 87);
             this.txtOrderNote.Name = "txtOrderNote";
-            this.txtOrderNote.Size = new System.Drawing.Size(260, 24);
+            this.txtOrderNote.Size = new System.Drawing.Size(320, 30);
             this.txtOrderNote.TabIndex = 11;
             // 
             // lblTemplate
             // 
             this.lblTemplate.AutoSize = true;
             this.lblTemplate.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
-            this.lblTemplate.Location = new System.Drawing.Point(15, 102);
+            this.lblTemplate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(121)))));
+            this.lblTemplate.Location = new System.Drawing.Point(16, 134);
             this.lblTemplate.Name = "lblTemplate";
             this.lblTemplate.Size = new System.Drawing.Size(123, 17);
             this.lblTemplate.TabIndex = 12;
@@ -211,29 +245,35 @@ namespace Ordlist.UI.Forms.Orders
             // 
             // cboTemplate
             // 
+            this.cboTemplate.BorderRadius = 6;
+            this.cboTemplate.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
             this.cboTemplate.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cboTemplate.FormattingEnabled = true;
-            this.cboTemplate.Location = new System.Drawing.Point(145, 99);
+            this.cboTemplate.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            this.cboTemplate.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(47)))), ((int)(((byte)(61)))));
+            this.cboTemplate.ItemHeight = 26;
+            this.cboTemplate.Location = new System.Drawing.Point(148, 127);
             this.cboTemplate.Name = "cboTemplate";
-            this.cboTemplate.Size = new System.Drawing.Size(370, 25);
+            this.cboTemplate.Size = new System.Drawing.Size(380, 32);
             this.cboTemplate.TabIndex = 13;
             // 
             // btnLoadTemplate
             // 
-            this.btnLoadTemplate.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
-            this.btnLoadTemplate.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnLoadTemplate.BorderRadius = 6;
+            this.btnLoadTemplate.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
+            this.btnLoadTemplate.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnLoadTemplate.ForeColor = System.Drawing.Color.White;
-            this.btnLoadTemplate.Location = new System.Drawing.Point(525, 97);
+            this.btnLoadTemplate.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(152)))), ((int)(((byte)(219)))));
+            this.btnLoadTemplate.Location = new System.Drawing.Point(538, 127);
             this.btnLoadTemplate.Name = "btnLoadTemplate";
-            this.btnLoadTemplate.Size = new System.Drawing.Size(145, 30);
+            this.btnLoadTemplate.Size = new System.Drawing.Size(155, 32);
             this.btnLoadTemplate.TabIndex = 14;
             this.btnLoadTemplate.Text = "Nạp món từ mẫu";
-            this.btnLoadTemplate.UseVisualStyleBackColor = false;
             this.btnLoadTemplate.Click += new System.EventHandler(this.btnLoadTemplate_Click);
             // 
             // grpAdd
             // 
-            this.grpAdd.BackColor = System.Drawing.Color.White;
+            this.grpAdd.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(220)))), ((int)(((byte)(230)))));
+            this.grpAdd.BorderRadius = 10;
             this.grpAdd.Controls.Add(this.btnRemoveItem);
             this.grpAdd.Controls.Add(this.btnAddItem);
             this.grpAdd.Controls.Add(this.txtItemNote);
@@ -242,97 +282,119 @@ namespace Ordlist.UI.Forms.Orders
             this.grpAdd.Controls.Add(this.lblQty);
             this.grpAdd.Controls.Add(this.cboMenuItem);
             this.grpAdd.Controls.Add(this.lblMenuItem);
+            this.grpAdd.CustomBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(39)))), ((int)(((byte)(174)))), ((int)(((byte)(96)))));
             this.grpAdd.Dock = System.Windows.Forms.DockStyle.Top;
-            this.grpAdd.Location = new System.Drawing.Point(0, 148);
+            this.grpAdd.FillColor = System.Drawing.Color.White;
+            this.grpAdd.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.grpAdd.ForeColor = System.Drawing.Color.White;
+            this.grpAdd.Location = new System.Drawing.Point(0, 174);
             this.grpAdd.Name = "grpAdd";
-            this.grpAdd.Size = new System.Drawing.Size(1060, 72);
+            this.grpAdd.Size = new System.Drawing.Size(1080, 92);
             this.grpAdd.TabIndex = 1;
-            this.grpAdd.TabStop = false;
             this.grpAdd.Text = "Thêm / Tùy chỉnh món ăn (có cảnh báo món Hết)";
             // 
             // lblMenuItem
             // 
             this.lblMenuItem.AutoSize = true;
-            this.lblMenuItem.Location = new System.Drawing.Point(15, 30);
+            this.lblMenuItem.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblMenuItem.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(62)))), ((int)(((byte)(80)))));
+            this.lblMenuItem.Location = new System.Drawing.Point(16, 56);
             this.lblMenuItem.Name = "lblMenuItem";
-            this.lblMenuItem.Size = new System.Drawing.Size(56, 17);
+            this.lblMenuItem.Size = new System.Drawing.Size(53, 15);
             this.lblMenuItem.TabIndex = 0;
             this.lblMenuItem.Text = "Món ăn:";
             // 
             // cboMenuItem
             // 
+            this.cboMenuItem.BorderRadius = 6;
+            this.cboMenuItem.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
             this.cboMenuItem.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cboMenuItem.FormattingEnabled = true;
-            this.cboMenuItem.Location = new System.Drawing.Point(75, 27);
+            this.cboMenuItem.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.cboMenuItem.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(33)))), ((int)(((byte)(47)))), ((int)(((byte)(61)))));
+            this.cboMenuItem.ItemHeight = 26;
+            this.cboMenuItem.Location = new System.Drawing.Point(76, 48);
             this.cboMenuItem.Name = "cboMenuItem";
-            this.cboMenuItem.Size = new System.Drawing.Size(320, 25);
+            this.cboMenuItem.Size = new System.Drawing.Size(320, 32);
             this.cboMenuItem.TabIndex = 1;
             // 
             // lblQty
             // 
             this.lblQty.AutoSize = true;
-            this.lblQty.Location = new System.Drawing.Point(405, 30);
+            this.lblQty.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblQty.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(62)))), ((int)(((byte)(80)))));
+            this.lblQty.Location = new System.Drawing.Point(406, 56);
             this.lblQty.Name = "lblQty";
-            this.lblQty.Size = new System.Drawing.Size(24, 17);
+            this.lblQty.Size = new System.Drawing.Size(23, 15);
             this.lblQty.TabIndex = 2;
             this.lblQty.Text = "SL:";
             // 
             // nudQty
             // 
-            this.nudQty.Location = new System.Drawing.Point(432, 27);
+            this.nudQty.BorderRadius = 6;
+            this.nudQty.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.nudQty.Location = new System.Drawing.Point(434, 48);
             this.nudQty.Maximum = new decimal(new int[] { 500, 0, 0, 0 });
             this.nudQty.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             this.nudQty.Name = "nudQty";
-            this.nudQty.Size = new System.Drawing.Size(65, 24);
+            this.nudQty.Size = new System.Drawing.Size(72, 32);
             this.nudQty.TabIndex = 3;
+            this.nudQty.UpDownButtonFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(121)))));
             this.nudQty.Value = new decimal(new int[] { 1, 0, 0, 0 });
             // 
             // lblItemNote
             // 
             this.lblItemNote.AutoSize = true;
-            this.lblItemNote.Location = new System.Drawing.Point(510, 30);
+            this.lblItemNote.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblItemNote.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(62)))), ((int)(((byte)(80)))));
+            this.lblItemNote.Location = new System.Drawing.Point(516, 56);
             this.lblItemNote.Name = "lblItemNote";
-            this.lblItemNote.Size = new System.Drawing.Size(84, 17);
+            this.lblItemNote.Size = new System.Drawing.Size(81, 15);
             this.lblItemNote.TabIndex = 4;
             this.lblItemNote.Text = "Ghi chú món:";
             // 
             // txtItemNote
             // 
-            this.txtItemNote.Location = new System.Drawing.Point(600, 27);
+            this.txtItemNote.BorderRadius = 6;
+            this.txtItemNote.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtItemNote.Location = new System.Drawing.Point(602, 48);
             this.txtItemNote.Name = "txtItemNote";
             this.txtItemNote.PlaceholderText = "Ít cay, không hành...";
-            this.txtItemNote.Size = new System.Drawing.Size(195, 24);
+            this.txtItemNote.Size = new System.Drawing.Size(205, 32);
             this.txtItemNote.TabIndex = 5;
             // 
             // btnAddItem
             // 
-            this.btnAddItem.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(39)))), ((int)(((byte)(174)))), ((int)(((byte)(96)))));
-            this.btnAddItem.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAddItem.BorderRadius = 6;
+            this.btnAddItem.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(39)))), ((int)(((byte)(174)))), ((int)(((byte)(96)))));
+            this.btnAddItem.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnAddItem.ForeColor = System.Drawing.Color.White;
-            this.btnAddItem.Location = new System.Drawing.Point(805, 25);
+            this.btnAddItem.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(46)))), ((int)(((byte)(204)))), ((int)(((byte)(113)))));
+            this.btnAddItem.Location = new System.Drawing.Point(818, 48);
             this.btnAddItem.Name = "btnAddItem";
-            this.btnAddItem.Size = new System.Drawing.Size(105, 30);
+            this.btnAddItem.Size = new System.Drawing.Size(112, 32);
             this.btnAddItem.TabIndex = 6;
             this.btnAddItem.Text = "+ Thêm món";
-            this.btnAddItem.UseVisualStyleBackColor = false;
             this.btnAddItem.Click += new System.EventHandler(this.btnAddItem_Click);
             // 
             // btnRemoveItem
             // 
-            this.btnRemoveItem.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(57)))), ((int)(((byte)(43)))));
-            this.btnRemoveItem.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnRemoveItem.BorderRadius = 6;
+            this.btnRemoveItem.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(57)))), ((int)(((byte)(43)))));
+            this.btnRemoveItem.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnRemoveItem.ForeColor = System.Drawing.Color.White;
-            this.btnRemoveItem.Location = new System.Drawing.Point(918, 25);
+            this.btnRemoveItem.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(76)))), ((int)(((byte)(60)))));
+            this.btnRemoveItem.Location = new System.Drawing.Point(938, 48);
             this.btnRemoveItem.Name = "btnRemoveItem";
-            this.btnRemoveItem.Size = new System.Drawing.Size(115, 30);
+            this.btnRemoveItem.Size = new System.Drawing.Size(118, 32);
             this.btnRemoveItem.TabIndex = 7;
             this.btnRemoveItem.Text = "Xóa dòng chọn";
-            this.btnRemoveItem.UseVisualStyleBackColor = false;
             this.btnRemoveItem.Click += new System.EventHandler(this.btnRemoveItem_Click);
             // 
             // pnlFooter
             // 
-            this.pnlFooter.BackColor = System.Drawing.Color.White;
+            this.pnlFooter.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(220)))), ((int)(((byte)(230)))));
+            this.pnlFooter.BorderRadius = 10;
+            this.pnlFooter.BorderThickness = 1;
             this.pnlFooter.Controls.Add(this.btnExportDocx);
             this.pnlFooter.Controls.Add(this.btnSaveOrder);
             this.pnlFooter.Controls.Add(this.btnReset);
@@ -350,15 +412,16 @@ namespace Ordlist.UI.Forms.Orders
             this.pnlFooter.Controls.Add(this.txtDiscountCode);
             this.pnlFooter.Controls.Add(this.lblDiscountCode);
             this.pnlFooter.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlFooter.Location = new System.Drawing.Point(0, 488);
+            this.pnlFooter.FillColor = System.Drawing.Color.White;
+            this.pnlFooter.Location = new System.Drawing.Point(0, 486);
             this.pnlFooter.Name = "pnlFooter";
-            this.pnlFooter.Size = new System.Drawing.Size(1060, 162);
+            this.pnlFooter.Size = new System.Drawing.Size(1080, 174);
             this.pnlFooter.TabIndex = 2;
             // 
             // lblDiscountCode
             // 
             this.lblDiscountCode.AutoSize = true;
-            this.lblDiscountCode.Location = new System.Drawing.Point(15, 18);
+            this.lblDiscountCode.Location = new System.Drawing.Point(16, 22);
             this.lblDiscountCode.Name = "lblDiscountCode";
             this.lblDiscountCode.Size = new System.Drawing.Size(85, 17);
             this.lblDiscountCode.TabIndex = 0;
@@ -366,27 +429,31 @@ namespace Ordlist.UI.Forms.Orders
             // 
             // txtDiscountCode
             // 
-            this.txtDiscountCode.Location = new System.Drawing.Point(108, 15);
+            this.txtDiscountCode.BorderRadius = 6;
+            this.txtDiscountCode.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtDiscountCode.Location = new System.Drawing.Point(110, 15);
             this.txtDiscountCode.Name = "txtDiscountCode";
             this.txtDiscountCode.PlaceholderText = "GIAM10 / GIAM20";
-            this.txtDiscountCode.Size = new System.Drawing.Size(120, 24);
+            this.txtDiscountCode.Size = new System.Drawing.Size(130, 30);
             this.txtDiscountCode.TabIndex = 1;
             // 
             // btnApplyDiscount
             // 
-            this.btnApplyDiscount.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnApplyDiscount.Location = new System.Drawing.Point(234, 14);
+            this.btnApplyDiscount.BorderRadius = 6;
+            this.btnApplyDiscount.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(73)))), ((int)(((byte)(94)))));
+            this.btnApplyDiscount.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnApplyDiscount.ForeColor = System.Drawing.Color.White;
+            this.btnApplyDiscount.Location = new System.Drawing.Point(248, 15);
             this.btnApplyDiscount.Name = "btnApplyDiscount";
-            this.btnApplyDiscount.Size = new System.Drawing.Size(72, 28);
+            this.btnApplyDiscount.Size = new System.Drawing.Size(78, 30);
             this.btnApplyDiscount.TabIndex = 2;
             this.btnApplyDiscount.Text = "Áp mã";
-            this.btnApplyDiscount.UseVisualStyleBackColor = true;
             this.btnApplyDiscount.Click += new System.EventHandler(this.btnApplyDiscount_Click);
             // 
             // lblSurchargeInput
             // 
             this.lblSurchargeInput.AutoSize = true;
-            this.lblSurchargeInput.Location = new System.Drawing.Point(15, 56);
+            this.lblSurchargeInput.Location = new System.Drawing.Point(16, 62);
             this.lblSurchargeInput.Name = "lblSurchargeInput";
             this.lblSurchargeInput.Size = new System.Drawing.Size(75, 17);
             this.lblSurchargeInput.TabIndex = 3;
@@ -394,19 +461,22 @@ namespace Ordlist.UI.Forms.Orders
             // 
             // nudSurcharge
             // 
+            this.nudSurcharge.BorderRadius = 6;
+            this.nudSurcharge.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.nudSurcharge.Increment = new decimal(new int[] { 5000, 0, 0, 0 });
-            this.nudSurcharge.Location = new System.Drawing.Point(108, 53);
+            this.nudSurcharge.Location = new System.Drawing.Point(110, 54);
             this.nudSurcharge.Maximum = new decimal(new int[] { 50000000, 0, 0, 0 });
             this.nudSurcharge.Name = "nudSurcharge";
-            this.nudSurcharge.Size = new System.Drawing.Size(120, 24);
+            this.nudSurcharge.Size = new System.Drawing.Size(130, 30);
             this.nudSurcharge.TabIndex = 4;
             this.nudSurcharge.ThousandsSeparator = true;
+            this.nudSurcharge.UpDownButtonFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(121)))));
             this.nudSurcharge.ValueChanged += new System.EventHandler(this.TotalsInput_Changed);
             // 
             // lblVatInput
             // 
             this.lblVatInput.AutoSize = true;
-            this.lblVatInput.Location = new System.Drawing.Point(15, 92);
+            this.lblVatInput.Location = new System.Drawing.Point(16, 100);
             this.lblVatInput.Name = "lblVatInput";
             this.lblVatInput.Size = new System.Drawing.Size(89, 17);
             this.lblVatInput.TabIndex = 5;
@@ -414,109 +484,125 @@ namespace Ordlist.UI.Forms.Orders
             // 
             // nudVat
             // 
+            this.nudVat.BorderRadius = 6;
             this.nudVat.DecimalPlaces = 1;
-            this.nudVat.Location = new System.Drawing.Point(108, 89);
+            this.nudVat.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.nudVat.Location = new System.Drawing.Point(110, 92);
             this.nudVat.Maximum = new decimal(new int[] { 30, 0, 0, 0 });
             this.nudVat.Name = "nudVat";
-            this.nudVat.Size = new System.Drawing.Size(80, 24);
+            this.nudVat.Size = new System.Drawing.Size(95, 30);
             this.nudVat.TabIndex = 6;
+            this.nudVat.UpDownButtonFillColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(121)))));
             this.nudVat.ValueChanged += new System.EventHandler(this.TotalsInput_Changed);
             // 
             // lblStatusMsg
             // 
             this.lblStatusMsg.ForeColor = System.Drawing.Color.DarkGreen;
-            this.lblStatusMsg.Location = new System.Drawing.Point(15, 128);
+            this.lblStatusMsg.Location = new System.Drawing.Point(16, 138);
             this.lblStatusMsg.Name = "lblStatusMsg";
-            this.lblStatusMsg.Size = new System.Drawing.Size(560, 24);
+            this.lblStatusMsg.Size = new System.Drawing.Size(580, 24);
             this.lblStatusMsg.TabIndex = 7;
             this.lblStatusMsg.Text = "Sẵn sàng.";
             // 
             // lblSubtotal
             // 
-            this.lblSubtotal.Location = new System.Drawing.Point(420, 14);
+            this.lblSubtotal.Location = new System.Drawing.Point(410, 16);
             this.lblSubtotal.Name = "lblSubtotal";
-            this.lblSubtotal.Size = new System.Drawing.Size(270, 22);
+            this.lblSubtotal.Size = new System.Drawing.Size(280, 22);
             this.lblSubtotal.TabIndex = 8;
             this.lblSubtotal.Text = "Tạm tính: 0 đ";
             // 
             // lblDiscount
             // 
-            this.lblDiscount.Location = new System.Drawing.Point(420, 38);
+            this.lblDiscount.Location = new System.Drawing.Point(410, 40);
             this.lblDiscount.Name = "lblDiscount";
-            this.lblDiscount.Size = new System.Drawing.Size(270, 22);
+            this.lblDiscount.Size = new System.Drawing.Size(280, 22);
             this.lblDiscount.TabIndex = 9;
             this.lblDiscount.Text = "Giảm giá: 0 đ";
             // 
             // lblSurcharge
             // 
-            this.lblSurcharge.Location = new System.Drawing.Point(420, 62);
+            this.lblSurcharge.Location = new System.Drawing.Point(410, 64);
             this.lblSurcharge.Name = "lblSurcharge";
-            this.lblSurcharge.Size = new System.Drawing.Size(270, 22);
+            this.lblSurcharge.Size = new System.Drawing.Size(280, 22);
             this.lblSurcharge.TabIndex = 10;
             this.lblSurcharge.Text = "Phụ phí: 0 đ";
             // 
             // lblVat
             // 
-            this.lblVat.Location = new System.Drawing.Point(420, 86);
+            this.lblVat.Location = new System.Drawing.Point(410, 88);
             this.lblVat.Name = "lblVat";
-            this.lblVat.Size = new System.Drawing.Size(270, 22);
+            this.lblVat.Size = new System.Drawing.Size(280, 22);
             this.lblVat.TabIndex = 11;
             this.lblVat.Text = "Thuế VAT (8%): 0 đ";
             // 
             // lblGrandTotal
             // 
-            this.lblGrandTotal.Font = new System.Drawing.Font("Segoe UI", 13.5F, System.Drawing.FontStyle.Bold);
+            this.lblGrandTotal.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold);
             this.lblGrandTotal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(57)))), ((int)(((byte)(43)))));
-            this.lblGrandTotal.Location = new System.Drawing.Point(420, 114);
+            this.lblGrandTotal.Location = new System.Drawing.Point(410, 118);
             this.lblGrandTotal.Name = "lblGrandTotal";
-            this.lblGrandTotal.Size = new System.Drawing.Size(320, 32);
+            this.lblGrandTotal.Size = new System.Drawing.Size(330, 32);
             this.lblGrandTotal.TabIndex = 12;
             this.lblGrandTotal.Text = "TỔNG CỘNG: 0 đ";
             // 
             // btnReset
             // 
-            this.btnReset.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnReset.Location = new System.Drawing.Point(755, 22);
+            this.btnReset.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(206)))), ((int)(((byte)(214)))), ((int)(((byte)(224)))));
+            this.btnReset.BorderRadius = 8;
+            this.btnReset.BorderThickness = 1;
+            this.btnReset.FillColor = System.Drawing.Color.White;
+            this.btnReset.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnReset.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(73)))), ((int)(((byte)(94)))));
+            this.btnReset.Location = new System.Drawing.Point(760, 22);
             this.btnReset.Name = "btnReset";
-            this.btnReset.Size = new System.Drawing.Size(105, 42);
+            this.btnReset.Size = new System.Drawing.Size(110, 44);
             this.btnReset.TabIndex = 13;
             this.btnReset.Text = "Làm mới";
-            this.btnReset.UseVisualStyleBackColor = true;
             this.btnReset.Click += new System.EventHandler(this.btnReset_Click);
             // 
             // btnSaveOrder
             // 
-            this.btnSaveOrder.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(121)))));
-            this.btnSaveOrder.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSaveOrder.BorderRadius = 8;
+            this.btnSaveOrder.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(121)))));
             this.btnSaveOrder.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
             this.btnSaveOrder.ForeColor = System.Drawing.Color.White;
-            this.btnSaveOrder.Location = new System.Drawing.Point(870, 22);
+            this.btnSaveOrder.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
+            this.btnSaveOrder.Location = new System.Drawing.Point(880, 22);
             this.btnSaveOrder.Name = "btnSaveOrder";
-            this.btnSaveOrder.Size = new System.Drawing.Size(155, 42);
+            this.btnSaveOrder.Size = new System.Drawing.Size(172, 44);
             this.btnSaveOrder.TabIndex = 14;
             this.btnSaveOrder.Text = "Lưu đơn (SQLite)";
-            this.btnSaveOrder.UseVisualStyleBackColor = false;
             this.btnSaveOrder.Click += new System.EventHandler(this.btnSaveOrder_Click);
             // 
             // btnExportDocx
             // 
-            this.btnExportDocx.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(160)))), ((int)(((byte)(133)))));
-            this.btnExportDocx.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnExportDocx.BorderRadius = 8;
+            this.btnExportDocx.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(160)))), ((int)(((byte)(133)))));
             this.btnExportDocx.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
             this.btnExportDocx.ForeColor = System.Drawing.Color.White;
-            this.btnExportDocx.Location = new System.Drawing.Point(755, 78);
+            this.btnExportDocx.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(26)))), ((int)(((byte)(188)))), ((int)(((byte)(156)))));
+            this.btnExportDocx.Location = new System.Drawing.Point(760, 78);
             this.btnExportDocx.Name = "btnExportDocx";
-            this.btnExportDocx.Size = new System.Drawing.Size(270, 48);
+            this.btnExportDocx.Size = new System.Drawing.Size(292, 50);
             this.btnExportDocx.TabIndex = 15;
-            this.btnExportDocx.Text = "Xuất Phiếu .docx";
-            this.btnExportDocx.UseVisualStyleBackColor = false;
+            this.btnExportDocx.Text = "XUẤT PHIẾU ĐẶT MÓN (.DOCX)";
             this.btnExportDocx.Click += new System.EventHandler(this.btnExportDocx_Click);
             // 
             // dgvItems
             // 
             this.dgvItems.AllowUserToAddRows = false;
+            altRowStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(249)))), ((int)(((byte)(253)))));
+            this.dgvItems.AlternatingRowsDefaultCellStyle = altRowStyle;
             this.dgvItems.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvItems.BackgroundColor = System.Drawing.Color.White;
+            this.dgvItems.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.dgvItems.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
+            headerStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(78)))), ((int)(((byte)(121)))));
+            headerStyle.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            headerStyle.ForeColor = System.Drawing.Color.White;
+            this.dgvItems.ColumnHeadersDefaultCellStyle = headerStyle;
+            this.dgvItems.ColumnHeadersHeight = 36;
             this.dgvItems.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colSTT,
             this.colTenMon,
@@ -525,12 +611,21 @@ namespace Ordlist.UI.Forms.Orders
             this.colDonGia,
             this.colThanhTien,
             this.colGhiChu});
+            rowStyle.BackColor = System.Drawing.Color.White;
+            rowStyle.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            rowStyle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(62)))), ((int)(((byte)(80)))));
+            rowStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(214)))), ((int)(((byte)(234)))), ((int)(((byte)(248)))));
+            rowStyle.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(54)))), ((int)(((byte)(86)))));
+            this.dgvItems.DefaultCellStyle = rowStyle;
             this.dgvItems.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvItems.Location = new System.Drawing.Point(0, 220);
+            this.dgvItems.EnableHeadersVisualStyles = false;
+            this.dgvItems.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(236)))), ((int)(((byte)(242)))));
+            this.dgvItems.Location = new System.Drawing.Point(0, 266);
             this.dgvItems.Name = "dgvItems";
             this.dgvItems.RowHeadersVisible = false;
+            this.dgvItems.RowTemplate.Height = 30;
             this.dgvItems.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvItems.Size = new System.Drawing.Size(1060, 268);
+            this.dgvItems.Size = new System.Drawing.Size(1080, 220);
             this.dgvItems.TabIndex = 3;
             this.dgvItems.CellEndEdit += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvItems_CellEndEdit);
             // 
@@ -585,8 +680,8 @@ namespace Ordlist.UI.Forms.Orders
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
-            this.ClientSize = new System.Drawing.Size(1060, 650);
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(244)))), ((int)(((byte)(249)))));
+            this.ClientSize = new System.Drawing.Size(1080, 660);
             this.Controls.Add(this.dgvItems);
             this.Controls.Add(this.grpAdd);
             this.Controls.Add(this.grpInfo);
@@ -609,49 +704,49 @@ namespace Ordlist.UI.Forms.Orders
 
         #endregion
 
-        private System.Windows.Forms.GroupBox grpInfo;
+        private Guna.UI2.WinForms.Guna2GroupBox grpInfo;
         private System.Windows.Forms.Label lblOrderCode;
-        private System.Windows.Forms.TextBox txtOrderCode;
+        private Guna.UI2.WinForms.Guna2TextBox txtOrderCode;
         private System.Windows.Forms.Label lblCustomer;
-        private System.Windows.Forms.TextBox txtCustomerName;
+        private Guna.UI2.WinForms.Guna2TextBox txtCustomerName;
         private System.Windows.Forms.Label lblPhone;
-        private System.Windows.Forms.TextBox txtCustomerPhone;
+        private Guna.UI2.WinForms.Guna2TextBox txtCustomerPhone;
         private System.Windows.Forms.Label lblTable;
-        private System.Windows.Forms.TextBox txtTableOrAddress;
+        private Guna.UI2.WinForms.Guna2TextBox txtTableOrAddress;
         private System.Windows.Forms.Label lblDeliveryDate;
-        private System.Windows.Forms.TextBox txtDeliveryDate;
+        private Guna.UI2.WinForms.Guna2TextBox txtDeliveryDate;
         private System.Windows.Forms.Label lblOrderNote;
-        private System.Windows.Forms.TextBox txtOrderNote;
+        private Guna.UI2.WinForms.Guna2TextBox txtOrderNote;
         private System.Windows.Forms.Label lblTemplate;
-        private System.Windows.Forms.ComboBox cboTemplate;
-        private System.Windows.Forms.Button btnLoadTemplate;
-        private System.Windows.Forms.GroupBox grpAdd;
+        private Guna.UI2.WinForms.Guna2ComboBox cboTemplate;
+        private Guna.UI2.WinForms.Guna2Button btnLoadTemplate;
+        private Guna.UI2.WinForms.Guna2GroupBox grpAdd;
         private System.Windows.Forms.Label lblMenuItem;
-        private System.Windows.Forms.ComboBox cboMenuItem;
+        private Guna.UI2.WinForms.Guna2ComboBox cboMenuItem;
         private System.Windows.Forms.Label lblQty;
-        private System.Windows.Forms.NumericUpDown nudQty;
+        private Guna.UI2.WinForms.Guna2NumericUpDown nudQty;
         private System.Windows.Forms.Label lblItemNote;
-        private System.Windows.Forms.TextBox txtItemNote;
-        private System.Windows.Forms.Button btnAddItem;
-        private System.Windows.Forms.Button btnRemoveItem;
-        private System.Windows.Forms.Panel pnlFooter;
+        private Guna.UI2.WinForms.Guna2TextBox txtItemNote;
+        private Guna.UI2.WinForms.Guna2Button btnAddItem;
+        private Guna.UI2.WinForms.Guna2Button btnRemoveItem;
+        private Guna.UI2.WinForms.Guna2Panel pnlFooter;
         private System.Windows.Forms.Label lblDiscountCode;
-        private System.Windows.Forms.TextBox txtDiscountCode;
-        private System.Windows.Forms.Button btnApplyDiscount;
+        private Guna.UI2.WinForms.Guna2TextBox txtDiscountCode;
+        private Guna.UI2.WinForms.Guna2Button btnApplyDiscount;
         private System.Windows.Forms.Label lblSurchargeInput;
-        private System.Windows.Forms.NumericUpDown nudSurcharge;
+        private Guna.UI2.WinForms.Guna2NumericUpDown nudSurcharge;
         private System.Windows.Forms.Label lblVatInput;
-        private System.Windows.Forms.NumericUpDown nudVat;
+        private Guna.UI2.WinForms.Guna2NumericUpDown nudVat;
         private System.Windows.Forms.Label lblStatusMsg;
         private System.Windows.Forms.Label lblSubtotal;
         private System.Windows.Forms.Label lblDiscount;
         private System.Windows.Forms.Label lblSurcharge;
         private System.Windows.Forms.Label lblVat;
         private System.Windows.Forms.Label lblGrandTotal;
-        private System.Windows.Forms.Button btnReset;
-        private System.Windows.Forms.Button btnSaveOrder;
-        private System.Windows.Forms.Button btnExportDocx;
-        private System.Windows.Forms.DataGridView dgvItems;
+        private Guna.UI2.WinForms.Guna2Button btnReset;
+        private Guna.UI2.WinForms.Guna2Button btnSaveOrder;
+        private Guna.UI2.WinForms.Guna2Button btnExportDocx;
+        private Guna.UI2.WinForms.Guna2DataGridView dgvItems;
         private System.Windows.Forms.DataGridViewTextBoxColumn colSTT;
         private System.Windows.Forms.DataGridViewTextBoxColumn colTenMon;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDVT;
