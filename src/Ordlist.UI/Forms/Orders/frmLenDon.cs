@@ -12,8 +12,8 @@ namespace Ordlist.UI.Forms.Orders
 {
     public partial class frmLenDon : Form
     {
-        private readonly AppServices? _services;
-        private readonly User? _currentUser;
+        private readonly AppServices _services;
+        private readonly User _currentUser;
         private readonly Order _order = new();
         private List<MenuItem> _allMenuItems = new();
         private List<MenuTemplate> _templates = new();
@@ -23,7 +23,7 @@ namespace Ordlist.UI.Forms.Orders
             InitializeComponent();
         }
 
-        public frmLenDon(AppServices services, User currentUser, Order? existingOrder = null) : this()
+        public frmLenDon(AppServices services, User currentUser, Order existingOrder = null) : this()
         {
             _services = services;
             _currentUser = currentUser;
@@ -78,7 +78,7 @@ namespace Ordlist.UI.Forms.Orders
             ShowStatus(permNote, false);
         }
 
-        private void btnLoadTemplate_Click(object? sender, EventArgs e)
+        private void btnLoadTemplate_Click(object sender, EventArgs e)
         {
             if (cboTemplate.SelectedItem is not MenuTemplate tpl) return;
 
@@ -126,7 +126,7 @@ namespace Ordlist.UI.Forms.Orders
             ShowStatus($"Đã nạp thực đơn mẫu: {tpl.TemplateName}.", false);
         }
 
-        private void btnAddItem_Click(object? sender, EventArgs e)
+        private void btnAddItem_Click(object sender, EventArgs e)
         {
             if (cboMenuItem.SelectedItem is not MenuItem item) return;
 
@@ -166,7 +166,7 @@ namespace Ordlist.UI.Forms.Orders
             ShowStatus($"Đã thêm {qty} {item.Unit} {item.ItemName}.", false);
         }
 
-        private void btnRemoveItem_Click(object? sender, EventArgs e)
+        private void btnRemoveItem_Click(object sender, EventArgs e)
         {
             if (dgvItems.CurrentRow == null) return;
             int idx = dgvItems.CurrentRow.Index;
@@ -180,7 +180,7 @@ namespace Ordlist.UI.Forms.Orders
             }
         }
 
-        private void dgvItems_CellEndEdit(object? sender, DataGridViewCellEventArgs e)
+        private void dgvItems_CellEndEdit(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0 || e.RowIndex >= _order.Items.Count) return;
             var item = _order.Items[e.RowIndex];
@@ -202,7 +202,7 @@ namespace Ordlist.UI.Forms.Orders
             RecalcAndDisplay();
         }
 
-        private void btnApplyDiscount_Click(object? sender, EventArgs e)
+        private void btnApplyDiscount_Click(object sender, EventArgs e)
         {
             if (_services == null || _currentUser == null) return;
             if (!_services.Orders.TryResolveDiscountCode(txtDiscountCode.Text, _currentUser.IsAdmin, out var pct, out var err))
@@ -217,7 +217,7 @@ namespace Ordlist.UI.Forms.Orders
             ShowStatus(pct > 0 ? $"Đã áp dụng mã {_order.DiscountCode} (-{pct:0.##}%)." : "Đã bỏ mã giảm giá.", false);
         }
 
-        private void TotalsInput_Changed(object? sender, EventArgs e) => RecalcAndDisplay();
+        private void TotalsInput_Changed(object sender, EventArgs e) => RecalcAndDisplay();
 
         private void RecalcAndDisplay()
         {
@@ -265,7 +265,7 @@ namespace Ordlist.UI.Forms.Orders
             _order.VatPercent = nudVat.Value;
         }
 
-        private void btnSaveOrder_Click(object? sender, EventArgs e)
+        private void btnSaveOrder_Click(object sender, EventArgs e)
         {
             if (_services == null || _currentUser == null) return;
             SyncUiToOrder();
@@ -278,7 +278,7 @@ namespace Ordlist.UI.Forms.Orders
                 MessageBoxButtons.OK, res.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         }
 
-        private void btnExportDocx_Click(object? sender, EventArgs e)
+        private void btnExportDocx_Click(object sender, EventArgs e)
         {
             if (_services == null || _currentUser == null) return;
             SyncUiToOrder();
@@ -317,7 +317,7 @@ namespace Ordlist.UI.Forms.Orders
             }
         }
 
-        private void btnReset_Click(object? sender, EventArgs e)
+        private void btnReset_Click(object sender, EventArgs e)
         {
             if (_services == null) return;
             _order.OrderId = 0;

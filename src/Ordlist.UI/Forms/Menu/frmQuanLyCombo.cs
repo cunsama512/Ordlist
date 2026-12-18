@@ -8,7 +8,7 @@ namespace Ordlist.UI.Forms.Menu
 {
     public partial class frmQuanLyCombo : Form
     {
-        private readonly AppServices? _services;
+        private readonly AppServices _services;
         private List<MenuTemplate> _templates = new();
         private List<MenuItem> _menuItems = new();
         private MenuTemplate _editing = new();
@@ -38,7 +38,7 @@ namespace Ordlist.UI.Forms.Menu
             lstTemplates.DataSource = _templates;
         }
 
-        private void lstTemplates_SelectedIndexChanged(object? sender, EventArgs e)
+        private void lstTemplates_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (lstTemplates.SelectedItem is not MenuTemplate tpl) return;
             _editing = new MenuTemplate
@@ -62,7 +62,7 @@ namespace Ordlist.UI.Forms.Menu
             BindEditor();
         }
 
-        private void btnNew_Click(object? sender, EventArgs e) => StartNewTemplate();
+        private void btnNew_Click(object sender, EventArgs e) => StartNewTemplate();
 
         private void StartNewTemplate()
         {
@@ -89,7 +89,7 @@ namespace Ordlist.UI.Forms.Menu
             }
         }
 
-        private void btnAddDish_Click(object? sender, EventArgs e)
+        private void btnAddDish_Click(object sender, EventArgs e)
         {
             if (cboDish.SelectedItem is not MenuItem dish) return;
             var existing = _editing.Items.FirstOrDefault(x => x.MenuItemId == dish.MenuItemId);
@@ -116,7 +116,7 @@ namespace Ordlist.UI.Forms.Menu
             RefreshItemsGrid();
         }
 
-        private void btnRemoveDish_Click(object? sender, EventArgs e)
+        private void btnRemoveDish_Click(object sender, EventArgs e)
         {
             if (dgvTplItems.CurrentRow == null) return;
             int idx = dgvTplItems.CurrentRow.Index;
@@ -127,7 +127,7 @@ namespace Ordlist.UI.Forms.Menu
             }
         }
 
-        private void btnSave_Click(object? sender, EventArgs e)
+        private void btnSave_Click(object sender, EventArgs e)
         {
             if (_services == null) return;
             _editing.TemplateCode = txtCode.Text.Trim();
@@ -141,7 +141,7 @@ namespace Ordlist.UI.Forms.Menu
             if (res.Success) LoadData();
         }
 
-        private void btnDel_Click(object? sender, EventArgs e)
+        private void btnDel_Click(object sender, EventArgs e)
         {
             if (_services == null || _editing.TemplateId <= 0) return;
             if (MessageBox.Show($"Xác nhận xóa thực đơn mẫu '{_editing.TemplateName}'?", "Xác nhận",

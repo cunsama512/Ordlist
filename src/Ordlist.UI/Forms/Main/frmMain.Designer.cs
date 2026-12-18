@@ -23,6 +23,9 @@ namespace Ordlist.UI.Forms.Main
             this.btnQuanLyCombo = new Guna.UI2.WinForms.Guna2Button();
             this.btnLichSu = new Guna.UI2.WinForms.Guna2Button();
             this.btnCaiDat = new Guna.UI2.WinForms.Guna2Button();
+            this.btnNhanVien = new Guna.UI2.WinForms.Guna2Button();
+            this.btnThongKe = new Guna.UI2.WinForms.Guna2Button();
+            this.btnDoiMatKhau = new Guna.UI2.WinForms.Guna2Button();
             this.btnLogout = new Guna.UI2.WinForms.Guna2Button();
             this.lblUserBadge = new System.Windows.Forms.Label();
             this.lblBrand = new System.Windows.Forms.Label();
@@ -40,6 +43,9 @@ namespace Ordlist.UI.Forms.Main
             this.pnlSidebar.Controls.Add(this.btnQuanLyCombo);
             this.pnlSidebar.Controls.Add(this.btnLichSu);
             this.pnlSidebar.Controls.Add(this.btnCaiDat);
+            this.pnlSidebar.Controls.Add(this.btnNhanVien);
+            this.pnlSidebar.Controls.Add(this.btnThongKe);
+            this.pnlSidebar.Controls.Add(this.btnDoiMatKhau);
             this.pnlSidebar.Controls.Add(this.btnLogout);
             this.pnlSidebar.Controls.Add(this.lblUserBadge);
             this.pnlSidebar.Controls.Add(this.lblBrand);
@@ -168,6 +174,57 @@ namespace Ordlist.UI.Forms.Main
             this.btnCaiDat.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
             this.btnCaiDat.Click += new System.EventHandler(this.btnCaiDat_Click);
             // 
+            // btnNhanVien
+            // 
+            this.btnNhanVien.Animated = true;
+            this.btnNhanVien.BorderRadius = 10;
+            this.btnNhanVien.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
+            this.btnNhanVien.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
+            this.btnNhanVien.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(26)))), ((int)(((byte)(62)))), ((int)(((byte)(99)))));
+            this.btnNhanVien.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnNhanVien.ForeColor = System.Drawing.Color.White;
+            this.btnNhanVien.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(92)))), ((int)(((byte)(145)))));
+            this.btnNhanVien.Location = new System.Drawing.Point(12, 392);
+            this.btnNhanVien.Name = "btnNhanVien";
+            this.btnNhanVien.Size = new System.Drawing.Size(218, 44);
+            this.btnNhanVien.TabIndex = 6;
+            this.btnNhanVien.Text = "  6. Nhân viên && Cấp TK";
+            this.btnNhanVien.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            this.btnNhanVien.Click += new System.EventHandler(this.btnNhanVien_Click);
+            // 
+            // btnThongKe
+            // 
+            this.btnThongKe.Animated = true;
+            this.btnThongKe.BorderRadius = 10;
+            this.btnThongKe.ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton;
+            this.btnThongKe.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
+            this.btnThongKe.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(26)))), ((int)(((byte)(62)))), ((int)(((byte)(99)))));
+            this.btnThongKe.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            this.btnThongKe.ForeColor = System.Drawing.Color.White;
+            this.btnThongKe.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(36)))), ((int)(((byte)(92)))), ((int)(((byte)(145)))));
+            this.btnThongKe.Location = new System.Drawing.Point(12, 444);
+            this.btnThongKe.Name = "btnThongKe";
+            this.btnThongKe.Size = new System.Drawing.Size(218, 44);
+            this.btnThongKe.TabIndex = 7;
+            this.btnThongKe.Text = "  7. Báo cáo Thống kê";
+            this.btnThongKe.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            this.btnThongKe.Click += new System.EventHandler(this.btnThongKe_Click);
+            // 
+            // btnDoiMatKhau
+            // 
+            this.btnDoiMatKhau.Animated = true;
+            this.btnDoiMatKhau.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.btnDoiMatKhau.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(62)))), ((int)(((byte)(80)))));
+            this.btnDoiMatKhau.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.btnDoiMatKhau.ForeColor = System.Drawing.Color.White;
+            this.btnDoiMatKhau.HoverState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(73)))), ((int)(((byte)(94)))));
+            this.btnDoiMatKhau.Location = new System.Drawing.Point(0, 628);
+            this.btnDoiMatKhau.Name = "btnDoiMatKhau";
+            this.btnDoiMatKhau.Size = new System.Drawing.Size(242, 44);
+            this.btnDoiMatKhau.TabIndex = 8;
+            this.btnDoiMatKhau.Text = "Đổi mật khẩu";
+            this.btnDoiMatKhau.Click += new System.EventHandler(this.btnDoiMatKhau_Click);
+            // 
             // btnLogout
             // 
             this.btnLogout.Animated = true;
@@ -246,6 +303,9 @@ namespace Ordlist.UI.Forms.Main
         private Guna.UI2.WinForms.Guna2Button btnQuanLyCombo;
         private Guna.UI2.WinForms.Guna2Button btnLichSu;
         private Guna.UI2.WinForms.Guna2Button btnCaiDat;
+        private Guna.UI2.WinForms.Guna2Button btnNhanVien;
+        private Guna.UI2.WinForms.Guna2Button btnThongKe;
+        private Guna.UI2.WinForms.Guna2Button btnDoiMatKhau;
         private Guna.UI2.WinForms.Guna2Button btnLogout;
         private System.Windows.Forms.Label lblUserBadge;
         private System.Windows.Forms.Label lblBrand;

@@ -13,6 +13,7 @@ namespace Ordlist.UI
         public TemplateService Templates { get; }
         public OrderService Orders { get; }
         public SettingsService Settings { get; }
+        public ReportService Reports { get; }
         public DocxExportService DocxExport { get; }
 
         public AppServices()
@@ -25,6 +26,7 @@ namespace Ordlist.UI
             Templates = new TemplateService(new TemplateRepository(Db));
             Orders = new OrderService(new OrderRepository(Db));
             Settings = new SettingsService(new SettingsRepository(Db), Db);
+            Reports = new ReportService(new ReportRepository(Db));
             DocxExport = new DocxExportService();
         }
     }

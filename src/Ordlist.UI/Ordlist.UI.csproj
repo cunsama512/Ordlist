@@ -36,6 +36,15 @@
     <Compile Update="Forms\Settings\frmCaiDat.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="Forms\Staff\frmQuanLyNhanVien.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\Staff\frmDoiMatKhau.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="Forms\Reports\frmThongKe.cs">
+      <SubType>Form</SubType>
+    </Compile>
   </ItemGroup>
 
   <ItemGroup>

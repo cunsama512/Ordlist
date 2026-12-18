@@ -7,8 +7,8 @@ namespace Ordlist.UI.Forms.Settings
 {
     public partial class frmCaiDat : Form
     {
-        private readonly AppServices? _services;
-        private readonly User? _currentUser;
+        private readonly AppServices _services;
+        private readonly User _currentUser;
 
         public frmCaiDat()
         {
@@ -36,16 +36,21 @@ namespace Ordlist.UI.Forms.Settings
             nudDefaultVat.Value = Math.Min(nudDefaultVat.Maximum, Math.Max(0, s.DefaultVatPercent));
         }
 
-        private void btnBrowseTpl_Click(object? sender, EventArgs e)
+        private void btnBrowseTpl_Click(object sender, EventArgs e)
         {
             using var ofd = new OpenFileDialog { Filter = "Word Document (*.docx)|*.docx" };
             if (ofd.ShowDialog() == DialogResult.OK)
                 txtDocxTemplate.Text = ofd.FileName;
         }
 
-        private void btnSave_Click(object? sender, EventArgs e)
+        private void btnSave_Click(object sender, EventArgs e)
         {
-            if (_services == null) return;
+            if (_services == null || _currentUser == null) return;
+            if (!_currentUser.IsAdmin)
+            {
+                MessageBox.Show("Chỉ Quản lý (Admin) mới được thay đổi cài đặt!", "Phân quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             var res = _services.Settings.SaveSettings(new StoreSettings
             {
                 StoreName = txtStoreName.Text,
@@ -59,7 +64,7 @@ namespace Ordlist.UI.Forms.Settings
                 MessageBoxButtons.OK, res.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         }
 
-        private void btnBackup_Click(object? sender, EventArgs e)
+        private void btnBackup_Click(object sender, EventArgs e)
         {
             if (_services == null) return;
             string backupDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Backup");

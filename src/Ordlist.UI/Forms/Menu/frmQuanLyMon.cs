@@ -9,7 +9,7 @@ namespace Ordlist.UI.Forms.Menu
 {
     public partial class frmQuanLyMon : Form
     {
-        private readonly AppServices? _services;
+        private readonly AppServices _services;
         private List<MenuItem> _items = new();
         private List<Category> _categories = new();
         private int _editingId = 0;
@@ -29,7 +29,7 @@ namespace Ordlist.UI.Forms.Menu
             LoadMenuGrid();
         }
 
-        private void FilterChanged(object? sender, EventArgs e) => LoadMenuGrid();
+        private void FilterChanged(object sender, EventArgs e) => LoadMenuGrid();
 
         private void LoadCategories()
         {
@@ -69,7 +69,7 @@ namespace Ordlist.UI.Forms.Menu
             }
         }
 
-        private void dgvMenu_SelectionChanged(object? sender, EventArgs e)
+        private void dgvMenu_SelectionChanged(object sender, EventArgs e)
         {
             if (dgvMenu.CurrentRow == null) return;
             int idx = dgvMenu.CurrentRow.Index;
@@ -85,7 +85,7 @@ namespace Ordlist.UI.Forms.Menu
             cboStatus.SelectedIndex = item.Status == MenuItemStatus.Available ? 0 : 1;
         }
 
-        private void btnNew_Click(object? sender, EventArgs e) => ClearEditor();
+        private void btnNew_Click(object sender, EventArgs e) => ClearEditor();
 
         private void ClearEditor()
         {
@@ -98,7 +98,7 @@ namespace Ordlist.UI.Forms.Menu
             txtCode.Focus();
         }
 
-        private void btnSave_Click(object? sender, EventArgs e)
+        private void btnSave_Click(object sender, EventArgs e)
         {
             if (_services == null) return;
             var cat = cboCategory.SelectedItem as Category;
@@ -123,7 +123,7 @@ namespace Ordlist.UI.Forms.Menu
             }
         }
 
-        private void btnToggle_Click(object? sender, EventArgs e)
+        private void btnToggle_Click(object sender, EventArgs e)
         {
             if (_services == null || dgvMenu.CurrentRow == null) return;
             int idx = dgvMenu.CurrentRow.Index;
@@ -134,7 +134,7 @@ namespace Ordlist.UI.Forms.Menu
             LoadMenuGrid();
         }
 
-        private void btnDelete_Click(object? sender, EventArgs e)
+        private void btnDelete_Click(object sender, EventArgs e)
         {
             if (_services == null || _editingId <= 0) return;
             if (MessageBox.Show("Xác nhận xóa món đang chọn khỏi thực đơn?", "Xác nhận",

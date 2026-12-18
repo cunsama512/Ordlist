@@ -6,7 +6,7 @@ namespace Ordlist.UI.Forms.Main
 {
     public partial class frmLogin : Form
     {
-        private readonly AppServices? _services;
+        private readonly AppServices _services;
 
         public frmLogin()
         {
@@ -18,12 +18,12 @@ namespace Ordlist.UI.Forms.Main
             _services = services;
         }
 
-        private void chkShowPassword_CheckedChanged(object? sender, EventArgs e)
+        private void chkShowPassword_CheckedChanged(object sender, EventArgs e)
         {
             txtPassword.UseSystemPasswordChar = !chkShowPassword.Checked;
         }
 
-        private void btnForgotPassword_Click(object? sender, EventArgs e)
+        private void btnForgotPassword_Click(object sender, EventArgs e)
         {
             if (_services == null) return;
             var confirm = MessageBox.Show(
@@ -47,7 +47,7 @@ namespace Ordlist.UI.Forms.Main
             }
         }
 
-        private void btnLogin_Click(object? sender, EventArgs e)
+        private void btnLogin_Click(object sender, EventArgs e)
         {
             if (_services == null) return;
             var result = _services.Auth.Login(txtUsername.Text, txtPassword.Text);

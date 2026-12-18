@@ -137,5 +137,20 @@ namespace Ordlist.Business.Services
         }
 
         public void UpdateOrderStatus(int orderId, OrderStatus status) => _repo.UpdateOrderStatus(orderId, status);
+
+        public (bool Success, string Message) CancelOrder(int orderId, bool isAdmin)
+        {
+            if (!isAdmin)
+                return (false, "Chỉ Quản lý (Admin) mới có quyền hủy đơn hàng!");
+
+            var order = GetOrderWithItems(orderId);
+            if (order == null)
+                return (false, "Không tìm thấy đơn hàng!");
+            if (order.Status == OrderStatus.Cancelled)
+                return (false, $"Đơn hàng {order.OrderCode} đã được hủy trước đó!");
+
+            _repo.UpdateOrderStatus(orderId, OrderStatus.Cancelled);
+            return (true, $"Đã hủy đơn hàng {order.OrderCode} thành công.");
+        }
     }
 }

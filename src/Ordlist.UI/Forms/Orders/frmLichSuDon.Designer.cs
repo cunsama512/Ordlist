@@ -24,6 +24,7 @@ namespace Ordlist.UI.Forms.Orders
             System.Windows.Forms.DataGridViewCellStyle altRowStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle rowStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             this.pnlTop = new Guna.UI2.WinForms.Guna2Panel();
+            this.btnHuyDon = new Guna.UI2.WinForms.Guna2Button();
             this.btnReExport = new Guna.UI2.WinForms.Guna2Button();
             this.btnClone = new Guna.UI2.WinForms.Guna2Button();
             this.btnEdit = new Guna.UI2.WinForms.Guna2Button();
@@ -61,6 +62,7 @@ namespace Ordlist.UI.Forms.Orders
             this.pnlTop.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(220)))), ((int)(((byte)(230)))));
             this.pnlTop.BorderRadius = 8;
             this.pnlTop.BorderThickness = 1;
+            this.pnlTop.Controls.Add(this.btnHuyDon);
             this.pnlTop.Controls.Add(this.btnReExport);
             this.pnlTop.Controls.Add(this.btnClone);
             this.pnlTop.Controls.Add(this.btnEdit);
@@ -78,7 +80,7 @@ namespace Ordlist.UI.Forms.Orders
             // lblSearch
             // 
             this.lblSearch.AutoSize = true;
-            this.lblSearch.Location = new System.Drawing.Point(14, 22);
+            this.lblSearch.Location = new System.Drawing.Point(12, 22);
             this.lblSearch.Name = "lblSearch";
             this.lblSearch.Size = new System.Drawing.Size(60, 17);
             this.lblSearch.TabIndex = 0;
@@ -88,17 +90,17 @@ namespace Ordlist.UI.Forms.Orders
             // 
             this.txtSearch.BorderRadius = 6;
             this.txtSearch.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.txtSearch.Location = new System.Drawing.Point(80, 15);
+            this.txtSearch.Location = new System.Drawing.Point(76, 15);
             this.txtSearch.Name = "txtSearch";
             this.txtSearch.PlaceholderText = "Mã đơn, tên khách, bàn...";
-            this.txtSearch.Size = new System.Drawing.Size(220, 32);
+            this.txtSearch.Size = new System.Drawing.Size(175, 32);
             this.txtSearch.TabIndex = 1;
             this.txtSearch.TextChanged += new System.EventHandler(this.FilterChanged);
             // 
             // lblStatus
             // 
             this.lblStatus.AutoSize = true;
-            this.lblStatus.Location = new System.Drawing.Point(314, 22);
+            this.lblStatus.Location = new System.Drawing.Point(260, 22);
             this.lblStatus.Name = "lblStatus";
             this.lblStatus.Size = new System.Drawing.Size(70, 17);
             this.lblStatus.TabIndex = 2;
@@ -112,9 +114,9 @@ namespace Ordlist.UI.Forms.Orders
             this.cboStatus.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.cboStatus.ItemHeight = 26;
             this.cboStatus.Items.AddRange(new object[] { "Tất cả", "Nháp", "Đã xác nhận", "Đã xuất .docx", "Hoàn thành", "Đã hủy" });
-            this.cboStatus.Location = new System.Drawing.Point(388, 15);
+            this.cboStatus.Location = new System.Drawing.Point(332, 15);
             this.cboStatus.Name = "cboStatus";
-            this.cboStatus.Size = new System.Drawing.Size(145, 32);
+            this.cboStatus.Size = new System.Drawing.Size(125, 32);
             this.cboStatus.TabIndex = 3;
             this.cboStatus.SelectedIndexChanged += new System.EventHandler(this.FilterChanged);
             // 
@@ -126,9 +128,9 @@ namespace Ordlist.UI.Forms.Orders
             this.btnEdit.FillColor = System.Drawing.Color.White;
             this.btnEdit.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnEdit.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(52)))), ((int)(((byte)(73)))), ((int)(((byte)(94)))));
-            this.btnEdit.Location = new System.Drawing.Point(552, 15);
+            this.btnEdit.Location = new System.Drawing.Point(468, 15);
             this.btnEdit.Name = "btnEdit";
-            this.btnEdit.Size = new System.Drawing.Size(115, 32);
+            this.btnEdit.Size = new System.Drawing.Size(104, 32);
             this.btnEdit.TabIndex = 4;
             this.btnEdit.Text = "Mở sửa đơn";
             this.btnEdit.Click += new System.EventHandler(this.btnEdit_Click);
@@ -139,9 +141,9 @@ namespace Ordlist.UI.Forms.Orders
             this.btnClone.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(41)))), ((int)(((byte)(128)))), ((int)(((byte)(185)))));
             this.btnClone.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnClone.ForeColor = System.Drawing.Color.White;
-            this.btnClone.Location = new System.Drawing.Point(676, 15);
+            this.btnClone.Location = new System.Drawing.Point(580, 15);
             this.btnClone.Name = "btnClone";
-            this.btnClone.Size = new System.Drawing.Size(142, 32);
+            this.btnClone.Size = new System.Drawing.Size(132, 32);
             this.btnClone.TabIndex = 5;
             this.btnClone.Text = "Nhân bản đơn cũ";
             this.btnClone.Click += new System.EventHandler(this.btnClone_Click);
@@ -152,12 +154,25 @@ namespace Ordlist.UI.Forms.Orders
             this.btnReExport.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(160)))), ((int)(((byte)(133)))));
             this.btnReExport.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
             this.btnReExport.ForeColor = System.Drawing.Color.White;
-            this.btnReExport.Location = new System.Drawing.Point(828, 15);
+            this.btnReExport.Location = new System.Drawing.Point(720, 15);
             this.btnReExport.Name = "btnReExport";
-            this.btnReExport.Size = new System.Drawing.Size(135, 32);
+            this.btnReExport.Size = new System.Drawing.Size(124, 32);
             this.btnReExport.TabIndex = 6;
             this.btnReExport.Text = "Xuất lại .docx";
             this.btnReExport.Click += new System.EventHandler(this.btnReExport_Click);
+            // 
+            // btnHuyDon
+            // 
+            this.btnHuyDon.BorderRadius = 6;
+            this.btnHuyDon.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(57)))), ((int)(((byte)(43)))));
+            this.btnHuyDon.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnHuyDon.ForeColor = System.Drawing.Color.White;
+            this.btnHuyDon.Location = new System.Drawing.Point(852, 15);
+            this.btnHuyDon.Name = "btnHuyDon";
+            this.btnHuyDon.Size = new System.Drawing.Size(128, 32);
+            this.btnHuyDon.TabIndex = 7;
+            this.btnHuyDon.Text = "Hủy đơn (Admin)";
+            this.btnHuyDon.Click += new System.EventHandler(this.btnHuyDon_Click);
             // 
             // splitMain
             // 
@@ -360,6 +375,7 @@ namespace Ordlist.UI.Forms.Orders
         private Guna.UI2.WinForms.Guna2Button btnEdit;
         private Guna.UI2.WinForms.Guna2Button btnClone;
         private Guna.UI2.WinForms.Guna2Button btnReExport;
+        private Guna.UI2.WinForms.Guna2Button btnHuyDon;
         private System.Windows.Forms.SplitContainer splitMain;
         private Guna.UI2.WinForms.Guna2DataGridView dgvOrders;
         private System.Windows.Forms.DataGridViewTextBoxColumn colCode;
