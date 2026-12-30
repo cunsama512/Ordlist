@@ -20,6 +20,14 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- Phần dữ liệu demo nằm trong Ordlist.UI, là project Windows nên không tham chiếu được từ đây. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\Ordlist.UI\Demo\DuLieuDemo.cs" Link="DuLieuDemo.cs" />
+    <Compile Include="..\..\src\Ordlist.UI\Controls\HuongAnh.cs" Link="HuongAnh.cs" />
+    <EmbeddedResource Include="..\..\src\Ordlist.UI\Demo\logo-demo.png" LogicalName="logo-demo.png" />
+    <EmbeddedResource Include="..\..\src\Ordlist.UI\Demo\AnhMon\*.*" LogicalName="anh-mon/%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\Ordlist.Core\Ordlist.Core.csproj" />
     <ProjectReference Include="..\..\src\Ordlist.Business\Ordlist.Business.csproj" />

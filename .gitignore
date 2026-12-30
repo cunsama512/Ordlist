@@ -216,6 +216,9 @@ publish/
 # Note: Comment the next line if you want to checkin your web deploy settings,
 # but database connection strings (with potential passwords) will be unencrypted
 *.pubxml
+# Hai profile này chỉ chứa cách đóng gói, không có mật khẩu.
+!Ordlist_data/src/Ordlist.UI/Properties/PublishProfiles/*.pubxml
+publish-*/
 *.publishproj
 
 # Microsoft Azure Web App publish settings. Comment the next line if you want to

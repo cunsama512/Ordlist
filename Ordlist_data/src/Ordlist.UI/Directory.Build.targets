@@ -1,0 +1,6 @@
+<Project>
+  <!-- BAN_DEMO phải đặt ở đây chứ không ở .csproj: publish profile được đọc sau .csproj nên lúc đó chưa biết BanCaiDat. -->
+  <PropertyGroup Condition="'$(BanCaiDat)' != 'NhaHang'">
+    <DefineConstants>$(DefineConstants);BAN_DEMO</DefineConstants>
+  </PropertyGroup>
+</Project>

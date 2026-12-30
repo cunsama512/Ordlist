@@ -1,12 +1,44 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\Ordlist.Core\Ordlist.Core.csproj" />
     <ProjectReference Include="..\Ordlist.Business\Ordlist.Business.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="HinhAnh\dang-nhap-mon-an.png" LogicalName="dang-nhap-mon-an.png" />
+    <EmbeddedResource Include="HinhAnh\logo-ordlist.png" LogicalName="logo-ordlist.png" />
+    <EmbeddedResource Include="HinhAnh\logo-ordlist.ico" LogicalName="logo-ordlist.ico" />
+    <EmbeddedResource Include="Templates\PhieuDatMon_Mau.docx" LogicalName="PhieuDatMon_Mau.docx" />
+    <!-- Always: đổi giữa hai bản thì không được giữ lại appsettings.json của bản kia. -->
+    <None Remove="appsettings*.json" />
+    <None Include="appsettings.json" Condition="'$(BanCaiDat)' != 'NhaHang'"
+          CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
+    <None Include="appsettings.NhaHang.json" Link="appsettings.json" Condition="'$(BanCaiDat)' == 'NhaHang'"
+          CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
+    <None Update="Go cai dat Ordlist.cmd" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Giấy phép của hình trang đăng nhập yêu cầu đi kèm app. -->
+    <None Include="HinhAnh\NGUON_HINH.txt" Link="NGUON_HINH.txt"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Thư mục Demo chỉ được biên dịch vào bản demo; file .exe của bản nhà hàng không chứa phần này. -->
+  <ItemGroup Condition="'$(BanCaiDat)' != 'NhaHang'">
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.1" />
+    <EmbeddedResource Include="Demo\logo-demo.png" LogicalName="logo-demo.png" />
+    <EmbeddedResource Include="Demo\AnhMon\*.jpg" LogicalName="anh-mon/%(Filename)%(Extension)" />
+    <!-- Giấy phép của ảnh yêu cầu ghi nguồn, nên file này luôn đi kèm bản demo. -->
+    <None Include="Demo\AnhMon\NGUON_ANH.txt" Link="NGUON_ANH.txt"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(BanCaiDat)' == 'NhaHang'">
+    <Compile Remove="Demo\**" />
+    <None Remove="Demo\**" />
+  </ItemGroup>
+
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <ApplicationIcon>HinhAnh\logo-ordlist.ico</ApplicationIcon>
     <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>

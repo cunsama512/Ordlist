@@ -1,0 +1,91 @@
+# Yêu cầu của Ordlist
+
+Tài liệu này ghi những gì app phải làm và các quy tắc đã chốt. Khi mã nguồn khác với tài liệu, hãy hỏi lại trước khi sửa một trong hai.
+
+## Phạm vi
+
+Một nhà hàng, một hoặc nhiều máy Windows trong cùng mạng nội bộ. App không quản lý sơ đồ bàn, size hay topping. Đơn tại chỗ có ô ghi chú số bàn, không bắt buộc.
+
+## Vai trò
+
+| Việc | Chủ quán | Thu ngân | Phục vụ |
+|---|:-:|:-:|:-:|
+| Lên đơn, lưu nháp, gửi bếp | ✓ | ✓ | ✓ |
+| Thanh toán, in hóa đơn | ✓ | ✓ | |
+| Hủy đơn nháp chưa gửi bếp | ✓ | ✓ | Đơn của mình |
+| Hủy đơn đã gửi bếp hoặc đã thanh toán | ✓ | ✓ | |
+| Bật tắt món Còn/Hết | ✓ | ✓ | |
+| Sửa món, giá, combo | ✓ | | |
+| Khách hàng | ✓ | ✓ | |
+| Mở và chốt ca | | ✓ | |
+| Tổng quan, báo cáo, nhật ký | ✓ | | |
+| Khuyến mãi, phụ phí, nhân viên, cài đặt | ✓ | | |
+
+## Đơn hàng
+
+- Có ba loại đơn: tại chỗ, mang đi, giao hàng. Đơn giao hàng bắt buộc có tên, điện thoại và địa chỉ. Gõ số điện thoại cũ thì app tự điền khách.
+- Mỗi đơn có số thứ tự trong ngày, ví dụ "Đơn 015", in lớn trên phiếu bếp và hóa đơn.
+- Món đã vào đơn giữ giá lúc thêm. Đơn mới dùng giá mới.
+- Đơn nháp để qua ngày được giữ lại và đánh dấu "Đơn cũ", app không tự hủy.
+- Món vừa hết khi gửi bếp hoặc thanh toán thì app hỏi, nhân viên quyết định.
+- Đơn đã thanh toán không sửa được, chỉ hủy hoặc nhân bản.
+- Thu ngân và Chủ quán hủy đơn phải ghi lý do. Đơn đã thu tiền phải chọn trả lại bằng tiền mặt hay chuyển khoản.
+
+## Cách tính tiền
+
+```
+Trước thuế = Tạm tính - Giảm giá + Phụ phí
+Tổng tiền  = Trước thuế + VAT
+```
+
+- VAT cộng thêm vào tổng. Quán mới mặc định 10%, chỉ Chủ quán đổi được. Đơn cũ giữ mức VAT lúc bán.
+- Đơn tại chỗ không có phụ phí. Đơn mang đi và giao hàng có thể có nhiều khoản, nhập tay được kèm tên khoản.
+- Mỗi đơn dùng tối đa một mã giảm giá do Chủ quán tạo. Mã có thể có ngày hết hạn và mức đơn tối thiểu.
+- Chỉ tiền mặt làm tròn đến 1.000 đ: dưới 500 đ thì xuống, từ 500 đ thì lên.
+
+## Thực đơn
+
+- Combo có giá riêng. Bỏ bớt món trong combo thì các món còn lại tính giá lẻ.
+- Món hết hàng hiện mờ và không bấm được. Món hoặc combo không bán nữa thì chuyển "Ngừng bán", không xóa.
+- Chủ quán đặt sẵn trạng thái bấm nhanh cho từng nhóm món, như "Ướp đá", "Ít cay". Nhân viên vẫn gõ tay được.
+- Ảnh món lớn được tự thu nhỏ khi lưu.
+
+## Bếp và in
+
+- Phiếu bếp ghi món, số lượng, ghi chú, không có giá. Sửa đơn đã gửi thì chỉ in phần thay đổi.
+- Phiếu bếp và hóa đơn dùng chung máy in ở quầy, hoặc chọn máy in riêng cho bếp.
+- Thanh toán xong app hỏi có xuất phiếu không. Luôn xuất lại được từ lịch sử đơn.
+
+## Ca làm và báo cáo
+
+- Thu ngân phải mở ca và nhập tiền đầu ca trước khi thu tiền. Chủ quán thu tiền thì không cần mở ca.
+- Chốt ca lệch tiền vẫn được, nhưng phải ghi lý do. Còn đơn chưa thu tiền thì app nhắc, không chặn.
+- Trả tiền mặt khi hủy đơn thì trừ vào ca đang mở. Chuyển khoản không ảnh hưởng tiền két.
+- Doanh thu tính theo ngày thanh toán, trừ đơn đã hủy, và hiện cả số trước VAT lẫn sau VAT.
+- Thu ngân chỉ xem ca của mình.
+
+## An toàn dữ liệu
+
+- Hai người sửa cùng một đơn nháp: ai lưu trước được giữ, người sau nhận thông báo và tải lại đơn mới nhất.
+- Mất kết nối: đơn đang lập còn nguyên trên màn hình, có nút **Thử lại**. App không bán khi mất kết nối.
+- Tự sao lưu khi chốt ca, mỗi ngày một bản, giữ 30 bản. Sao lưu lỗi không chặn việc chốt ca.
+- Màn hình tự khóa sau 15 phút không dùng, mở lại bằng mật khẩu và không mất đơn.
+- Chủ quán nhận một mã khôi phục ở lần cài đầu để đặt lại mật khẩu khi quên. CSDL chỉ giữ bản băm.
+- Nhật ký chỉ thêm được, không sửa hay xóa được từ app.
+
+## Yêu cầu kỹ thuật
+
+| Phần | Cần có |
+|---|---|
+| Máy chạy app | Windows 64-bit. File `.exe` đóng gói đã kèm .NET |
+| Máy giữ dữ liệu của quán | SQL Server Express, máy bật suốt giờ bán |
+| Máy chạy demo | LocalDB hoặc SQL Server đã cài |
+| Máy lập trình | .NET 8 SDK, hoặc Visual Studio 2022 có ".NET desktop development" |
+| Máy in | Máy in nhiệt khổ 80 mm đã cài driver Windows |
+
+## Để làm sau
+
+- Mã kích hoạt cho bản bán
+- Trạng thái giao hàng "Đang giao" và "Đã giao"
+- Báo cáo bằng Crystal Reports
+- File hướng dẫn sử dụng cho nhân viên quán

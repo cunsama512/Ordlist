@@ -4,6 +4,16 @@
     <ProjectReference Include="..\Ordlist.Core\Ordlist.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+  </ItemGroup>
+
+  <!-- Script được nhúng vào file .exe để ứng dụng tự tạo và cập nhật CSDL trên máy khách. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\..\database\csdl_sql_server_ordlist.sql" LogicalName="csdl_sql_server_ordlist.sql" />
+    <EmbeddedResource Include="..\..\..\database\cap_nhat\*.sql" LogicalName="cap_nhat/%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
