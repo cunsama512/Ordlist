@@ -1242,13 +1242,13 @@ public class ucBanHang : TrangCoSo
             HienDon();
         }
         else
-            MoDonTrong(); // Đơn đã thanh toán hoặc hủy ở máy khác.
+            MoDonTrong(); // Đơn đã thanh toán, đi giao hoặc hủy ở máy khác.
 
         var them = cu.Mon.Where(m => m.SoLuong > m.SoLuongDaLuu).Select(m => $"• {m.SoLuong - m.SoLuongDaLuu} x {m.TenMonAn}")
             .Concat(cu.Combo.Where(c => c.SoLuong > c.SoLuongDaLuu).Select(c => $"• {c.SoLuong - c.SoLuongDaLuu} x {c.TenCombo}")).ToList();
         var cau = moi is not null
             ? $"Đơn {cu.SoThuTu} vừa được lưu ở máy khác trước bạn. Đơn trên màn hình đã được tải lại bản mới nhất."
-            : $"Đơn {cu.SoThuTu} vừa được thanh toán hoặc hủy ở máy khác nên không sửa được nữa.";
+            : $"Đơn {cu.SoThuTu} vừa được thanh toán, mang đi giao hoặc hủy ở máy khác nên không sửa được nữa.";
         if (them.Count > 0)
             cau += $"\n\nPhần bạn vừa thêm chưa được lưu, hãy thêm lại nếu cần:\n{string.Join("\n", them)}";
         else
