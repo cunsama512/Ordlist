@@ -38,7 +38,10 @@ public class CaLamService
         YeuCauThuNgan(maThuNgan);
         if (tienDauCa is not >= 0)
             return "Vui lòng nhập số tiền có sẵn trong két. Két trống thì nhập 0.";
-        return _repository.MoCa(maThuNgan, tienDauCa.Value) ? null : "Bạn đang có một ca chưa chốt, có thể đã mở ở máy khác.";
+        if (_repository.MoCa(maThuNgan, tienDauCa.Value))
+            return null;
+        YeuCauThuNgan(maThuNgan); // Có thể vừa bị khóa ngay lúc bấm.
+        return "Bạn đang có một ca chưa chốt, có thể đã mở ở máy khác.";
     }
 
     /// <summary>Các đơn của cả quán chưa thu tiền. Chỉ để nhắc, vẫn chốt ca được.</summary>

@@ -169,7 +169,7 @@ public class NhatKySqlServerTests : IClassFixture<CsdlTam>
     {
         var kho = new NguoiDungRepository(_csdl.Db);
         var auth = new AuthService(kho);
-        var nhanVien = new NhanVienService(kho, auth);
+        var nhanVien = new NhanVienService(kho, auth, new CaLamRepository(_csdl.Db));
         Assert.Null(nhanVien.DatLaiMatKhau(ChuQuan, PhucVu, "Bi-mat-9x"));
         Assert.Null(nhanVien.DatTrangThai(ChuQuan, PhucVu, false));
         Assert.Null(nhanVien.DatTrangThai(ChuQuan, PhucVu, false)); // Đã khóa rồi: không ghi thêm.

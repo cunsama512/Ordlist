@@ -27,7 +27,7 @@ public class NhanVienServiceTests
     public NhanVienServiceTests()
     {
         _auth = new AuthService(_kho);
-        _service = new NhanVienService(_kho, _auth);
+        _service = new NhanVienService(_kho, _auth, new CaLamRepository(new DbHelper("")));
     }
 
     internal static NguoiDung NhanVienHopLe(string ten = "phucvu2") => new()
@@ -84,7 +84,19 @@ public class NhanVienServiceTests
         Assert.Throws<KhongDuQuyenException>(() => _service.Them(2, NhanVienHopLe(), "tam-thoi"));
         Assert.Throws<KhongDuQuyenException>(() => _service.Sua(2, NhanVienHopLe(), NhanVienHopLe()));
         Assert.Throws<KhongDuQuyenException>(() => _service.DatTrangThai(2, 1, false));
+        Assert.Throws<KhongDuQuyenException>(() => _service.LayCaDangMo(2, 1));
+        Assert.Throws<KhongDuQuyenException>(() => _service.KhoaVaChotCaThay(2, CaMau(1), 0, "thử"));
         Assert.Throws<KhongDuQuyenException>(() => _service.DatLaiMatKhau(2, 1, "tam-thoi"));
+    }
+
+    private static CaLam CaMau(int maThuNgan) => new(1, maThuNgan, "Thử", DateTime.Now, null, 0, 0, 0, 0, 0, 0, 0, 0, null, null, "");
+
+    [Fact]
+    public void KhoaVaChotCaThay_ThieuTienDem_HoacLyDo_BiTuChoi()
+    {
+        Assert.Contains("két", _service.KhoaVaChotCaThay(MaChuQuan, CaMau(2), null, "bỏ về").ThongBao);
+        Assert.True(_service.KhoaVaChotCaThay(MaChuQuan, CaMau(2), 0, "  ").CanLyDo);
+        Assert.NotNull(_service.KhoaVaChotCaThay(MaChuQuan, CaMau(MaChuQuan), 0, "thử").ThongBao);
     }
 
     [Fact]
@@ -121,7 +133,7 @@ public class NhanVienSqlServerTests : IDisposable
     {
         _kho = new NguoiDungRepository(_db);
         _auth = new AuthService(_kho);
-        _service = new NhanVienService(_kho, _auth);
+        _service = new NhanVienService(_kho, _auth, new CaLamRepository(_db));
     }
 
     public void Dispose()

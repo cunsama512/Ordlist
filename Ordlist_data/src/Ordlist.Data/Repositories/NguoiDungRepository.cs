@@ -110,6 +110,8 @@ public class NguoiDungRepository : INguoiDungRepository
     public KetQuaLuu CapNhatThongTin(NguoiDung nguoiDung, NguoiDung cu, int maNguoiThucHien) => _dbHelper.ThucThi(connection =>
     {
         using var transaction = connection.BeginTransaction();
+        if (nguoiDung.VaiTro != cu.VaiTro && DangMoCa(connection, transaction, nguoiDung.MaNguoiDung))
+            return KetQuaLuu.DangMoCa;
         using var command = new SqlCommand(
             $"""
             UPDATE dbo.NguoiDung
@@ -150,6 +152,17 @@ public class NguoiDungRepository : INguoiDungRepository
     public KetQuaLuu DatTrangThai(int maNguoiDung, bool hoatDong, int maNguoiThucHien) => _dbHelper.ThucThi(connection =>
     {
         using var transaction = connection.BeginTransaction();
+        if (!hoatDong && DangMoCa(connection, transaction, maNguoiDung))
+            return KetQuaLuu.DangMoCa;
+        var ketQua = DatTrangThai(connection, transaction, maNguoiDung, hoatDong, maNguoiThucHien);
+        if (ketQua == KetQuaLuu.ThanhCong)
+            transaction.Commit();
+        return ketQua;
+    });
+
+    /// <summary>Khóa hoặc mở khóa trong giao dịch của nơi gọi, không xét ca đang mở.</summary>
+    internal static KetQuaLuu DatTrangThai(SqlConnection connection, SqlTransaction transaction, int maNguoiDung, bool hoatDong, int maNguoiThucHien)
+    {
         using var command = new SqlCommand(
             $"""
             UPDATE dbo.NguoiDung SET TrangThai = @TrangThai
@@ -170,11 +183,22 @@ public class NguoiDungRepository : INguoiDungRepository
         if (dangHoatDong != hoatDong)
             NhatKyRepository.Ghi(connection, transaction, maNguoiThucHien,
                 hoatDong ? LoaiNhatKy.MoKhoaTaiKhoan : LoaiNhatKy.KhoaTaiKhoan, taiKhoan);
-        transaction.Commit();
         return KetQuaLuu.ThanhCong;
-    });
+    }
 
-    private static string TenTaiKhoan(string hoTen, string tenDangNhap) => $"{hoTen} ({tenDangNhap})";
+    /// <summary>
+    /// Giữ khóa cả khi chưa có ca, để máy khác không mở ca được cho tới khi giao dịch này xong.
+    /// Phải gọi trước khi sửa NguoiDung: mọi nơi đều khóa CaLam trước, nhờ vậy không có khóa chéo.
+    /// </summary>
+    private static bool DangMoCa(SqlConnection connection, SqlTransaction transaction, int maNguoiDung)
+    {
+        using var command = new SqlCommand(
+            "SELECT COUNT(*) FROM dbo.CaLam WITH (UPDLOCK, HOLDLOCK) WHERE MaThuNgan = @Ma AND DongLuc IS NULL", connection, transaction);
+        command.Parameters.Add("@Ma", SqlDbType.Int).Value = maNguoiDung;
+        return (int)command.ExecuteScalar() > 0;
+    }
+
+    internal static string TenTaiKhoan(string hoTen, string tenDangNhap) => $"{hoTen} ({tenDangNhap})";
 
     private static bool LaTrung(SqlException ex) => ex.Number is 2627 or 2601;
 
