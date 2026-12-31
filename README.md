@@ -15,6 +15,7 @@ Phần mềm gọi món và tính tiền cho nhà hàng, chạy trên Windows. P
 - **Ca làm**: Thu ngân nhập tiền đầu ca, cuối ca đếm két và chốt. Chốt xong app tự sao lưu.
 - **Báo cáo** doanh thu, món bán chạy, đơn hủy, ca làm và nhật ký thao tác, xuất được Excel.
 - **Nhiều máy cùng lúc**: hai người sửa một đơn thì người lưu sau được báo, không ghi đè âm thầm.
+- **Hướng dẫn có sẵn trong app**: việc cần làm theo từng vai trò khi đăng nhập, F1 mở file hướng dẫn.
 - **Giao diện sáng và tối**, tự khóa sau 15 phút không dùng.
 
 ![Trang tổng quan của Chủ quán: doanh thu, số đơn, biểu đồ theo giờ và món bán chạy](Ordlist_data/docs/hinh/tong-quan.png)

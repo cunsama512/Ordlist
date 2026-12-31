@@ -9,6 +9,7 @@
     <EmbeddedResource Include="HinhAnh\dang-nhap-mon-an.png" LogicalName="dang-nhap-mon-an.png" />
     <EmbeddedResource Include="HinhAnh\logo-ordlist.png" LogicalName="logo-ordlist.png" />
     <EmbeddedResource Include="HinhAnh\logo-ordlist.ico" LogicalName="logo-ordlist.ico" />
+    <EmbeddedResource Include="HuongDan\Ordlist.chm" LogicalName="Ordlist.chm" />
     <EmbeddedResource Include="Templates\PhieuDatMon_Mau.docx" LogicalName="PhieuDatMon_Mau.docx" />
     <!-- Always: đổi giữa hai bản thì không được giữ lại appsettings.json của bản kia. -->
     <None Remove="appsettings*.json" />

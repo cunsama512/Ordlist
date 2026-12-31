@@ -1,5 +1,6 @@
 using Ordlist.Business.Services;
 using Ordlist.Core.Exceptions;
+using Ordlist.UI.Forms.Help;
 using Ordlist.UI.Settings;
 using Ordlist.UI.Theme;
 
@@ -126,6 +127,7 @@ public class frmGoCaiDat : FormThietLap
             LblTinhTrang.Text = "Đang xóa cài đặt trên máy này...";
             KetNoiMay.Xoa();
             CaiDatNguoiDung.Xoa();
+            TepHuongDan.Xoa();
             daXong.Add("Đã xóa cài đặt trên máy này.");
         }
         catch (Exception ex) when (ex is LoiCsdlException or IOException or UnauthorizedAccessException)
