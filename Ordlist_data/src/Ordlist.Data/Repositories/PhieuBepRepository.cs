@@ -113,8 +113,8 @@ public class PhieuBepRepository : IPhieuBepRepository
         var lanTruoc = Doc(connection, tran,
             """
             SELECT TOP (1) p.LanGui, p.LoaiDon, p.Ban FROM dbo.PhieuBep p JOIN dbo.DonHang d ON d.MaDonHang = p.MaDonHang
-            WHERE p.MaDonHang = @Ma AND d.NgayDat >= CAST(GETDATE() AS DATE) ORDER BY p.LanGui DESC
-            """, // Hủy đơn của hôm trước thì bếp không còn gì để dừng.
+            WHERE p.MaDonHang = @Ma AND d.NgayDat >= CAST(GETDATE() AS DATE) AND d.TrangThaiGiao = 0 ORDER BY p.LanGui DESC
+            """, // Đơn của hôm trước, hoặc món đã mang đi giao, thì bếp không còn gì để dừng.
             r => (Lan: r.GetInt32(0), LoaiDon: r.GetString(1), Ban: Chu(r, 2)), ("@Ma", maDon)).FirstOrDefault();
         if (lanTruoc.Lan == 0)
             return;

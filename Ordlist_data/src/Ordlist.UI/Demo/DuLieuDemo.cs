@@ -255,7 +255,7 @@ public static class DuLieuDemo
         }).ToList();
     }
 
-    /// <summary>Hai đơn nháp đang chờ, để Thu ngân có đơn thu tiền ngay khi mở demo.</summary>
+    /// <summary>Hai đơn nháp đang chờ và một đơn đang đi giao chưa thu tiền, để Thu ngân có việc làm ngay khi mở demo.</summary>
     private static void ThemDonNhap(List<DonMau> ketQua, ThucDonBanHang thucDon, Random ngauNhien, DateTime bayGio)
     {
         foreach (var (ban, phut) in new[] { ("Bàn 3", 12), ("Bàn 7", 6) })
@@ -265,6 +265,9 @@ public static class DuLieuDemo
             nhap.TrangThai = TrangThaiDon.Nhap;
             ketQua.Add(new DonMau(nhap, MaPhucVu, null, null, 0));
         }
+        var giao = TaoMotDon(thucDon, ngauNhien, bayGio.AddMinutes(-25), LoaiDon.GiaoHang).Don;
+        (giao.TrangThai, giao.TrangThaiGiao, giao.NgayDiGiao) = (TrangThaiDon.Nhap, TrangThaiGiao.DangGiao, bayGio.AddMinutes(-9));
+        ketQua.Add(new DonMau(giao, MaThuNgan, null, null, 0));
     }
 
     private static DateTime ChonGio(Random r, DateTime ngay)
@@ -390,7 +393,8 @@ public static class DuLieuDemo
             "SELECT LEFT(SoDon, 8), MAX(TRY_CAST(SUBSTRING(SoDon, 10, 20) AS INT)) FROM dbo.DonHang WHERE SoDon LIKE '[0-9]%-%' GROUP BY LEFT(SoDon, 8)");
 
         var don = TaoBang("MaDonHang", "SoDon", "MaNguoiDung", "MaKhachHang", "TenKhach", "SoDienThoai", "BanHoacDiaChi", "LoaiDon", "NgayDat",
-            "MaGiamGia", "TamTinh", "TienGiam", "TongPhuPhi", "TyLeVAT", "TienVAT", "TongTien", "TrangThai", "LyDoHuy", "MaNguoiHuy", "NgayHuy");
+            "MaGiamGia", "TamTinh", "TienGiam", "TongPhuPhi", "TyLeVAT", "TienVAT", "TongTien", "TrangThai", "LyDoHuy", "MaNguoiHuy", "NgayHuy",
+            "TrangThaiGiao", "NgayDiGiao", "NgayGiao");
         var combo = TaoBang("MaDonHangCombo", "MaDonHang", "MaCombo", "TenCombo", "SoLuong", "DonGia", "ThanhTien", "GhiChu");
         var chiTiet = TaoBang("MaDonHang", "MaMonAn", "TenMonAn", "DonViTinh", "SoLuong", "DonGia", "ThanhTien", "GhiChu", "MaDonHangCombo");
         var phuPhi = TaoBang("MaDonHang", "MaPhuPhi", "TenPhuPhi", "NhomPhuPhi", "LoaiPhuPhi", "GiaTri", "ThanhTienPhuPhi");
@@ -401,10 +405,14 @@ public static class DuLieuDemo
             var d = mau.Don;
             var ma = ++maDon;
             var ngay = d.NgayDat.ToString("yyyyMMdd");
+            // Đơn mẫu đã thu tiền coi như giao xong ngay sau đó; đơn hủy thì chưa đi giao.
+            if (d is { LoaiDon: LoaiDon.GiaoHang, TrangThai: TrangThaiDon.DaThanhToan })
+                (d.TrangThaiGiao, d.NgayDiGiao, d.NgayGiao) = (TrangThaiGiao.DaGiao, mau.LucThu, mau.LucThu);
             var so = soCuoi[ngay] = soCuoi.GetValueOrDefault(ngay) + 1;
             Them(don, ma, $"{ngay}-{so:000}", mau.MaNguoiLap, d.SoDienThoai is { } dt && maKhach.TryGetValue(dt, out var k) ? k : null,
                 d.TenKhach, d.SoDienThoai, d.BanHoacDiaChi, d.LoaiDon.ToString(), d.NgayDat, d.MaGiam?.MaGiamGia, d.TamTinh, d.TienGiam,
-                d.TongPhuPhi, d.TyLeVat, d.TienVat, d.TongTien, (int)d.TrangThai, mau.LyDo, mau.LyDo is null ? null : MaThuNgan, mau.LucHuy);
+                d.TongPhuPhi, d.TyLeVat, d.TienVat, d.TongTien, (int)d.TrangThai, mau.LyDo, mau.LyDo is null ? null : MaThuNgan, mau.LucHuy,
+                (int)d.TrangThaiGiao, d.NgayDiGiao, d.NgayGiao);
 
             foreach (var c in d.Combo)
             {

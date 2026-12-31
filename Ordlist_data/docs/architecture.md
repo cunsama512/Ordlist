@@ -82,6 +82,14 @@ Trang nằm trong cửa sổ chính thì kế thừa `TrangCoSo`, cách dùng gi
 - `PhienBanHang` giữ đơn đang lập khi chuyển mục hoặc mất kết nối.
 - `NoiDungPhieu` tạo chữ trên hóa đơn cho cả file Word (`PhieuDatMonExporter`) và in nhiệt (`HoaDonNhiet`). Phiếu nhiệt mới thì kế thừa `PhieuNhiet`.
 
+## Giao hàng
+
+- `DonHang.TrangThaiGiao` (`16_giao_hang.sql`): 0 chờ giao, 1 đang giao, 2 đã giao; chỉ có nghĩa với đơn giao hàng. `TrangThai` vẫn chỉ nói về tiền. Chữ hiện ra lấy từ `DonHang.TenTinhTrang`, ví dụ "Đang giao, chưa thu".
+- `DonHangService`: `GiaoDi`, `DaGiao`, `GiaoKhongDuoc`. Câu `UPDATE` trong `DonHangRepository` kiểm tra bước hiện tại, nên hai máy bấm cùng lúc thì chỉ một máy được.
+- Đơn đang giao bị khóa nội dung: `CapNhatDon` chỉ sửa khi `TrangThaiGiao = 0`. Thu tiền lúc giao xong đi qua `ThuTienGiao`, thu đúng tổng đã lưu, không tính lại giá, VAT hay mã giảm. Hàm này khóa dòng ca trước dòng đơn như khi thanh toán.
+- Giao không được ghi `LoaiNhatKy.GiaoKhongDuoc` kèm lý do trong cùng giao dịch.
+- `ThaoTacGiaoHang` (UI) giữ các bước bấm, dùng chung cho `ucLichSuDon` và `Demo/frmMoPhongGiaoHang`. Form mô phỏng chỉ giả quãng đường; trạng thái và tiền vẫn đi qua `DonHangService`.
+
 ## Phiếu bếp
 
 - `DonHangRepository.Luu` và `Huy` xếp phiếu vào `PhieuBep`, `ChiTietPhieuBep` trong cùng giao dịch với đơn. `SoSanhBep` so đơn hiện tại với tổng các lần đã gửi nên chỉ ghi phần thay đổi: số dương là thêm, số âm là hủy.

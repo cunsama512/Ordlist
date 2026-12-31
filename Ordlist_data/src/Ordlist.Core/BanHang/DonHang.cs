@@ -21,6 +21,11 @@ public sealed class DonHang
     public TrangThaiDon TrangThai { get; set; } = TrangThaiDon.Nhap;
 
     public LoaiDon LoaiDon { get; set; }
+    /// <summary>Chỉ có nghĩa với đơn giao hàng. Đang giao thì khóa món và số tiền, vì người giao đã cầm phiếu đi.</summary>
+    public TrangThaiGiao TrangThaiGiao { get; set; }
+    public DateTime? NgayDiGiao { get; set; }
+    /// <summary>Lúc khách nhận hàng.</summary>
+    public DateTime? NgayGiao { get; set; }
     public string? TenKhach { get; set; }
     public string? SoDienThoai { get; set; }
     /// <summary>Địa chỉ giao với đơn giao hàng, ghi chú bàn với đơn tại quán.</summary>
@@ -54,6 +59,19 @@ public sealed class DonHang
     /// <summary>Đơn nháp để qua ngày. Không tự hủy, chỉ đánh dấu "Đơn cũ" để Thu ngân xử lý.</summary>
     public bool LaDonCu => LaNhapCu(TrangThai, NgayDat);
     public static bool LaNhapCu(TrangThaiDon trangThai, DateTime ngayDat) => trangThai == TrangThaiDon.Nhap && ngayDat != default && ngayDat.Date < DateTime.Today;
+
+    /// <summary>Hàng đang trên đường. Đơn đã hủy thì không tính.</summary>
+    public bool DangGiao => TrangThaiGiao == TrangThaiGiao.DangGiao && TrangThai != TrangThaiDon.DaHuy;
+
+    /// <summary>Tình trạng để hiện cho người dùng, gộp cả chuyện tiền và chuyện giao hàng.</summary>
+    public static string TenTinhTrang(TrangThaiDon trangThai, LoaiDon loai, TrangThaiGiao giao) => (loai, trangThai, giao) switch
+    {
+        (LoaiDon.GiaoHang, TrangThaiDon.Nhap, TrangThaiGiao.DangGiao) => "Đang giao, chưa thu",
+        (LoaiDon.GiaoHang, TrangThaiDon.DaThanhToan, TrangThaiGiao.ChoGiao) => "Đã thu, chờ giao",
+        (LoaiDon.GiaoHang, TrangThaiDon.DaThanhToan, TrangThaiGiao.DangGiao) => "Đang giao, đã thu",
+        (LoaiDon.GiaoHang, TrangThaiDon.DaThanhToan, TrangThaiGiao.DaGiao) => "Đã giao",
+        _ => trangThai.TenHienThi()
+    };
 
     public bool Trong => Mon.Count == 0 && Combo.Count == 0;
 
@@ -128,11 +146,16 @@ public sealed record ThongTinThanhToan(KhoanThu Thu, DateTime Ngay, string? TenN
 
 /// <summary>Một dòng trong danh sách lịch sử đơn.</summary>
 public sealed record DonTomTat(int MaDonHang, string SoDon, DateTime NgayDat, LoaiDon LoaiDon, string? TenKhach, string? SoDienThoai,
-    string? BanHoacDiaChi, decimal TongTien, TrangThaiDon TrangThai, HinhThucThanhToan? HinhThuc, string TenNguoiLap, TrangThaiInBep PhieuBep)
+    string? BanHoacDiaChi, decimal TongTien, TrangThaiDon TrangThai, HinhThucThanhToan? HinhThuc, string TenNguoiLap, TrangThaiInBep PhieuBep,
+    TrangThaiGiao TrangThaiGiao = TrangThaiGiao.ChoGiao)
 {
     public string SoThuTu => DonHang.RutGonSoDon(SoDon);
     public bool LaDonCu => DonHang.LaNhapCu(TrangThai, NgayDat);
+    public bool DangGiao => TrangThaiGiao == TrangThaiGiao.DangGiao && TrangThai != TrangThaiDon.DaHuy;
+    public string TinhTrang => DonHang.TenTinhTrang(TrangThai, LoaiDon, TrangThaiGiao);
 }
 
+/// <param name="Giao">Chỉ lấy đơn giao hàng chưa hủy đang ở bước này.</param>
 /// <param name="DenNgay">Tính cả ngày này. Từ hôm nay trở đi thì kèm luôn đơn nháp cũ hơn TuNgay, để không đơn nào bị bỏ quên.</param>
-public sealed record BoLocDon(DateTime TuNgay, DateTime DenNgay, TrangThaiDon? TrangThai = null, LoaiDon? LoaiDon = null, string TuKhoa = "");
+public sealed record BoLocDon(DateTime TuNgay, DateTime DenNgay, TrangThaiDon? TrangThai = null, LoaiDon? LoaiDon = null, string TuKhoa = "",
+    TrangThaiGiao? Giao = null);

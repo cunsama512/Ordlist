@@ -70,6 +70,80 @@ public class DonHangSqlServerTests
             d => d.MaDonHang == luu.MaDonHang);
     }
 
+    private DonHang DonGiaoHang()
+    {
+        var don = DonMoi();
+        (don.LoaiDon, don.SoDienThoai, don.TenKhach, don.BanHoacDiaChi) = (LoaiDon.GiaoHang, "0987000222", "Khách Giao", "2 Lê Lợi");
+        return don;
+    }
+
+    private IReadOnlyList<int> LocGiao(TrangThaiGiao giao) =>
+        _service.Tim(new BoLocDon(DateTime.Today.AddDays(-1), DateTime.Today.AddDays(1), Giao: giao), ThuNgan).Select(d => d.MaDonHang).ToList();
+
+    [CanSqlServerFact]
+    public void DonDangGiao_ThuTienKhiGiaoXong_TienVaoCaDangMoCuaNguoiThu()
+    {
+        var caLam = new CaLamRepository(new DbHelper(ChuoiKetNoi));
+        var don = _service.GiaoDi(_service.GuiBep(DonGiaoHang(), PhucVu), ChuQuan);
+        Assert.NotNull(don.NgayDiGiao);
+        Assert.Contains(don.MaDonHang, LocGiao(TrangThaiGiao.DangGiao));
+        var nhac = caLam.LayDonChuaThu(1000);
+        Assert.True(nhac.SoDangGiao >= 1);
+        Assert.True(nhac.DanhSach.Single(d => d.SoDon == don.SoDon).DangGiao);
+
+        var truoc = caLam.LayCaCuaNguoi(ThuNgan, 1)[0].TienDuKien;
+        var daThu = _service.ThanhToan(don, HinhThucThanhToan.TienMat, don.TongTien + 1_000, ThuNgan);
+        Assert.Equal((TrangThaiDon.DaThanhToan, TrangThaiGiao.DaGiao, don.TongTien), (daThu.TrangThai, daThu.TrangThaiGiao, daThu.TongTien));
+        Assert.NotNull(daThu.NgayGiao);
+        Assert.Equal(truoc + daThu.ThanhToan!.Thu.CanThu, caLam.LayCaCuaNguoi(ThuNgan, 1)[0].TienDuKien);
+        // Máy khác còn giữ bản cũ thì không thu được lần hai.
+        Assert.Throws<DonDaDoiException>(() => _service.ThanhToan(don, HinhThucThanhToan.The, 0, ChuQuan));
+        Assert.Equal(1, Hoi<int>($"SELECT COUNT(*) FROM dbo.ThanhToan WHERE MaDonHang = {don.MaDonHang}"));
+        Assert.Contains(don.MaDonHang, LocGiao(TrangThaiGiao.DaGiao));
+    }
+
+    [CanSqlServerFact]
+    public void DonDaThuTruoc_DiGiaoRoiDaGiao_KhongThuThem()
+    {
+        var don = _service.ThanhToan(DonGiaoHang(), HinhThucThanhToan.ChuyenKhoan, 0, ThuNgan);
+        Assert.Contains(don.MaDonHang, LocGiao(TrangThaiGiao.ChoGiao));
+        don = _service.GiaoDi(don, ThuNgan);
+        Assert.Throws<LoiNghiepVuException>(() => _service.ThanhToan(don, HinhThucThanhToan.The, 0, ThuNgan));
+        don = _service.DaGiao(don, ThuNgan);
+        Assert.Equal((TrangThaiGiao.DaGiao, TrangThaiDon.DaThanhToan), (don.TrangThaiGiao, don.TrangThai));
+        Assert.Equal(1, Hoi<int>($"SELECT COUNT(*) FROM dbo.ThanhToan WHERE MaDonHang = {don.MaDonHang}"));
+    }
+
+    [CanSqlServerFact]
+    public void DonDangGiao_KhongSuaDuoc_GiaoKhongDuocThiSuaLaiDuoc_CoNhatKy()
+    {
+        var nhap = _service.GuiBep(DonGiaoHang(), PhucVu);
+        var mayKhac = _service.MoNhap(nhap.MaDonHang, PhucVu).Don;
+        var don = _service.GiaoDi(nhap, ThuNgan);
+        Assert.Throws<DonDaDoiException>(() => _service.GuiBep(mayKhac, PhucVu));
+        Assert.Throws<DonDaDoiException>(() => _service.GiaoDi(nhap, ThuNgan));
+        Assert.Null(_kho.Luu(don, ThuNgan, null, false)); // Đúng phiên bản cũng không ghi đè lên đơn đang giao.
+
+        don = _service.GiaoKhongDuoc(don, "Khách không nghe máy", ThuNgan);
+        Assert.Null(don.NgayDiGiao);
+        Assert.Equal(1, Hoi<int>($"SELECT COUNT(*) FROM dbo.NhatKy WHERE Loai = 'GiaoKhongDuoc' AND DoiTuong = N'Đơn {don.SoDon}' AND LyDo = N'Khách không nghe máy'"));
+        _service.GuiBep(_service.MoNhap(don.MaDonHang, ThuNgan).Don, ThuNgan);
+    }
+
+    [CanSqlServerFact]
+    public void HuyDonDangGiao_KhongBaoBep_VaRaKhoiDanhSachDangGiao()
+    {
+        string DemPhieu(int ma) => $"SELECT COUNT(*) FROM dbo.PhieuBep WHERE MaDonHang = {ma} AND LaHuyDon = 1";
+        var don = _service.GiaoDi(_service.GuiBep(DonGiaoHang(), PhucVu), ThuNgan);
+        _service.Huy(don, "Khách không nhận", ThuNgan);
+        Assert.Equal(0, Hoi<int>(DemPhieu(don.MaDonHang)));
+        Assert.DoesNotContain(don.MaDonHang, LocGiao(TrangThaiGiao.DangGiao));
+
+        var chuaDi = _service.GuiBep(DonGiaoHang(), PhucVu);
+        _service.Huy(chuaDi, "Khách đổi ý", ThuNgan);
+        Assert.Equal(1, Hoi<int>(DemPhieu(chuaDi.MaDonHang)));
+    }
+
     [CanSqlServerFact]
     public void DonTaiQuan_CoPhuPhi_DoiLoaiDonApDungThiDonDaLuuGiuNguyen()
     {

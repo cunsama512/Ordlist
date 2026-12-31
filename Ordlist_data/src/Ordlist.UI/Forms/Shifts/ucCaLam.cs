@@ -295,9 +295,11 @@ public class ucCaLam : TrangCoSo
             return string.Empty;
         var dong = chuaThu.DanhSach.Select(d =>
             $"• Đơn {DonHang.RutGonSoDon(d.SoDon)}{(d.NgayDat.Date == DateTime.Today ? "" : $" (đơn cũ, {d.NgayDat:dd'/'MM})")}"
-            + $", {(string.IsNullOrWhiteSpace(d.Ban) ? d.LoaiDon.TenHienThi() : d.Ban.All(char.IsAsciiDigit) ? "bàn " + d.Ban : d.Ban)}: {DinhDang.Tien(d.TongTien)}").ToList();
+            + $", {(string.IsNullOrWhiteSpace(d.Ban) ? d.LoaiDon.TenHienThi() : d.Ban.All(char.IsAsciiDigit) ? "bàn " + d.Ban : d.Ban)}{(d.DangGiao ? ", đang giao" : "")}: {DinhDang.Tien(d.TongTien)}").ToList();
         if (chuaThu.SoDon > dong.Count)
             dong.Add($"• và {chuaThu.SoDon - dong.Count} đơn khác");
+        if (chuaThu.SoDangGiao > 0)
+            dong.Add($"\n{chuaThu.SoDangGiao} đơn đang giao: tiền người giao mang về sẽ tính vào ca của người nhận tiền.");
         return $"Còn {chuaThu.SoDon} đơn chưa thu tiền, tổng {DinhDang.Tien(chuaThu.TongTien)}:\n{string.Join("\n", dong)}\n\n";
     }
 

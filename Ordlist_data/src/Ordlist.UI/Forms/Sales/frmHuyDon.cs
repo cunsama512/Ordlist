@@ -28,7 +28,9 @@ public sealed class frmHuyDon : HopThoai
     {
         (_service, _caLam, _don, _nguoi) = (service, caLam, don, nguoi);
         ThemNhan($"Hủy đơn {don.SoThuTu}, tổng {TienTe.Tien(don.TongTien)}?", 4).Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-        ThemNhan(don.DaGuiBep && don.TrangThai == TrangThaiDon.Nhap
+        ThemNhan(don.DangGiao
+                ? "Hàng đang trên đường: hãy gọi người giao quay về. Đơn đã hủy không khôi phục được."
+                : don.DaGuiBep && don.TrangThai == TrangThaiDon.Nhap
                 ? "Bếp sẽ nhận phiếu báo hủy. Đơn đã hủy không khôi phục được."
                 : "Đơn đã hủy không khôi phục được.", 10)
             .MaximumSize = new Size(420, 0);

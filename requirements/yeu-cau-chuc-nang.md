@@ -31,6 +31,18 @@ Một nhà hàng, một hoặc nhiều máy Windows trong cùng mạng nội b�
 - Đơn đã thanh toán không sửa được, chỉ hủy hoặc nhân bản.
 - Thu ngân và Chủ quán hủy đơn phải ghi lý do. Đơn đã thu tiền phải chọn trả lại bằng tiền mặt hay chuyển khoản.
 
+## Giao hàng
+
+- Đơn giao hàng đi qua ba bước: Chờ giao, Đang giao, Đã giao. Bước giao tách khỏi việc thu tiền.
+- Khách trả tiền trước, hoặc trả lúc nhận hàng. Đơn chưa thu tiền vẫn giao đi được, miễn là đã gửi bếp.
+- Chỉ Thu ngân và Chủ quán chuyển bước giao.
+- Đơn đang giao không sửa được. Khách trả đúng số tiền lúc đơn rời quán, dù sau đó quán đổi giá, VAT hay mã giảm giá.
+- "Đã giao" nghĩa là đã nhận đủ tiền. Đơn chưa thu thì nút là "Đã giao, thu tiền", tiền vào ca đang mở của người nhận tiền.
+- Giao không được thì ghi lý do. Đơn quay về Chờ giao để giao lại, sửa hoặc hủy, và nhật ký ghi lại.
+- Hủy đơn đang giao thì không in phiếu hủy cho bếp, vì món đã làm xong.
+- Chốt ca còn đơn đang giao chưa thu tiền thì app nhắc, không chặn.
+- Bản demo có nút "Mô phỏng giao hàng" để đóng vai người giao khi trình bày.
+
 ## Cách tính tiền
 
 ```
@@ -89,6 +101,5 @@ Tổng tiền  = Trước thuế + VAT
 ## Để làm sau
 
 - Mã kích hoạt cho bản bán
-- Trạng thái giao hàng "Đang giao" và "Đã giao"
 - Báo cáo bằng Crystal Reports
 - File hướng dẫn sử dụng cho nhân viên quán
