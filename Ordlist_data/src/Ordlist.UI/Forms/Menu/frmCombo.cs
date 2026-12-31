@@ -216,7 +216,7 @@ public class frmCombo : FormNhap
     {
         var ct = _chiTiet[viTri];
         _bang.Rows[viTri].SetValues(ct.DangBan ? ct.TenMonAn : ct.TenMonAn + " (ngừng bán)", DinhDang.Tien(ct.DonGia),
-            ct.SoLuong, DinhDang.Tien(ct.DonGia * ct.SoLuong), ct.GhiChu);
+            ct.SoLuong, DinhDang.Tien(ct.DonGia * ct.SoLuong), ct.GhiChu ?? "");
         TinhTien();
     }
 

@@ -12,7 +12,7 @@ dotnet run --project src/Ordlist.UI
 dotnet test tests/Ordlist.Tests
 ```
 
-- File `.slnx` cần SDK đủ mới (9.0.200 trở lên) hoặc Visual Studio 2022 bản mới. Chỉ có .NET 8 SDK thì build từng project: `dotnet build src/Ordlist.UI`.
+- Cần .NET 10 SDK hoặc Visual Studio 2026. Visual Studio 2022 không hỗ trợ `net10.0`.
 - Build trên Linux hoặc macOS thì thêm `-p:EnableWindowsTargeting=true`. App chỉ chạy được trên Windows.
 - Test cần SQL Server chỉ chạy khi biến môi trường `ORDLIST_TEST_DB` có chuỗi kết nối. Hãy dùng máy test: `DuLieuDemoTests` cần CSDL `ORDLIST_DEMO` chưa tồn tại.
 

@@ -60,7 +60,7 @@ public class BangSoLieu : DataGridView
         if (_bang?.Tong is null || Rows.Count == 0)
             return;
         var kieu = Rows[^1].DefaultCellStyle;
-        kieu.Font = new Font(DefaultCellStyle.Font, FontStyle.Bold);
+        kieu.Font = new Font(DefaultCellStyle.Font ?? Font, FontStyle.Bold);
         kieu.BackColor = mau.Nen;
     }
 
