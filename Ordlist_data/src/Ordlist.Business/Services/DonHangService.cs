@@ -133,7 +133,9 @@ public partial class DonHangService
         YeuCauThuTien(maNguoi);
         if (_repository.CanMoCa(maNguoi))
             throw new ChuaMoCaException();
-        KiemTra(don);
+        // Đơn đang giao thì thu đúng số tiền lúc hàng đi, không đối chiếu lại với thực đơn.
+        if (!don.DangGiao)
+            KiemTra(don);
         // Báo trước khi cầm tiền của khách, không đợi tới lúc ghi.
         if (don.MaDonHang != 0 && _repository.LayTheoMa(don.MaDonHang) is var hienTai
             && (hienTai is not { TrangThai: TrangThaiDon.Nhap } || !(hienTai.PhienBan ?? []).SequenceEqual(don.PhienBan ?? [])))
@@ -159,7 +161,10 @@ public partial class DonHangService
     public DonHang ThanhToan(DonHang don, HinhThucThanhToan hinhThuc, decimal tienKhachDua, int maNguoi)
     {
         YeuCauThuTien(maNguoi);
-        KiemTra(don);
+        if (!don.DangGiao)
+            KiemTra(don);
+        else if (don.TrangThai != TrangThaiDon.Nhap)
+            throw new LoiNghiepVuException($"Đơn {don.SoThuTu} đã thu tiền rồi.");
 
         var canThu = TinhTienService.TinhCanThu(don.TongTien, hinhThuc);
         if (hinhThuc != HinhThucThanhToan.TienMat)
@@ -168,8 +173,69 @@ public partial class DonHangService
             throw new LoiNghiepVuException("Tiền khách đưa chưa đủ.");
         else if (tienKhachDua > TienToiDa)
             throw new LoiNghiepVuException("Tiền khách đưa quá lớn, vui lòng kiểm tra lại.");
-        return Ghi(don, maNguoi, new KhoanThu(hinhThuc, canThu, canThu - don.TongTien, tienKhachDua, tienKhachDua - canThu), guiBep: true);
+        var khoanThu = new KhoanThu(hinhThuc, canThu, canThu - don.TongTien, tienKhachDua, tienKhachDua - canThu);
+        if (!don.DangGiao)
+            return Ghi(don, maNguoi, khoanThu, guiBep: true);
+        if (!_repository.ThuTienGiao(don, maNguoi, khoanThu))
+            throw new DonDaDoiException();
+        return LayDon(don.MaDonHang);
     }
+
+    // ----- Giao hàng -----
+
+    /// <summary>Đơn giao hàng bếp đã nhận, đã thu tiền hay chưa đều đi giao được.</summary>
+    public static bool GiaoDiDuoc(DonHang don) =>
+        don is { LoaiDon: LoaiDon.GiaoHang, TrangThaiGiao: TrangThaiGiao.ChoGiao }
+        && (don.TrangThai == TrangThaiDon.DaThanhToan || don is { TrangThai: TrangThaiDon.Nhap, DaGuiBep: true });
+
+    /// <summary>Hàng rời quán. Từ lúc này món và số tiền của đơn không sửa được nữa.</summary>
+    public DonHang GiaoDi(DonHang don, int maNguoi)
+    {
+        YeuCauThuTien(maNguoi);
+        if (!GiaoDiDuoc(don))
+            throw new LoiNghiepVuException(don switch
+            {
+                { LoaiDon: not LoaiDon.GiaoHang } => "Chỉ đơn giao hàng mới có bước đi giao.",
+                { TrangThai: TrangThaiDon.Nhap, DaGuiBep: false } => "Đơn chưa gửi bếp nên chưa đi giao được. Hãy mở đơn và bấm Gửi bếp trước.",
+                _ => $"Đơn {don.SoThuTu} không còn ở bước chờ giao."
+            });
+        return DoiGiao(don, TrangThaiGiao.DangGiao, maNguoi);
+    }
+
+    /// <summary>Khách đã nhận hàng của đơn đã thu tiền. Đơn chưa thu thì dùng <see cref="ThanhToan"/>, thu xong đơn tự thành đã giao.</summary>
+    public DonHang DaGiao(DonHang don, int maNguoi)
+    {
+        YeuCauThuTien(maNguoi);
+        YeuCauDangGiao(don);
+        if (don.TrangThai != TrangThaiDon.DaThanhToan)
+            throw new LoiNghiepVuException($"Đơn {don.SoThuTu} chưa thu tiền. Hãy thu tiền rồi mới chuyển sang đã giao.");
+        return DoiGiao(don, TrangThaiGiao.DaGiao, maNguoi);
+    }
+
+    /// <summary>Hàng quay về quán: đơn trở lại chờ giao để giao lại, sửa (nếu chưa thu tiền) hoặc hủy.</summary>
+    public DonHang GiaoKhongDuoc(DonHang don, string lyDo, int maNguoi)
+    {
+        YeuCauThuTien(maNguoi);
+        YeuCauDangGiao(don);
+        var lyDoGon = Gon(lyDo) ?? throw new LoiNghiepVuException("Vui lòng nhập lý do giao không được.");
+        KiemTraDoDai(lyDoGon, 300, "Lý do");
+        return DoiGiao(don, TrangThaiGiao.ChoGiao, maNguoi, lyDoGon);
+    }
+
+    private static void YeuCauDangGiao(DonHang don)
+    {
+        if (!don.DangGiao)
+            throw new LoiNghiepVuException($"Đơn {don.SoThuTu} không ở bước đang giao.");
+    }
+
+    private DonHang DoiGiao(DonHang don, TrangThaiGiao moi, int maNguoi, string? lyDo = null)
+    {
+        if (!_repository.DoiTrangThaiGiao(don, moi, maNguoi, lyDo))
+            throw new DonDaDoiException();
+        return LayDon(don.MaDonHang);
+    }
+
+    // ----- Hủy -----
 
     /// <summary>Phục vụ tự hủy được đơn nháp của mình khi bếp chưa nhận. Thu ngân và Chủ quán hủy được mọi đơn.</summary>
     public static bool DuocHuy(DonHang don, NguoiDung nguoi) =>
@@ -232,6 +298,8 @@ public partial class DonHangService
         var don = LayDon(maDonHang);
         if (don.TrangThai != TrangThaiDon.Nhap)
             throw new LoiNghiepVuException($"Đơn {don.SoDon} không còn là đơn nháp nên không sửa được.");
+        if (don.DangGiao)
+            throw new LoiNghiepVuException($"Đơn {don.SoThuTu} đang đi giao nên không sửa được.");
         var (thayDoi, _, _) = DoiChieu(don, _repository.LayThucDon());
         return new DonMoRa(don, thayDoi);
     }

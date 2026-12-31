@@ -47,20 +47,21 @@ public class CaLamRepository : ICaLamRepository
         using var command = new SqlCommand(
             """
             SELECT TOP (@ToiDa) SoDon, NgayDat, LoaiDon, BanHoacDiaChi, TongTien,
-                   COUNT(*) OVER () AS TongSo, SUM(TongTien) OVER () AS TongCong
+                   COUNT(*) OVER () AS TongSo, SUM(TongTien) OVER () AS TongCong,
+                   TrangThaiGiao, SUM(CASE WHEN TrangThaiGiao = 1 THEN 1 ELSE 0 END) OVER () AS SoDangGiao
             FROM dbo.DonHang WHERE TrangThai = 1
             ORDER BY CASE WHEN NgayDat < CAST(GETDATE() AS DATE) THEN 0 ELSE 1 END, NgayDat DESC, MaDonHang DESC
             """, connection);
         command.Parameters.Add("@ToiDa", SqlDbType.Int).Value = toiDa;
         using var reader = command.ExecuteReader();
-        var (soDon, tong) = (0, 0m);
+        var (soDon, tong, dangGiao) = (0, 0m, 0);
         var ds = BaoCaoRepository.DocHet(reader, r =>
         {
-            (soDon, tong) = (r.GetInt32(5), r.GetDecimal(6));
+            (soDon, tong, dangGiao) = (r.GetInt32(5), r.GetDecimal(6), r.GetInt32(8));
             return new DonNhapGon(r.GetString(0), r.GetDateTime(1), Enum.Parse<LoaiDon>(r.GetString(2)),
-                r.IsDBNull(3) ? null : r.GetString(3), r.GetDecimal(4));
+                r.IsDBNull(3) ? null : r.GetString(3), r.GetDecimal(4), r.GetInt32(7) == (int)TrangThaiGiao.DangGiao);
         });
-        return new DonChuaThu(soDon, tong, ds);
+        return new DonChuaThu(soDon, tong, ds, dangGiao);
     });
 
     public bool MoCa(int maThuNgan, decimal tienDauCa) => _dbHelper.ThucThi(connection =>

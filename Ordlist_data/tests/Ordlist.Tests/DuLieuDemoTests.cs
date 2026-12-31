@@ -50,7 +50,10 @@ public sealed class DuLieuDemoTests : IDisposable
         Assert.Equal(31, Lay<int>("SELECT COUNT(DISTINCT CAST(NgayThanhToan AS DATE)) FROM dbo.ThanhToan"));
         Assert.InRange(Lay<int>("SELECT COUNT(*) FROM dbo.DonHang"), 600, 1100);
         Assert.True(Lay<DateTime>("SELECT MAX(NgayThanhToan) FROM dbo.ThanhToan") < bayGio);
-        Assert.Equal(2, Lay<int>("SELECT COUNT(*) FROM dbo.DonHang WHERE TrangThai = 1"));
+        Assert.Equal(2, Lay<int>("SELECT COUNT(*) FROM dbo.DonHang WHERE TrangThai = 1 AND TrangThaiGiao = 0"));
+        // Một đơn đang đi giao để thử bước thu tiền; đơn giao hàng đã thu thì đã giao xong.
+        Assert.Equal(1, Lay<int>("SELECT COUNT(*) FROM dbo.DonHang WHERE TrangThai = 1 AND TrangThaiGiao = 1 AND NgayDiGiao IS NOT NULL"));
+        Assert.Equal(0, Lay<int>("SELECT COUNT(*) FROM dbo.DonHang WHERE LoaiDon = N'GiaoHang' AND TrangThai = 2 AND (TrangThaiGiao <> 2 OR NgayGiao IS NULL)"));
         Assert.True(Lay<int>("SELECT COUNT(*) FROM dbo.vw_DonHuy WHERE TienHoan > 0 AND LyDoHuy <> N''") > 3);
         Assert.True(Lay<int>("SELECT COUNT(*) FROM dbo.DonHangCombo") > 10);
 
@@ -100,7 +103,7 @@ public sealed class DuLieuDemoTests : IDisposable
         var daThu = service.ThanhToan(service.MoNhap(nhap.MaDonHang, thuNgan.MaNguoiDung).Don, HinhThucThanhToan.ChuyenKhoan, 0, thuNgan.MaNguoiDung);
         Assert.Equal(TrangThaiDon.DaThanhToan, daThu.TrangThai);
         // Đơn nháp có sẵn cũng thu tiền được, không bị báo đổi giá.
-        var coSan = Lay<int>("SELECT MIN(MaDonHang) FROM dbo.DonHang WHERE TrangThai = 1");
+        var coSan = Lay<int>("SELECT MIN(MaDonHang) FROM dbo.DonHang WHERE TrangThai = 1 AND TrangThaiGiao = 0");
         var mo = service.MoNhap(coSan, thuNgan.MaNguoiDung);
         Assert.Empty(mo.ThayDoi);
         service.ThanhToan(mo.Don, HinhThucThanhToan.The, 0, thuNgan.MaNguoiDung);

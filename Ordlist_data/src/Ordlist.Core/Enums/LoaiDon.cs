@@ -16,6 +16,18 @@ public enum TrangThaiDon
     DaThanhToan = 2
 }
 
+/// <summary>
+/// Đơn giao hàng đang ở đâu, tách khỏi chuyện đã thu tiền hay chưa. Số trùng với giá trị lưu trong cột DonHang.TrangThaiGiao.
+/// Đơn tại quán và mang đi luôn là ChoGiao.
+/// </summary>
+public enum TrangThaiGiao
+{
+    ChoGiao = 0,
+    DangGiao = 1,
+    /// <summary>Khách đã nhận hàng và quán đã nhận đủ tiền.</summary>
+    DaGiao = 2
+}
+
 /// <summary>Tên trùng với giá trị lưu trong cột ThanhToan.HinhThuc.</summary>
 public enum HinhThucThanhToan
 {
@@ -38,6 +50,13 @@ public static class TenHienThiDonHang
         TrangThaiDon.DaHuy => "Đã hủy",
         TrangThaiDon.Nhap => "Nháp",
         _ => "Đã thanh toán"
+    };
+
+    public static string TenHienThi(this TrangThaiGiao trangThai) => trangThai switch
+    {
+        TrangThaiGiao.ChoGiao => "Chờ giao",
+        TrangThaiGiao.DangGiao => "Đang giao",
+        _ => "Đã giao"
     };
 
     public static string TenHienThi(this HinhThucThanhToan hinhThuc) => hinhThuc switch
