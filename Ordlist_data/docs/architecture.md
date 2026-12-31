@@ -43,6 +43,15 @@ Trang nằm trong cửa sổ chính thì kế thừa `TrangCoSo`, cách dùng gi
 - `csdl_sql_server_ordlist.sql` được nhúng vào ứng dụng, nhưng chỉ phần nằm giữa các dấu `[ORDLIST:...]` được chạy. Thêm bảng hoặc cột thì viết trong phần `CAU_TRUC`, dữ liệu mẫu viết trong phần `DU_LIEU_MAU`, và thêm một file `database/cap_nhat` cho CSDL đã có (xem README trong đó).
 - `QuanLyCsdl.XoaCsdl` là chỗ duy nhất xóa CSDL, chỉ được gọi từ `GoCaiDatService`.
 
+## Mã kích hoạt (bản nhà hàng)
+
+- Mã kích hoạt là chữ ký ECDSA P-256 trên mã máy của máy giữ dữ liệu. App chỉ có khóa công khai (`KichHoat/KhoaCongKhai.cs`), nên kiểm tra được mà không cần Internet và không tự tạo mã được. Công cụ tạo mã và khóa bí mật để ngoài kho này.
+- Mã máy lấy từ `MachineGuid` của Windows (`Settings/MaMay.cs`), đã băm. Cài lại Windows hoặc chuyển máy giữ dữ liệu thì cần mã mới; dữ liệu của quán không đổi.
+- `frmKhoiDong` hỏi mã sau khi chuẩn bị CSDL và trước khi thiết lập quán. Mã lưu trong bảng `KichHoat`. Máy nối qua mạng không phải nhập, chỉ kiểm tra quán đã có mã đúng.
+- File .exe của bản nhà hàng luôn hỏi mã, kể cả khi `appsettings.json` bị sửa thành `Demo`. File .exe của bản demo không hỏi khi chạy dữ liệu demo.
+- Khóa công khai còn trống thì build và test vẫn chạy, nhưng `dotnet publish` bản nhà hàng dừng lại và báo lỗi.
+- Giới hạn: ai có mã nguồn thì bỏ được bước kiểm tra rồi tự build. Mã ngăn việc chép bản đã đóng gói sang quán khác, không ngăn người biết lập trình.
+
 ## Thực đơn và combo
 
 - `ThucDonService` (Business): Chủ quán làm được mọi việc, Thu ngân chỉ đổi Còn/Hết, Phục vụ không sửa được gì. Màn hình lên đơn gọi `LayThucDonBan()` và `LayAnh()`.
@@ -82,6 +91,14 @@ Trang nằm trong cửa sổ chính thì kế thừa `TrangCoSo`, cách dùng gi
 - `PhienBanHang` giữ đơn đang lập khi chuyển mục hoặc mất kết nối.
 - `NoiDungPhieu` tạo chữ trên hóa đơn cho cả file Word (`PhieuDatMonExporter`) và in nhiệt (`HoaDonNhiet`). Phiếu nhiệt mới thì kế thừa `PhieuNhiet`.
 
+## Giao hàng
+
+- `DonHang.TrangThaiGiao` (`16_giao_hang.sql`): 0 chờ giao, 1 đang giao, 2 đã giao; chỉ có nghĩa với đơn giao hàng. `TrangThai` vẫn chỉ nói về tiền. Chữ hiện ra lấy từ `DonHang.TenTinhTrang`, ví dụ "Đang giao, chưa thu".
+- `DonHangService`: `GiaoDi`, `DaGiao`, `GiaoKhongDuoc`. Câu `UPDATE` trong `DonHangRepository` kiểm tra bước hiện tại, nên hai máy bấm cùng lúc thì chỉ một máy được.
+- Đơn đang giao bị khóa nội dung: `CapNhatDon` chỉ sửa khi `TrangThaiGiao = 0`. Thu tiền lúc giao xong đi qua `ThuTienGiao`, thu đúng tổng đã lưu, không tính lại giá, VAT hay mã giảm. Hàm này khóa dòng ca trước dòng đơn như khi thanh toán.
+- Giao không được ghi `LoaiNhatKy.GiaoKhongDuoc` kèm lý do trong cùng giao dịch.
+- `ThaoTacGiaoHang` (UI) giữ các bước bấm, dùng chung cho `ucLichSuDon` và `Demo/frmMoPhongGiaoHang`. Form mô phỏng chỉ giả quãng đường; trạng thái và tiền vẫn đi qua `DonHangService`.
+
 ## Phiếu bếp
 
 - `DonHangRepository.Luu` và `Huy` xếp phiếu vào `PhieuBep`, `ChiTietPhieuBep` trong cùng giao dịch với đơn. `SoSanhBep` so đơn hiện tại với tổng các lần đã gửi nên chỉ ghi phần thay đổi: số dương là thêm, số âm là hủy.
@@ -96,6 +113,7 @@ Trang nằm trong cửa sổ chính thì kế thừa `TrangCoSo`, cách dùng gi
 - Doanh thu = `ThanhToan.SoTienCanThu` (đã trừ giảm giá, gồm phụ phí, VAT, làm tròn), tính vào ngày thanh toán, chỉ đơn `TrangThai = 2`. `DoanhThuTruocVAT` = doanh thu - `TienVAT`; giao diện hiện cả hai. Tiền theo món và nhóm món là `ChiTietDonHang.ThanhTien`, chưa trừ giảm giá và chưa cộng VAT.
 - `BaoCaoService`: chỉ Chủ quán. `CaLamService`: Thu ngân, chỉ thấy ca của mình. Cả hai đọc lại vai trò từ CSDL.
 - Mỗi Thu ngân có tối đa một ca đang mở (chỉ mục duy nhất trong CSDL). Đơn thuộc ca theo người thu và giờ thu, nên không cần cột mã ca trong đơn.
+- Đang mở ca thì `NguoiDungRepository` không khóa tài khoản và không đổi vai trò, trả về `KetQuaLuu.DangMoCa`. Đường khẩn cấp là `NhanVienService.KhoaVaChotCaThay`: chốt ca, khóa tài khoản và ghi `LoaiNhatKy.ChotCaThay` trong một giao dịch. Mọi nơi đụng tới cả hai bảng đều khóa `CaLam` trước `NguoiDung`.
 - Thu ngân phải có ca đang mở mới thu được tiền, Chủ quán thì không cần. `DonHangRepository.Luu` kiểm tra trong cùng giao dịch và ném `ChuaMoCaException`; màn hình hỏi tiền đầu ca bằng `frmMoCa` rồi thu tiếp. Dòng ca luôn được khóa trước dòng đơn, cùng thứ tự với `ChotCa`.
 - Tiền phải có trong két = tiền đầu ca + tiền mặt thu - tiền mặt trả lại vì hủy đơn. Chỉ tiền trả lại bằng tiền mặt mới trừ, vào ca đang mở của người hủy; Chủ quán không có ca thì trừ vào ca đang mở của người thu, rồi tới ca mở gần nhất (`DonHangRepository.ChonCaHoan`). Thu ngân chưa mở ca thì phải mở ca trước. Ca đã chốt không đổi số nữa.
 - Thủ tục `ChotCa` tính lại số tiền lúc chốt và từ chối nếu lệch mà không có lý do. Chốt xong mới sao lưu, sao lưu hỏng không ảnh hưởng ca.

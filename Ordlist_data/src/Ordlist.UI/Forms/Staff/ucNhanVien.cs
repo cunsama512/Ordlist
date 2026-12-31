@@ -12,6 +12,7 @@ public class ucNhanVien : TrangCoSo
     private const string TatCaVaiTro = "Tất cả vai trò";
 
     private readonly NhanVienService _service;
+    private readonly CauHinhService _cauHinh;
     private readonly NguoiDung _nguoiDung;
     private readonly Action _thongTinCuaToiDaDoi;
     private IReadOnlyList<NguoiDung> _tatCa = [];
@@ -31,9 +32,10 @@ public class ucNhanVien : TrangCoSo
     private readonly Label _lblThongBao = new();
 
     /// <param name="thongTinCuaToiDaDoi">Gọi khi họ tên hoặc tên đăng nhập của chính người đang dùng vừa được sửa.</param>
-    public ucNhanVien(NhanVienService service, NguoiDung nguoiDung, Action thongTinCuaToiDaDoi)
+    public ucNhanVien(NhanVienService service, CauHinhService cauHinh, NguoiDung nguoiDung, Action thongTinCuaToiDaDoi)
     {
         _service = service;
+        _cauHinh = cauHinh;
         _nguoiDung = nguoiDung;
         _thongTinCuaToiDaDoi = thongTinCuaToiDaDoi;
 
@@ -292,6 +294,18 @@ public class ucNhanVien : TrangCoSo
             return;
 
         var moKhoa = !nv.TrangThai;
+        if (!moKhoa)
+        {
+            // Bọc trong mảng để phân biệt "không có ca đang mở" với "không chạy được".
+            var ca = await ChayAsync(() => new[] { _service.LayCaDangMo(_nguoiDung.MaNguoiDung, nv.MaNguoiDung) });
+            if (ca is null || IsDisposed)
+                return;
+            if (ca[0] is { } dangMo)
+            {
+                await KhoaKhiDangMoCaAsync(nv, dangMo);
+                return;
+            }
+        }
         var cauHoi = moKhoa
             ? $"Mở khóa tài khoản của {nv.HoTen}?"
             : $"Khóa tài khoản của {nv.HoTen}?\n\nNhân viên sẽ không đăng nhập được nữa. Dữ liệu cũ vẫn giữ nguyên và có thể mở khóa lại.";
@@ -307,6 +321,31 @@ public class ucNhanVien : TrangCoSo
             Bao(loi.ThongBao, laLoi: true);
         else
             await TaiLaiAsync(nv.MaNguoiDung, $"Đã {(moKhoa ? "mở khóa" : "khóa")} tài khoản của {nv.HoTen}.");
+    }
+
+    private async Task KhoaKhiDangMoCaAsync(NguoiDung nv, CaLam ca)
+    {
+        using (var form = new frmKhoaKhiDangMoCa(_service, _nguoiDung.MaNguoiDung, ca))
+        {
+            if (form.ShowDialog(this) != DialogResult.OK)
+            {
+                await TaiLaiAsync(nv.MaNguoiDung);
+                return;
+            }
+        }
+        // Chốt ca nào cũng tự sao lưu. Khóa cửa sổ để không đóng ứng dụng khi bản sao lưu đang ghi dở.
+        Bao("Đã chốt ca và khóa tài khoản. Đang sao lưu dữ liệu, vui lòng chờ…", laLoi: false);
+        var cuaSo = FindForm();
+        if (cuaSo is not null)
+            cuaSo.Enabled = false;
+        var saoLuu = await Task.Run(() => _cauHinh.SaoLuuKhiChotCa(_nguoiDung.MaNguoiDung));
+        if (cuaSo is { IsDisposed: false })
+            cuaSo.Enabled = true;
+        if (IsDisposed)
+            return;
+        await TaiLaiAsync(nv.MaNguoiDung, $"Đã chốt ca thay và khóa tài khoản của {nv.HoTen}. Xem lại ở Báo cáo, mục Ca làm và Nhật ký.");
+        if (!saoLuu.ThanhCong && !IsDisposed)
+            Bao(saoLuu.ThongBao, laLoi: true);
     }
 
     private void Bao(string thongBao, bool laLoi)

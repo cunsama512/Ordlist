@@ -104,7 +104,7 @@ public class frmMain : FormCoSo
             nguoiDung => nguoiDung.VaiTro is VaiTro.ChuQuan or VaiTro.ThuNgan, BieuTuong.KhachHang),
         new("Khuyến mãi và phụ phí", () => new ucKhuyenMai(_dichVu.KhuyenMai, _nguoiDung),
             nguoiDung => nguoiDung.VaiTro == VaiTro.ChuQuan, BieuTuong.KhuyenMai, TenGon: "Khuyến mãi"),
-        new("Nhân viên", () => new ucNhanVien(_dichVu.NhanVien, _nguoiDung, HienThiNguoiDung),
+        new("Nhân viên", () => new ucNhanVien(_dichVu.NhanVien, _dichVu.CauHinh, _nguoiDung, HienThiNguoiDung),
             nguoiDung => nguoiDung.VaiTro == VaiTro.ChuQuan, BieuTuong.NhanVien),
         new("Ca làm", () => new ucCaLam(_dichVu.CaLam, _dichVu.CauHinh, _nguoiDung, _btnThuNgan.PerformClick),
             nguoiDung => nguoiDung.VaiTro == VaiTro.ThuNgan, BieuTuong.CaLam),

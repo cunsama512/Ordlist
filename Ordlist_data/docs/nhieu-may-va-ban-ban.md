@@ -18,6 +18,16 @@ Phần chỉ có ở bản demo nằm trong `src/Ordlist.UI/Demo` và trong các
 
 `BanCaiDat` chỉ có tác dụng khi CSDL chưa có. Đổi nhầm giá trị này không làm mất hay trộn dữ liệu đã có.
 
+## Kích hoạt bản nhà hàng
+
+1. Mở Ordlist ở máy giữ dữ liệu. Sau khi chọn nơi lưu dữ liệu, app hiện mã máy, dạng `XXXX-XXXX-XXXX-XXXX`.
+2. Quán gửi mã máy cho người bán. Người bán tạo mã kích hoạt bằng công cụ riêng rồi gửi lại, dạng chữ để dán hoặc tệp `.txt`.
+3. Dán mã hoặc bấm "Lấy từ tệp...", rồi bấm Kích hoạt. Chỉ làm một lần, không cần Internet. Các máy khác trong quán không phải nhập.
+
+Cài lại Windows hoặc đổi máy giữ dữ liệu thì mã máy đổi, phải xin mã mới. Dữ liệu cũ vẫn dùng được sau khi nhập.
+
+Trước khi đóng gói lần đầu, dán khóa công khai của công cụ tạo mã vào `src/Ordlist.Business/KichHoat/KhoaCongKhai.cs`.
+
 ## Demo ba vai trò trên một máy
 
 `Ordlist.UI.exe` mở bảng điều khiển demo. Mỗi vai trò là một tiến trình riêng: `--vai phucvu`, `--vai thungan`, `--vai admin`, tự đăng nhập bằng tài khoản mẫu. Mỗi vai trò có file cài đặt riêng `%AppData%\Ordlist\caidat-demo-<vai>.json`, nên không ghi đè lên nhau. `--dang-nhap` mở thẳng màn hình đăng nhập thường.
@@ -42,7 +52,7 @@ Phần dưới là cách tự làm từng bước khi không dùng `Setup.exe`.
 **Máy giữ dữ liệu** (máy mở suốt giờ bán, nên là máy thu ngân)
 
 1. Cài SQL Server Express, giữ tên mặc định `SQLEXPRESS`. Cài thêm SSMS.
-2. Mở Ordlist, chọn "Máy này giữ dữ liệu", nhập thông tin quán và tài khoản Chủ quán.
+2. Mở Ordlist, chọn "Máy này giữ dữ liệu", nhập mã kích hoạt, rồi nhập thông tin quán và tài khoản Chủ quán.
 3. Ở câu hỏi về máy khác, chọn Có, rồi làm bốn bước trên màn hình:
    1. SSMS: chuột phải tên server, Properties, Security, chọn "SQL Server and Windows Authentication mode".
    2. SQL Server Configuration Manager: Protocols for SQLEXPRESS, bật TCP/IP; mở TCP/IP, IP Addresses, IPAll: xóa trống TCP Dynamic Ports, TCP Port gõ `1433`.

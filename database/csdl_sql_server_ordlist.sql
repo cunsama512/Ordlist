@@ -25,6 +25,7 @@ GO
 -- Danh sách cập nhật đã chạy, do ứng dụng tự ghi (xem cap_nhat/README.md).
 IF OBJECT_ID(N'dbo.PhienBanCsdl', N'U') IS NOT NULL DROP TABLE dbo.PhienBanCsdl;
 IF OBJECT_ID(N'dbo.NhatKy', N'U') IS NOT NULL DROP TABLE dbo.NhatKy;
+IF OBJECT_ID(N'dbo.KichHoat', N'U') IS NOT NULL DROP TABLE dbo.KichHoat;
 IF OBJECT_ID(N'dbo.ThanhToan', N'U') IS NOT NULL DROP TABLE dbo.ThanhToan;
 IF OBJECT_ID(N'dbo.ChiTietPhuPhi', N'U') IS NOT NULL DROP TABLE dbo.ChiTietPhuPhi;
 IF OBJECT_ID(N'dbo.ChiTietPhieuBep', N'U') IS NOT NULL DROP TABLE dbo.ChiTietPhieuBep;
@@ -190,7 +191,9 @@ CREATE TABLE dbo.DonHang (
     BanHoacDiaChi NVARCHAR(250) NULL,
     LoaiDon NVARCHAR(20) NOT NULL CONSTRAINT DF_DonHang_LoaiDon DEFAULT (N'TaiCho'),
     NgayDat DATETIME NOT NULL CONSTRAINT DF_DonHang_NgayDat DEFAULT (GETDATE()),
-    NgayGiao DATETIME NULL,
+    TrangThaiGiao INT NOT NULL CONSTRAINT DF_DonHang_TrangThaiGiao DEFAULT (0), -- đơn giao hàng: 0 = chờ giao, 1 = đang giao, 2 = đã giao
+    NgayDiGiao DATETIME NULL, -- lúc hàng rời quán
+    NgayGiao DATETIME NULL, -- lúc khách nhận hàng
     MaGiamGia INT NULL,
     TamTinh DECIMAL(18,0) NOT NULL CONSTRAINT DF_DonHang_TamTinh DEFAULT (0),
     TienGiam DECIMAL(18,0) NOT NULL CONSTRAINT DF_DonHang_TienGiam DEFAULT (0),
@@ -207,6 +210,11 @@ CREATE TABLE dbo.DonHang (
     KhoaLuu UNIQUEIDENTIFIER NULL, -- mất mạng lúc đang lưu rồi bấm lại cũng không tạo hai đơn
     CONSTRAINT CK_DonHang_LoaiDon CHECK (LoaiDon IN (N'TaiCho', N'MangDi', N'GiaoHang')),
     CONSTRAINT CK_DonHang_TrangThai CHECK (TrangThai IN (0, 1, 2)),
+    -- Đã giao thì phải thu tiền rồi. Giống 16_giao_hang.sql.
+    CONSTRAINT CK_DonHang_TrangThaiGiao CHECK (
+        TrangThaiGiao IN (0, 1, 2)
+        AND (TrangThaiGiao = 0 OR LoaiDon = N'GiaoHang')
+        AND (TrangThaiGiao <> 2 OR TrangThai <> 1)),
     CONSTRAINT CK_DonHang_TyLeVAT CHECK (TyLeVAT >= 0 AND TyLeVAT <= 100)
 );
 
@@ -351,6 +359,14 @@ IF COL_LENGTH(N'dbo.DonHang', N'HinhThucHoan') IS NULL
         HinhThucHoan NVARCHAR(30) NULL CONSTRAINT CK_DonHang_HinhThucHoan CHECK (HinhThucHoan IN (N'TienMat', N'ChuyenKhoan')),
         TienHoan DECIMAL(18,0) NULL CONSTRAINT CK_DonHang_TienHoan CHECK (TienHoan >= 0),
         MaCaHoan INT NULL CONSTRAINT FK_DonHang_CaHoan REFERENCES dbo.CaLam(MaCa);
+GO
+
+-- Mã kích hoạt của bản nhà hàng, giống 14_kich_hoat.sql.
+CREATE TABLE dbo.KichHoat (
+    MaMay VARCHAR(20) NOT NULL CONSTRAINT PK_KichHoat PRIMARY KEY,
+    MaKichHoat VARCHAR(200) NOT NULL,
+    NgayKichHoat DATETIME NOT NULL CONSTRAINT DF_KichHoat_Ngay DEFAULT (GETDATE())
+);
 GO
 
 -- Nhật ký thao tác, giống 07_nhat_ky.sql.
@@ -847,9 +863,9 @@ VALUES
 ('PP_KHAN',     N'Phí khăn lạnh & gia vị thêm',    N'Khac',     N'SoTien',    4000, 1);
 
 -- 4.9 1 Đơn hàng mẫu đã chốt & thanh toán để test Lịch sử đơn / Xuất .docx
-INSERT INTO dbo.DonHang (SoDon, MaNguoiDung, MaKhachHang, TenKhach, SoDienThoai, BanHoacDiaChi, LoaiDon, NgayDat, NgayGiao, MaGiamGia, TamTinh, TienGiam, TongPhuPhi, TyLeVAT, TienVAT, TongTien, GhiChu, TrangThai)
+INSERT INTO dbo.DonHang (SoDon, MaNguoiDung, MaKhachHang, TenKhach, SoDienThoai, BanHoacDiaChi, LoaiDon, NgayDat, NgayGiao, MaGiamGia, TamTinh, TienGiam, TongPhuPhi, TyLeVAT, TienVAT, TongTien, GhiChu, TrangThai, TrangThaiGiao)
 VALUES
-('20261216-001', 2, 1, N'Lê Minh Anh', '0911223344', N'45 Hoàng Diệu 2, Thủ Đức', N'GiaoHang', '2026-12-16 10:30:00', '2026-12-16 11:15:00', 4, 280000, 15000, 20000, 8.00, 22800, 307800, N'Giao cổng chính', 2);
+('20261216-001', 2, 1, N'Lê Minh Anh', '0911223344', N'45 Hoàng Diệu 2, Thủ Đức', N'GiaoHang', '2026-12-16 10:30:00', '2026-12-16 11:15:00', 4, 280000, 15000, 20000, 8.00, 22800, 307800, N'Giao cổng chính', 2, 2);
 
 INSERT INTO dbo.ChiTietDonHang (MaDonHang, MaMonAn, TenMonAn, DonViTinh, SoLuong, DonGia, ThanhTien, GhiChu)
 VALUES

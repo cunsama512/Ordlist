@@ -12,9 +12,9 @@ public sealed record CaLam(
 }
 
 /// <summary>Các đơn chưa thu tiền, để nhắc trước khi chốt ca. SoDon và TongTien tính trên mọi đơn, DanhSach chỉ gồm vài đơn đầu.</summary>
-public sealed record DonChuaThu(int SoDon, decimal TongTien, IReadOnlyList<DonNhapGon> DanhSach);
+public sealed record DonChuaThu(int SoDon, decimal TongTien, IReadOnlyList<DonNhapGon> DanhSach, int SoDangGiao = 0);
 
-public sealed record DonNhapGon(string SoDon, DateTime NgayDat, LoaiDon LoaiDon, string? Ban, decimal TongTien);
+public sealed record DonNhapGon(string SoDon, DateTime NgayDat, LoaiDon LoaiDon, string? Ban, decimal TongTien, bool DangGiao = false);
 
 /// <summary>Trang ca làm của Thu ngân.</summary>
 public sealed record TinhHinhCa(CaLam? DangMo, IReadOnlyList<CaLam> DaChot, ThuNgoaiCa NgoaiCaHomNay);

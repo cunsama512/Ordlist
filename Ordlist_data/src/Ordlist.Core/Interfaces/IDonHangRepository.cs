@@ -28,6 +28,18 @@ public interface IDonHangRepository
     /// </summary>
     int? Luu(DonHang don, int maNguoi, KhoanThu? khoanThu, bool guiBep);
 
+    /// <summary>
+    /// Đổi bước giao hàng của đơn, không đụng tới món và tiền. Về ChoGiao thì ghi nhật ký kèm <paramref name="lyDo"/>.
+    /// False nếu đơn đã thay đổi kể từ lúc đọc <paramref name="don"/>.
+    /// </summary>
+    bool DoiTrangThaiGiao(DonHang don, TrangThaiGiao moi, int maNguoi, string? lyDo = null);
+
+    /// <summary>
+    /// Thu tiền đơn đang giao đúng như lúc hàng đi và chuyển sang đã giao, trong một giao dịch. Tiền vào ca đang mở của người thu.
+    /// False nếu đơn đã thay đổi; ném <see cref="Exceptions.ChuaMoCaException"/> như <see cref="Luu"/>.
+    /// </summary>
+    bool ThuTienGiao(DonHang don, int maNguoi, KhoanThu khoanThu);
+
     /// <summary>Đơn nháp do Phục vụ lập có mã lớn hơn <paramref name="sauMa"/>. Null là chỉ lấy mốc, chưa báo đơn nào.</summary>
     TinDonMoi HoiDonMoi(int? sauMa);
 

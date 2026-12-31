@@ -10,7 +10,7 @@ using Ordlist.UI.Theme;
 
 namespace Ordlist.UI.Forms.Sales;
 
-/// <summary>Lịch sử đơn: lọc, xem, mở đơn nháp, nhân bản, hủy, in và xuất Word. Phục vụ chỉ thấy đơn nháp.</summary>
+/// <summary>Lịch sử đơn: lọc, xem, mở đơn nháp, nhân bản, theo dõi giao hàng, hủy, in và xuất Word. Phục vụ chỉ thấy đơn nháp.</summary>
 public class ucLichSuDon : TrangCoSo
 {
     private const int GiayLamMoi = 10;
@@ -21,6 +21,7 @@ public class ucLichSuDon : TrangCoSo
     private readonly PhienBanHang _phien;
     private readonly Action _moManHinhLenDon;
     private readonly XuatPhieu _xuatPhieu;
+    private readonly ThaoTacGiaoHang _giaoHang;
 
     private readonly FlowLayoutPanel _pnlLoc = new();
     private readonly DateTimePicker _tuNgay = new();
@@ -35,6 +36,11 @@ public class ucLichSuDon : TrangCoSo
     private readonly Button _btnWord = new();
     private readonly Button _btnHuy = new();
     private readonly Button _btnMayIn = new();
+    private readonly Button _btnGiao = new();
+    private readonly Button _btnGiaoLoi = new();
+#if BAN_DEMO
+    private readonly Button _btnMoPhong = new();
+#endif
     private readonly DataGridView _bang = new();
     private readonly Panel _pnlXem = new();
     private readonly Label _lblTomTat = new();
@@ -60,6 +66,7 @@ public class ucLichSuDon : TrangCoSo
         _phien = phien;
         _moManHinhLenDon = moManHinhLenDon;
         _xuatPhieu = new XuatPhieu(service, nguoiDung.VaiTro);
+        _giaoHang = new ThaoTacGiaoHang(service, caLam, nguoiDung, phien);
 
         SuspendLayout();
         AutoScaleDimensions = new SizeF(96F, 96F);
@@ -104,7 +111,9 @@ public class ucLichSuDon : TrangCoSo
             o.Value = ngay;
             o.ValueChanged += (_, _) => HenTai();
         }
-        DatOChon(_cboTrangThai, ["Tất cả trạng thái", .. Enum.GetValues<TrangThaiDon>().Select(t => t.TenHienThi())]);
+        // Ba bước giao hàng nằm nối tiếp sau các trạng thái đơn, xem LocGiao.
+        DatOChon(_cboTrangThai, ["Tất cả trạng thái", .. Enum.GetValues<TrangThaiDon>().Select(t => t.TenHienThi()),
+            .. Enum.GetValues<TrangThaiGiao>().Select(t => t.TenHienThi())]);
         DatOChon(_cboLoai, ["Tất cả loại đơn", .. Enum.GetValues<LoaiDon>().Select(l => l.TenHienThi())]);
         _cboTrangThai.Visible = DuocThuTien;
         _txtTim.Width = 250;
@@ -141,7 +150,14 @@ public class ucLichSuDon : TrangCoSo
         DatNut(_btnWord, "Xuất Word", 110, async () => await VoiDonAsync(don => _xuatPhieu.XuatWordAsync(this, don)));
         DatNut(_btnHuy, "Hủy đơn", 100, async () => await HuyAsync());
         DatNut(_btnMayIn, "Chọn máy in", 114, () => XuatPhieu.ChonMayIn(this, _nguoiDung.VaiTro));
-        _btnNhanBan.Visible = _btnIn.Visible = _btnWord.Visible = _btnMayIn.Visible = DuocThuTien;
+        // Hai nút giao hàng luôn có chỗ, chỉ mờ đi khi không dùng được, để các nút khác không nhảy vị trí khi chọn đơn.
+        DatNut(_btnGiao, "Giao đi", 134, async () => await GiaoAsync());
+        DatNut(_btnGiaoLoi, "Giao không được", 142, async () => await GiaoKhongDuocAsync());
+#if BAN_DEMO
+        if (DuocThuTien)
+            DatNut(_btnMoPhong, "Mô phỏng giao hàng", 164, async () => await MoPhongGiaoAsync());
+#endif
+        _btnNhanBan.Visible = _btnIn.Visible = _btnWord.Visible = _btnMayIn.Visible = _btnGiao.Visible = _btnGiaoLoi.Visible = DuocThuTien;
     }
 
     private void DatNut(Button nut, string chu, int rong, Action thaoTac)
@@ -175,11 +191,11 @@ public class ucLichSuDon : TrangCoSo
         _bang.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         foreach (var (ten, tyLe) in new[]
                  {
-                     ("Đơn", 58F), ("Mã đơn", 104F), ("Lúc lập", 112F), ("Loại", 78F), ("Khách / bàn", 140F), ("Tổng tiền", 90F), ("Trạng thái", 100F), ("Bếp", 82F), ("Người lập", 120F)
+                     ("Đơn", 50F), ("Mã đơn", 92F), ("Lúc lập", 118F), ("Loại", 68F), ("Khách / bàn", 100F), ("Tổng tiền", 84F), ("Trạng thái", 130F), ("Bếp", 66F), ("Người lập", 110F)
                  })
             _bang.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = ten, FillWeight = tyLe, SortMode = DataGridViewColumnSortMode.NotSortable });
         // Cột khóa bề rộng nên các cột cần đọc đủ phải có mức tối thiểu.
-        foreach (var (cot, rong) in new[] { (0, 50), (1, 92), (2, 118), (5, 84), (6, 104) })
+        foreach (var (cot, rong) in new[] { (0, 50), (1, 92), (2, 118), (3, 68), (4, 90), (5, 84), (6, 130), (7, 66) })
             _bang.Columns[cot].MinimumWidth = LogicalToDeviceUnits(rong);
         _bang.Columns[0].DefaultCellStyle.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
         _bang.Columns[5].DefaultCellStyle.Alignment = _bang.Columns[5].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
@@ -220,8 +236,9 @@ public class ucLichSuDon : TrangCoSo
         base.OnSizeChanged(e);
         if (_bang.Columns.Count == 0)
             return;
-        var rong = Width >= LogicalToDeviceUnits(1040);
-        _bang.Columns[3].Visible = _bang.Columns[8].Visible = rong;
+        var rong = Width >= LogicalToDeviceUnits(1080);
+        _bang.Columns[3].Visible = rong;
+        _bang.Columns[8].Visible = Width >= LogicalToDeviceUnits(1240);
         _pnlXem.Width = LogicalToDeviceUnits(rong ? 340 : 300);
         _lblTomTat.MaximumSize = new Size(LogicalToDeviceUnits(rong ? 320 : 280), 0);
         if (_don is { } don && _mauPhieu is not null)
@@ -237,12 +254,19 @@ public class ucLichSuDon : TrangCoSo
         foreach (var o in new Control[] { _txtTim, _cboLoai, _cboTrangThai })
             ToMau.ONhap(o, mau);
         ToMau.NutChinhCoKhoa(_btnMo);
-        foreach (var nut in new[] { _btnNhanBan, _btnIn, _btnWord, _btnHuy, _btnMayIn })
+        foreach (var nut in new[] { _btnNhanBan, _btnIn, _btnWord, _btnHuy, _btnMayIn, _btnGiao, _btnGiaoLoi })
             ToMau.NutPhu(nut, mau);
+#if BAN_DEMO
+        ToMau.NutPhu(_btnMoPhong, mau);
+#endif
         ToMau.Bang(_bang, mau);
         _lblThongBao.ForeColor = mau.ChuPhu;
         VeBang();
     }
+
+    /// <summary>Bước giao hàng đang lọc, null khi ô trạng thái chọn mục khác.</summary>
+    private TrangThaiGiao? LocGiao =>
+        _cboTrangThai.SelectedIndex - 1 - Enum.GetValues<TrangThaiDon>().Length is >= 0 and var giao ? (TrangThaiGiao)giao : null;
 
     // ----- Tải danh sách -----
 
@@ -275,8 +299,8 @@ public class ucLichSuDon : TrangCoSo
     {
         var lan = ++_lanTai;
         var boLoc = new BoLocDon(_tuNgay.Value, _denNgay.Value,
-            _cboTrangThai.SelectedIndex <= 0 ? null : (TrangThaiDon)(_cboTrangThai.SelectedIndex - 1),
-            _cboLoai.SelectedIndex <= 0 ? null : (LoaiDon)(_cboLoai.SelectedIndex - 1), _txtTim.Text);
+            _cboTrangThai.SelectedIndex <= 0 || LocGiao is not null ? null : (TrangThaiDon)(_cboTrangThai.SelectedIndex - 1),
+            _cboLoai.SelectedIndex <= 0 ? null : (LoaiDon)(_cboLoai.SelectedIndex - 1), _txtTim.Text, LocGiao);
         try
         {
             var danhSach = await Task.Run(() => _service.Tim(boLoc, _nguoiDung.MaNguoiDung));
@@ -286,7 +310,7 @@ public class ucLichSuDon : TrangCoSo
             _lblThongBao.ForeColor = GiaoDien.Mau.ChuPhu;
             _lblThongBao.Text = danhSach.Count >= DonHangService.SoDonToiDa
                 ? $"Chỉ hiện {DonHangService.SoDonToiDa} đơn mới nhất. Hãy thu hẹp khoảng ngày để xem đơn cũ hơn."
-                : $"{danhSach.Count} đơn{(danhSach.Count(d => d.LaDonCu) is > 0 and var cu ? $", có {cu} đơn cũ chưa thu tiền từ ngày trước" : "")}. Tự cập nhật mỗi {GiayLamMoi} giây.";
+                : $"{danhSach.Count} đơn{(danhSach.Count(d => d.LaDonCu) is > 0 and var cu ? $", có {cu} đơn cũ chưa thu tiền từ ngày trước" : "")}{(danhSach.Count(d => d.DangGiao) is > 0 and var giao ? $", {giao} đơn đang giao" : "")}. Tự cập nhật mỗi {GiayLamMoi} giây.";
             if (danhSach.SequenceEqual(_danhSach) && _bang.Rows.Count > 0)
                 return;
             _danhSach = danhSach;
@@ -310,7 +334,7 @@ public class ucLichSuDon : TrangCoSo
         foreach (var don in _danhSach)
         {
             var dong = _bang.TaoDong(don.SoThuTu, don.SoDon, don.NgayDat.ToString("dd'/'MM'/'yyyy HH':'mm"), don.LoaiDon.TenHienThi(),
-                don.TenKhach ?? don.BanHoacDiaChi ?? "", TienTe.So(don.TongTien), don.LaDonCu ? "Đơn cũ" : don.TrangThai.TenHienThi(), don.PhieuBep.TenHienThi(), don.TenNguoiLap);
+                don.TenKhach ?? don.BanHoacDiaChi ?? "", TienTe.So(don.TongTien), don is { LaDonCu: true, DangGiao: false } ? "Đơn cũ" : don.TinhTrang, don.PhieuBep.TenHienThi(), don.TenNguoiLap);
             dong.Tag = don;
             if (don.LaDonCu)
                 dong.Cells[6].Style.Font = _fontDonCu;
@@ -320,6 +344,7 @@ public class ucLichSuDon : TrangCoSo
             {
                 TrangThaiDon.DaHuy => GiaoDien.Mau.ChuPhu,
                 TrangThaiDon.Nhap => GiaoDien.Mau.ChuNhanManh,
+                _ when don.DangGiao => GiaoDien.Mau.ChuNhanManh,
                 _ => GiaoDien.Mau.Chu
             };
             if (don.MaDonHang == maDangChon)
@@ -372,9 +397,15 @@ public class ucLichSuDon : TrangCoSo
 
     private static string TomTat(DonHang don)
     {
-        var dong = new List<string> { $"Đơn {don.SoThuTu}, {don.TrangThai.TenHienThi().ToLower()}", $"Lập lúc {Luc(don.NgayDat)}, {don.TenNguoiLap}" };
+        var dong = new List<string> { $"Đơn {don.SoThuTu}, {DonHang.TenTinhTrang(don.TrangThai, don.LoaiDon, don.TrangThaiGiao).ToLower()}", $"Lập lúc {Luc(don.NgayDat)}, {don.TenNguoiLap}" };
         if (don.LaDonCu)
-            dong.Add("Đơn cũ từ ngày trước. Hãy mở ra thu tiền, hoặc hủy đơn.");
+            dong.Add(don.DangGiao
+                ? "Đơn đi giao từ ngày trước. Hãy bấm Đã giao, thu tiền, hoặc Giao không được."
+                : "Đơn cũ từ ngày trước. Hãy mở ra thu tiền, hoặc hủy đơn.");
+        if (don.NgayDiGiao is { } diGiao)
+            dong.Add($"Đi giao lúc {Luc(diGiao)}");
+        if (don.NgayGiao is { } ngayGiao)
+            dong.Add($"Khách nhận lúc {Luc(ngayGiao)}");
         if (don.ThanhToan is { } tt)
             dong.Add($"Thu tiền lúc {Luc(tt.Ngay)}{(tt.TenNguoiThu is null ? "" : ", " + tt.TenNguoiThu)}");
         if (don is { TrangThai: TrangThaiDon.DaHuy, NgayHuy: { } ngayHuy })
@@ -389,7 +420,12 @@ public class ucLichSuDon : TrangCoSo
     private void CapNhatNut()
     {
         var trangThai = _don?.TrangThai;
-        _btnMo.Enabled = !_dangXuLy && trangThai == TrangThaiDon.Nhap;
+        var dangGiao = _don?.DangGiao == true;
+        _btnMo.Enabled = !_dangXuLy && trangThai == TrangThaiDon.Nhap && !dangGiao;
+        _btnGiao.Text = !dangGiao ? "Giao đi" : trangThai == TrangThaiDon.Nhap ? "Đã giao, thu tiền" : "Đã giao";
+        // Đơn chưa gửi bếp vẫn bấm được, để app nói rõ còn thiếu bước nào.
+        _btnGiao.Enabled = !_dangXuLy && (dangGiao || _don is { LoaiDon: LoaiDon.GiaoHang, TrangThai: not TrangThaiDon.DaHuy, TrangThaiGiao: TrangThaiGiao.ChoGiao });
+        _btnGiaoLoi.Enabled = !_dangXuLy && dangGiao;
         _btnHuy.Enabled = !_dangXuLy && _don is not null && DonHangService.DuocHuy(_don, _nguoiDung);
         _btnNhanBan.Enabled = !_dangXuLy && _don is not null;
         // Đơn đã hủy không in ra, tránh đưa nhầm cho khách như hóa đơn hợp lệ.
@@ -425,6 +461,29 @@ public class ucLichSuDon : TrangCoSo
             BeginInvoke(_moManHinhLenDon);
         });
     }
+
+    private Task GiaoAsync() => VoiDonAsync(async don =>
+    {
+        await _giaoHang.BuocTiepAsync(this, don);
+        if (!IsDisposed)
+            await TaiAsync();
+    });
+
+    private Task GiaoKhongDuocAsync() => VoiDonAsync(async don =>
+    {
+        await _giaoHang.KhongDuocAsync(this, don);
+        if (!IsDisposed)
+            await TaiAsync();
+    });
+
+#if BAN_DEMO
+    private async Task MoPhongGiaoAsync()
+    {
+        using (var form = new Demo.frmMoPhongGiaoHang(_service, _giaoHang, _nguoiDung, MaDangChon))
+            form.ShowDialog(this);
+        await TaiAsync();
+    }
+#endif
 
     private async Task HuyAsync()
     {
