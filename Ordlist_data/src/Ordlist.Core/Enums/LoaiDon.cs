@@ -8,6 +8,17 @@ public enum LoaiDon
     GiaoHang
 }
 
+/// <summary>Những loại đơn được thu một phụ phí. Lưu ở ba cột ApDung... của bảng PhuPhi.</summary>
+[Flags]
+public enum LoaiDonApDung
+{
+    KhongCo = 0,
+    TaiCho = 1 << LoaiDon.TaiCho,
+    MangDi = 1 << LoaiDon.MangDi,
+    GiaoHang = 1 << LoaiDon.GiaoHang,
+    TatCa = TaiCho | MangDi | GiaoHang
+}
+
 /// <summary>Số trùng với giá trị lưu trong cột DonHang.TrangThai.</summary>
 public enum TrangThaiDon
 {
@@ -32,6 +43,15 @@ public static class TenHienThiDonHang
         LoaiDon.MangDi => "Mang đi",
         _ => "Giao hàng"
     };
+
+    public static LoaiDonApDung ThanhApDung(this LoaiDon loai) => (LoaiDonApDung)(1 << (int)loai);
+
+    public static bool Gom(this LoaiDonApDung apDung, LoaiDon loai) => apDung.HasFlag(loai.ThanhApDung());
+
+    /// <summary>Ví dụ "Mang đi, Giao hàng".</summary>
+    public static string TenHienThi(this LoaiDonApDung apDung) => apDung == LoaiDonApDung.TatCa
+        ? "Mọi loại đơn"
+        : string.Join(", ", Enum.GetValues<LoaiDon>().Where(l => apDung.Gom(l)).Select(l => l.TenHienThi()));
 
     public static string TenHienThi(this TrangThaiDon trangThai) => trangThai switch
     {

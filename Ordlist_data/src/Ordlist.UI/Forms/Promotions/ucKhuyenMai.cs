@@ -1,6 +1,7 @@
 using Ordlist.Business;
 using Ordlist.Business.Services;
 using Ordlist.Core.Entities;
+using Ordlist.Core.Enums;
 using Ordlist.UI.Controls;
 using Ordlist.UI.Theme;
 
@@ -26,10 +27,11 @@ public class ucKhuyenMai : TrangCoSo
         new("Dùng đến", 90, g => g.NgayHetHan?.ToString("dd/MM/yyyy") ?? ""),
         new("Trạng thái", 90, g => g is { TrangThai: true, DaHetHan: true } ? "Hết hạn" : MoTa(g.TrangThai)));
 
-    private readonly KhungDanhSach<PhuPhi> _khungPhi = new("Phụ phí cho đơn mang đi và giao hàng", p => p.TrangThai,
-        new("Tên phụ phí", 380, p => p.TenPhuPhi),
-        new("Nhóm", 140, p => TenKhuyenMai.Nhom[(int)p.Nhom]),
-        new("Mức thu", 200, p => TenKhuyenMai.GiaTri(p.Loai, p.GiaTri)),
+    private readonly KhungDanhSach<PhuPhi> _khungPhi = new("Phụ phí", p => p.TrangThai,
+        new("Tên phụ phí", 300, p => p.TenPhuPhi),
+        new("Nhóm", 120, p => TenKhuyenMai.Nhom[(int)p.Nhom]),
+        new("Thu ở loại đơn", 200, p => p.ApDung.TenHienThi()),
+        new("Mức thu", 110, p => TenKhuyenMai.GiaTri(p.Loai, p.GiaTri)),
         new("Trạng thái", 90, p => MoTa(p.TrangThai)));
 
     public ucKhuyenMai(KhuyenMaiService service, NguoiDung nguoiDung)
@@ -110,7 +112,7 @@ public class ucKhuyenMai : TrangCoSo
             return;
         var chonMa = _khungPhi.DangChon?.MaPhuPhi;
         _khungPhi.Hien(danhSach, p => p.MaPhuPhi == chonMa);
-        _khungPhi.Bao(thongBao ?? $"{danhSach.Count} phụ phí. Đơn tại chỗ không tính phụ phí.");
+        _khungPhi.Bao(thongBao ?? $"{danhSach.Count} phụ phí. Khi lên đơn chỉ hiện khoản hợp với loại đơn đang lập.");
     }
 
     private async Task MoFormMaAsync(GiamGia? giamGia)

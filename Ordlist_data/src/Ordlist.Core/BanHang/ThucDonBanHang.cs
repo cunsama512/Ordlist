@@ -1,3 +1,5 @@
+using Ordlist.Core.Enums;
+
 namespace Ordlist.Core.BanHang;
 
 // Dữ liệu chỉ đọc mà màn hình lên đơn cần từ thực đơn, khuyến mãi, phụ phí và cài đặt.
@@ -36,7 +38,7 @@ public sealed record MaGiam(int MaGiamGia, string MaCode, string Ten, bool ChiGi
     public bool DuTien(decimal tamTinh) => tamTinh >= DonToiThieu;
 }
 
-public sealed record KhoanPhi(int MaPhuPhi, string Ten, NhomPhi Nhom, CachTinh Cach, decimal GiaTri);
+public sealed record KhoanPhi(int MaPhuPhi, string Ten, NhomPhi Nhom, CachTinh Cach, decimal GiaTri, LoaiDonApDung ApDung);
 
 public sealed record KhachQuen(int MaKhachHang, string HoTen, string? DiaChi);
 

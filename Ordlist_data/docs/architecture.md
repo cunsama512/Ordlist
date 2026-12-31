@@ -57,7 +57,7 @@ Trang nằm trong cửa sổ chính thì kế thừa `TrangCoSo`, cách dùng gi
 ## Cài đặt, khuyến mãi, khách hàng
 
 - `CauHinhService`: ai cũng gọi được `Lay()`, chỉ Chủ quán `Luu()`. Logo, ảnh QR và mẫu hóa đơn nằm trong bảng `CauHinh` nên mọi máy dùng chung.
-- `KhuyenMaiService`: màn hình lên đơn dùng `LayMaDangDung()` và `LayPhuPhiDangDung()`. Mã và phụ phí không xóa, chỉ tắt.
+- `KhuyenMaiService`: màn hình lên đơn dùng `LayMaDangDung()` và `LayPhuPhiDangDung()`. Mã và phụ phí không xóa, chỉ tắt. Mỗi phụ phí có `ApDung` (`LoaiDonApDung`, ba cột `ApDung...` của bảng `PhuPhi`); `DonHang.PhuPhiApDung` lọc theo loại đơn.
 - `KhachHangService.TimTheoDienThoai()`: tra khách khi lên đơn, không trả về khách đã ẩn.
 - Cột `PhienBan` (ROWVERSION) cho biết máy khác đã sửa dòng đó chưa. Khác phiên bản thì không lưu và báo `LoiNhapLieu.NguoiKhacDaSua`.
 - `SaoLuuRepository` ghi vào thư mục sao lưu mặc định trên máy chạy SQL Server. Phục hồi cần quyền sysadmin, ngắt mọi máy đang nối, tự sao lưu trước, rồi gọi `KhoiTaoCsdl` để chạy các cập nhật mà bản cũ còn thiếu.

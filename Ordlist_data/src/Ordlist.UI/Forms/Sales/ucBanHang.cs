@@ -833,7 +833,6 @@ public class ucBanHang : TrangCoSo
         _txtTenKhach.PlaceholderText = "Tên khách" + batBuoc;
         _txtDiaChi.Visible = _don.LoaiDon != LoaiDon.MangDi;
         _txtDiaChi.PlaceholderText = giaoHang ? "Địa chỉ giao (bắt buộc)" : "Số bàn (không bắt buộc)";
-        _btnPhuPhi.Enabled = _don.LoaiDon != LoaiDon.TaiCho;
         _lblTieuDeDon.Text = _don.MaDonHang == 0 ? "Đơn đang lập" : $"Đơn {_don.SoThuTu} ({(_don.LaDonCu ? $"đơn cũ, {_don.NgayDat:dd'/'MM}" : _don.DaGuiBep ? "đã gửi bếp" : "nháp")})";
         _dangNap = false;
 
@@ -974,7 +973,7 @@ public class ucBanHang : TrangCoSo
         _lblTong.Text = TienTe.Tien(_don.TongTien);
 
         var soPhi = _don.PhuPhiApDung.Count();
-        _btnPhuPhi.Text = _don.LoaiDon == LoaiDon.TaiCho ? "Tại quán: không phụ phí" : soPhi == 0 ? "Thêm phụ phí" : $"Phụ phí ({soPhi})";
+        _btnPhuPhi.Text = soPhi == 0 ? "Thêm phụ phí" : $"Phụ phí ({soPhi})";
         _btnThanhToan.Enabled = _btnGuiBep.Enabled = !_don.Trong;
         // Đơn bếp đã nhận thì mỗi lần sửa phải báo bếp, không lưu lặng lẽ được.
         _btnLuuNhap.Enabled = !_don.Trong && !_don.DaGuiBep;
@@ -1007,7 +1006,7 @@ public class ucBanHang : TrangCoSo
         using var form = new frmPhuPhi(_don, _thucDon!.PhuPhi);
         if (form.ShowDialog(this) != DialogResult.OK)
             return;
-        // Phí giao hàng của đơn mang đi không hiện trong hộp thoại nhưng vẫn giữ, để đổi lại loại đơn không phải chọn lại.
+        // Khoản không hợp loại đơn không hiện trong hộp thoại nhưng vẫn giữ, để đổi lại loại đơn không phải chọn lại.
         var an = _don.PhuPhi.Except(_don.PhuPhiApDung).ToList();
         _don.PhuPhi = [.. form.DaChon.Except(an), .. an];
         DaSua();

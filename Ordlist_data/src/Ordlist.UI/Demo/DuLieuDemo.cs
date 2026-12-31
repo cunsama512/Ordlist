@@ -295,7 +295,7 @@ public static class DuLieuDemo
             if (loai == LoaiDon.GiaoHang)
                 don.BanHoacDiaChi = khach.DiaChi;
         }
-        if (loai != LoaiDon.TaiCho && thucDon.PhuPhi.FirstOrDefault(p => p.Nhom == NhomPhi.Khac && p.Cach == CachTinh.SoTien) is { } hop)
+        if (loai != LoaiDon.TaiCho && thucDon.PhuPhi.FirstOrDefault(p => p.Nhom == NhomPhi.Khac && p.Cach == CachTinh.SoTien && p.ApDung.Gom(loai)) is { } hop)
             don.PhuPhi.Add(DonHangService.TaoPhuPhi(hop));
         var phiGiao = thucDon.PhuPhi.Where(p => p.Nhom == NhomPhi.GiaoHang).ToList();
         if (loai == LoaiDon.GiaoHang && phiGiao.Count > 0)

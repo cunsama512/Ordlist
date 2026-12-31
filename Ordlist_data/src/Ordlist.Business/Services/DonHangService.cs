@@ -278,10 +278,12 @@ public partial class DonHangService
         {
             if (phi.MaPhuPhi is not { } ma)
                 moi.PhuPhi.Add(new DongPhuPhi { Ten = phi.Ten, Nhom = phi.Nhom, Cach = phi.Cach, GiaTri = phi.GiaTri });
-            else if (thucDon.PhuPhi.FirstOrDefault(p => p.MaPhuPhi == ma) is { } hienTai)
-                moi.PhuPhi.Add(TaoPhuPhi(hienTai));
-            else
+            else if (thucDon.PhuPhi.FirstOrDefault(p => p.MaPhuPhi == ma) is not { } hienTai)
                 thayDoi.Add($"Phụ phí \"{phi.Ten}\" không còn dùng nên đã bỏ ra.");
+            else if (!hienTai.ApDung.Gom(cu.LoaiDon))
+                thayDoi.Add(KhongConThu(phi.Ten, cu.LoaiDon));
+            else
+                moi.PhuPhi.Add(TaoPhuPhi(hienTai));
         }
 
         if (cu.MaGiam is { } giam)
@@ -313,7 +315,10 @@ public partial class DonHangService
     }
 
     public static DongPhuPhi TaoPhuPhi(KhoanPhi phi) =>
-        new() { MaPhuPhi = phi.MaPhuPhi, Ten = phi.Ten, Nhom = phi.Nhom, Cach = phi.Cach, GiaTri = phi.GiaTri };
+        new() { MaPhuPhi = phi.MaPhuPhi, Ten = phi.Ten, Nhom = phi.Nhom, Cach = phi.Cach, GiaTri = phi.GiaTri, ApDung = phi.ApDung };
+
+    private static string KhongConThu(string ten, LoaiDon loai) =>
+        $"Phụ phí \"{ten}\" không còn thu ở đơn {loai.TenHienThi().ToLowerInvariant()} nên đã bỏ ra.";
 
     // ----- Phần dùng chung -----
 
@@ -444,6 +449,23 @@ public partial class DonHangService
             don.MaGiam = hienTai;
             if (hienTai?.DuTien(don.Mon.Sum(m => m.ThanhTien) + don.Combo.Sum(c => c.ThanhTien)) == false)
                 chan.Add($"Mã {hienTai.MaCode} chỉ dùng cho đơn từ {Tien(hienTai.DonToiThieu)} tiền món. Hãy thêm món hoặc bỏ mã.");
+        }
+
+        foreach (var phi in don.PhuPhi.Where(p => p is { MaPhuPhi: not null, DaLuu: false }).ToList())
+        {
+            var hienTai = thucDon.PhuPhi.FirstOrDefault(p => p.MaPhuPhi == phi.MaPhuPhi);
+            var moi = hienTai is null ? null : TaoPhuPhi(hienTai);
+            if (moi is not null && (moi.Ten, moi.Nhom, moi.Cach, moi.GiaTri, moi.ApDung) == (phi.Ten, phi.Nhom, phi.Cach, phi.GiaTri, phi.ApDung))
+                continue;
+            // Khoản đang ẩn vì khác loại đơn thì không ảnh hưởng tổng tiền, chỉ cập nhật chứ không cần báo.
+            if (phi.ApDung.Gom(don.LoaiDon))
+                thayDoi.Add(moi is null ? $"Phụ phí \"{phi.Ten}\" không còn dùng nên đã bỏ ra."
+                    : !moi.ApDung.Gom(don.LoaiDon) ? KhongConThu(phi.Ten, don.LoaiDon)
+                    : $"Phụ phí \"{phi.Ten}\" vừa được chủ quán sửa.");
+            var viTri = don.PhuPhi.IndexOf(phi);
+            don.PhuPhi.RemoveAt(viTri);
+            if (moi is not null)
+                don.PhuPhi.Insert(viTri, moi);
         }
 
         if (don.TyLeVat != thucDon.Quan.TyLeVat)

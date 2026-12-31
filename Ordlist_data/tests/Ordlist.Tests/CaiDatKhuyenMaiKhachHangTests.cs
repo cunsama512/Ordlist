@@ -203,6 +203,19 @@ public class CaiDatKhuyenMaiKhachHangTests
         Assert.Equal("Bật", Assert.Single(_khuyenMai.LayPhuPhiDangDung()).TenPhuPhi);
     }
 
+    [Fact]
+    public void PhuPhi_PhaiChonLoaiDon_PhiGiaoChiThuODonGiaoHang()
+    {
+        var phi = new PhuPhi { TenPhuPhi = "Phòng lạnh", Nhom = NhomPhuPhi.Khac, Loai = LoaiGiaTri.PhanTram, GiaTri = 5 };
+        Assert.Equal(nameof(PhuPhi.ApDung), _khuyenMai.LuuPhuPhi(ChuQuan, phi)?.Truong);
+        phi.ApDung = LoaiDonApDung.TaiCho;
+        Assert.Null(_khuyenMai.LuuPhuPhi(ChuQuan, phi));
+
+        var giao = new PhuPhi { TenPhuPhi = "Giao", Nhom = NhomPhuPhi.GiaoHang, Loai = LoaiGiaTri.SoTien, GiaTri = 1000, ApDung = LoaiDonApDung.TatCa };
+        Assert.Null(_khuyenMai.LuuPhuPhi(ChuQuan, giao));
+        Assert.Equal(LoaiDonApDung.GiaoHang, giao.ApDung);
+    }
+
     [Theory]
     [InlineData("0911222333")]
     [InlineData("0911 222 333")]
