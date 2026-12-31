@@ -41,7 +41,13 @@ Bộ cài không cho cài bản cũ đè lên bản mới, vì bản cũ không 
 
 Cơ sở dữ liệu do app tự tạo ở lần mở đầu.
 
-Gỡ trong Settings của Windows: cửa sổ của Ordlist hỏi giữ hay xóa dữ liệu, mặc định giữ. SQL Server luôn được giữ lại.
+## Gỡ cài đặt
+
+Gỡ trong Settings của Windows, mục Apps, không cần file gỡ riêng. Cửa sổ của Ordlist hỏi giữ hay xóa dữ liệu, mặc định giữ.
+
+Muốn xóa sạch: chọn "Xóa hẳn dữ liệu của quán", rồi chọn Có khi được hỏi gỡ SQL Server. Câu hỏi này chỉ hiện khi SQL Server do chính bộ cài thêm vào và không còn dữ liệu nào. SQL Server có sẵn trên máy, hoặc còn dữ liệu của chương trình khác, luôn được giữ. File sao lưu cũng được giữ, muốn xóa thì tự xóa.
+
+Hai thứ không gỡ theo: thư viện Visual C++ của Microsoft và thiết lập ổ đĩa sector 4 KB, vì chương trình khác có thể đang cần.
 
 ## Khi khách báo lỗi
 
