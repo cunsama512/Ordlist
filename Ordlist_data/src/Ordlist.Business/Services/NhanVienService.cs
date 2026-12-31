@@ -20,10 +20,12 @@ public partial class NhanVienService
 
     private readonly INguoiDungRepository _repository;
     private readonly AuthService _authService;
+    private readonly ICaLamRepository _caLam;
 
-    public NhanVienService(INguoiDungRepository repository, AuthService authService)
+    public NhanVienService(INguoiDungRepository repository, AuthService authService, ICaLamRepository caLam)
     {
         _repository = repository;
+        _caLam = caLam;
         _authService = authService;
     }
 
@@ -64,6 +66,38 @@ public partial class NhanVienService
         return DoiThanhLoi(_repository.DatTrangThai(maNhanVien, hoatDong, maNguoiThucHien));
     }
 
+    /// <summary>Ca nhân viên này đang mở, null nếu không có. Đang mở ca thì chưa khóa và chưa đổi vai trò được.</summary>
+    public CaLam? LayCaDangMo(int maNguoiThucHien, int maNhanVien)
+    {
+        YeuCauChuQuan(maNguoiThucHien);
+        return _caLam.LayCaCuaNguoi(maNhanVien, 1).FirstOrDefault(c => c.DangMo);
+    }
+
+    /// <summary>
+    /// Dùng khi khẩn cấp, như nhân viên bỏ về giữa ca: Chủ quán tự đếm két, chốt ca thay rồi khóa tài khoản ngay.
+    /// Luôn phải ghi lý do, kể cả khi tiền khớp.
+    /// </summary>
+    /// <param name="ca">Ca lấy từ <see cref="LayCaDangMo"/>, với số tiền phải có mà Chủ quán đang thấy.</param>
+    public KetQuaChot KhoaVaChotCaThay(int maNguoiThucHien, CaLam ca, decimal? tienDem, string lyDo)
+    {
+        YeuCauChuQuan(maNguoiThucHien);
+        if (ca.MaThuNgan == maNguoiThucHien)
+            return new KetQuaChot("Bạn không thể khóa tài khoản đang đăng nhập.", ca.TienDuKien);
+        if (tienDem is not >= 0)
+            return new KetQuaChot("Vui lòng đếm và nhập số tiền mặt trong két.", ca.TienDuKien);
+        lyDo = lyDo.Trim();
+        if (lyDo.Length is 0 or > CaLamService.DoDaiLyDo)
+            return new KetQuaChot($"Vui lòng ghi lý do chốt ca thay (tối đa {CaLamService.DoDaiLyDo} ký tự).", ca.TienDuKien, true);
+
+        var (ketQua, tienDuKien) = _caLam.ChotCaThayVaKhoa(ca, tienDem.Value, ca.TienDuKien, lyDo, maNguoiThucHien);
+        return ketQua switch
+        {
+            KetQuaChotCa.ThanhCong => new KetQuaChot(null, tienDuKien),
+            KetQuaChotCa.SoLieuDaDoi => new KetQuaChot("Vừa có đơn thu tiền hoặc hủy trong ca này nên số tiền phải có đã đổi. Hãy đếm lại két rồi bấm lần nữa.", tienDuKien),
+            _ => new KetQuaChot("Ca này vừa được chốt ở máy khác. Hãy đóng lại, bấm Tải lại rồi khóa tài khoản như thường.", ca.TienDuKien)
+        };
+    }
+
     public LoiNhanVien? DatLaiMatKhau(int maNguoiThucHien, int maNhanVien, string matKhauTam)
     {
         var chuQuan = YeuCauChuQuan(maNguoiThucHien);
@@ -83,6 +117,7 @@ public partial class NhanVienService
         KetQuaLuu.TrungTenDangNhap => new("Tên đăng nhập này đã có người dùng.", nameof(NguoiDung.TenDangNhap)),
         KetQuaLuu.KhongConChuQuan => new("Quán phải còn ít nhất một Chủ quán đang hoạt động."),
         KetQuaLuu.NguoiKhacDaSua => new("Nhân viên này vừa được sửa ở máy khác. Hãy đóng lại, bấm Tải lại rồi sửa tiếp."),
+        KetQuaLuu.DangMoCa => new("Nhân viên này đang mở ca. Hãy nhắc chốt ca trước, rồi mới khóa tài khoản hoặc đổi vai trò.", nameof(NguoiDung.VaiTro)),
         _ => throw new InvalidOperationException($"Kết quả lưu không hợp lệ: {ketQua}")
     };
 

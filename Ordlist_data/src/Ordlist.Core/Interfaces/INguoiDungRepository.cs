@@ -19,8 +19,9 @@ public interface INguoiDungRepository
     /// Sửa thông tin và vai trò, không đụng tới mật khẩu và trạng thái. Đổi tên đăng nhập hoặc vai trò thì ghi nhật ký.
     /// </summary>
     /// <param name="cu">Thông tin lúc mở ra sửa. Khác với CSDL nghĩa là máy khác vừa sửa, khi đó không ghi đè.</param>
+    /// <returns>DangMoCa nếu đổi vai trò trong lúc nhân viên này đang mở ca.</returns>
     KetQuaLuu CapNhatThongTin(NguoiDung nguoiDung, NguoiDung cu, int maNguoiThucHien);
 
-    /// <summary>Khóa hoặc mở khóa, ghi nhật ký theo <paramref name="maNguoiThucHien"/>.</summary>
+    /// <summary>Khóa hoặc mở khóa, ghi nhật ký theo <paramref name="maNguoiThucHien"/>. Đang mở ca thì không khóa, trả về DangMoCa.</summary>
     KetQuaLuu DatTrangThai(int maNguoiDung, bool hoatDong, int maNguoiThucHien);
 }

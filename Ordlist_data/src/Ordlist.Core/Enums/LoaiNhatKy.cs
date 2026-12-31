@@ -16,7 +16,8 @@ public enum LoaiNhatKy
     TaoMaKhoiPhuc,
     KhoiPhucMatKhau,
     ThemTaiKhoan,
-    DoiTaiKhoan
+    DoiTaiKhoan,
+    ChotCaThay
 }
 
 public static class TenHienThiNhatKy
@@ -37,6 +38,7 @@ public static class TenHienThiNhatKy
         LoaiNhatKy.KhoiPhucMatKhau => "Đặt mật khẩu bằng mã khôi phục",
         LoaiNhatKy.ThemTaiKhoan => "Thêm tài khoản",
         LoaiNhatKy.DoiTaiKhoan => "Đổi tên đăng nhập, vai trò",
+        LoaiNhatKy.ChotCaThay => "Chốt ca thay",
         _ => loai.ToString()
     };
 }

@@ -346,6 +346,85 @@ public class BaoCaoSqlServerTests : IDisposable
     }
 
     [CanSqlServerFact]
+    public void DangMoCa_ChuaKhoa_ChuaDoiVaiTro_ChotXongThiDuoc()
+    {
+        var (nhanVien, kho) = TaoNhanVienService();
+        Assert.Null(_caService.MoCa(_x, 100000));
+        Assert.Contains("đang mở ca", nhanVien.DatTrangThai(_admin, _x, false)?.ThongBao);
+        var (moi, cu) = (kho.LayTheoMa(_x)!, kho.LayTheoMa(_x)!);
+        moi.VaiTro = VaiTro.PhucVu;
+        Assert.Equal(KetQuaLuu.DangMoCa, kho.CapNhatThongTin(moi, cu, _admin));
+        Assert.True(kho.LayTheoMa(_x) is { TrangThai: true, VaiTro: VaiTro.ThuNgan });
+
+        // Sửa thông tin khác, và khóa người không có ca, thì vẫn được.
+        (moi.VaiTro, moi.DiaChi) = (VaiTro.ThuNgan, "Địa chỉ mới");
+        Assert.Equal(KetQuaLuu.ThanhCong, kho.CapNhatThongTin(moi, cu, _admin));
+        Assert.Null(nhanVien.DatTrangThai(_admin, _y, false));
+
+        Assert.Null(_caService.ChotCa(_x, _caService.LayCaCuaToi(_x).DangMo!.MaCa, 100000, "").ThongBao);
+        Assert.Null(nhanVien.DatTrangThai(_admin, _x, false));
+    }
+
+    [CanSqlServerFact]
+    public void KhoaVaChotCaThay_LechTinhVaoCaCuaThuNgan_NhatKyGhiChuQuan()
+    {
+        var (nhanVien, kho) = TaoNhanVienService();
+        Assert.Null(_caService.MoCa(_x, 500000));
+        var ca = nhanVien.LayCaDangMo(_admin, _x)!;
+
+        // Số phải có đã đổi so với lúc Chủ quán xem: chưa chốt, chưa khóa, trả số mới.
+        var cuRoi = nhanVien.KhoaVaChotCaThay(_admin, ca with { TienDuKien = 400000 }, 480000, "bỏ về");
+        Assert.Equal((true, 500000m), (cuRoi.ThongBao is not null, cuRoi.TienDuKien));
+        Assert.NotNull(nhanVien.LayCaDangMo(_admin, _x));
+        Assert.True(kho.LayTheoMa(_x)!.TrangThai);
+
+        Assert.Null(nhanVien.KhoaVaChotCaThay(_admin, ca, 480000, " bỏ về giữa ca ").ThongBao);
+        var daChot = Assert.Single(_ca.LayCaCuaNguoi(_x, 5));
+        Assert.Equal((_x, false, -20000m, "bỏ về giữa ca"), (daChot.MaThuNgan, daChot.DangMo, daChot.ChenhLech, daChot.LyDoLech));
+        Assert.False(kho.LayTheoMa(_x)!.TrangThai);
+        Assert.NotNull(nhanVien.KhoaVaChotCaThay(_admin, ca, 480000, "lần hai").ThongBao);
+
+        string? NhatKy(string cot, string loai) => (string?)Chay(
+            $"SELECT TOP 1 {cot} FROM dbo.NhatKy WHERE Loai = '{loai}' AND MaNguoi = {_admin} ORDER BY MaNhatKy DESC");
+        Assert.Contains("Két thiếu 20.000", NhatKy("DoiTuong", "ChotCaThay"));
+        Assert.Equal("bỏ về giữa ca", NhatKy("LyDo", "ChotCaThay"));
+        Assert.Contains(TienTo + "x", NhatKy("DoiTuong", "KhoaTaiKhoan"));
+
+        // Mở khóa lại thì mở ca mới được bình thường.
+        Assert.Null(nhanVien.DatTrangThai(_admin, _x, true));
+        Assert.Null(_caService.MoCa(_x, 0));
+    }
+
+    /// <summary>Thu ngân mở ca đúng lúc Chủ quán khóa: không bao giờ có tài khoản đã khóa mà ca còn mở.</summary>
+    [CanSqlServerFact]
+    public async Task MoCaVaKhoaCungLuc_KhongDeLaiCaTreo()
+    {
+        var (nhanVien, kho) = TaoNhanVienService();
+        for (var lan = 0; lan < 25; lan++)
+        {
+            using var vach = new Barrier(2);
+            var mo = Task.Run(() =>
+            {
+                vach.SignalAndWait();
+                try { return _caService.MoCa(_x, 0) is null; }
+                catch (KhongDuQuyenException) { return false; }
+            });
+            var khoa = Task.Run(() => { vach.SignalAndWait(); return nhanVien.DatTrangThai(_admin, _x, false) is null; });
+            Assert.True(await mo ^ await khoa);
+            if (await mo)
+                Assert.Null(_caService.ChotCa(_x, _caService.LayCaCuaToi(_x).DangMo!.MaCa, 0, "").ThongBao);
+            else
+                Assert.Null(nhanVien.DatTrangThai(_admin, _x, true));
+        }
+    }
+
+    private (NhanVienService, NguoiDungRepository) TaoNhanVienService()
+    {
+        var kho = new NguoiDungRepository(_db);
+        return (new NhanVienService(kho, new AuthService(kho), _ca), kho);
+    }
+
+    [CanSqlServerFact]
     public async Task Ca_MoCungLucTrenHaiMay_ChiMotCaDuocMo()
     {
         for (var lan = 0; lan < 20; lan++)
