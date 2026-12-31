@@ -105,6 +105,9 @@ function Test-ConSql {
 }
 function Invoke-GoSach {
     $p = Start-Process "$App\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/GOSQL=1' -PassThru -Wait
+    # unins000.exe chép mình ra thư mục tạm rồi thoát trước, nên phải đợi thêm bản chép đó.
+    for ($i = 0; $i -lt 300 -and (Get-Process | Where-Object { $_.Name -match '^(_unins|_iu)' }); $i++) { Start-Sleep 1 }
+    Start-Sleep 2
     Copy-Item "$env:TEMP\ordlist-go-cai-dat.log" $NhatKy -ErrorAction SilentlyContinue
     Assert-Dung "gỡ, mã $($p.ExitCode)" { $p.ExitCode -eq 0 }
 }
@@ -117,9 +120,8 @@ Invoke-Setup 'cai-lai-2' $thamSo
 if (-not $LaDemo) { [void](Read-Sql $may master 'DROP DATABASE CUA_NGUOI_KHAC') }
 Invoke-GoSach
 Assert-Dung 'hết dữ liệu thì SQL Server được gỡ' { -not (Test-ConSql) }
-Assert-Dung 'không còn thư mục và dấu vết của Ordlist' {
-    -not (Test-Path $App) -and -not (Test-Path "$env:ProgramData\Ordlist") -and -not (Test-Path 'HKLM:\SOFTWARE\Ordlist')
-}
+$conLai = @($App, "$env:ProgramData\Ordlist", 'HKLM:\SOFTWARE\Ordlist') | Where-Object { Test-Path $_ }
+Assert-Dung "không còn thư mục và dấu vết của Ordlist (còn: $conLai)" { -not $conLai }
 Write-Host 'Gói SQL Server còn lại trên máy:'
 Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.PSObject.Properties['DisplayName'] -and $_.DisplayName -match 'SQL Server|ODBC Driver|OLE DB' } |
     ForEach-Object { Write-Host "  $($_.DisplayName)" }
