@@ -1,0 +1,40 @@
+# Dựng Setup.exe rồi cài thử trên một máy Windows sạch của GitHub.
+name: Bộ cài đặt
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Ordlist_data/dong-goi/**'
+      - 'Ordlist_data/Directory.Build.props'
+      - '.github/workflows/bo-cai-dat.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  bo-cai:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        ban: [Demo, NhaHang]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Dựng Setup.exe
+        shell: powershell
+        run: ./Ordlist_data/dong-goi/dong-goi.ps1 -Ban ${{ matrix.ban }}
+      - name: Cài thử, mở app, cập nhật rồi gỡ
+        shell: powershell
+        run: ./Ordlist_data/dong-goi/thu-bo-cai.ps1 -Ban ${{ matrix.ban }}
+      - name: Giữ nhật ký cài đặt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nhat-ky-${{ matrix.ban }}
+          path: Ordlist_data/dong-goi/nhat-ky/
+          retention-days: 7

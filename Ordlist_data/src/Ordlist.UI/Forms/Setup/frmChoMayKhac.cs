@@ -11,7 +11,7 @@ public class frmChoMayKhac : FormThietLap
 {
     private const string HuongDan =
         """
-        Làm một lần trên máy này, bằng tài khoản Windows có quyền quản trị:
+        Đã chọn "Cho các máy khác trong quán nối vào máy này" khi cài bằng Setup.exe thì bỏ qua bốn bước này. Chưa chọn thì chạy lại Setup.exe và chọn, hoặc tự làm một lần:
 
         1. Mở SQL Server Management Studio, bấm chuột phải vào tên server, chọn Properties, mục Security, chọn "SQL Server and Windows Authentication mode", bấm OK.
         2. Mở SQL Server Configuration Manager, vào SQL Server Network Configuration, Protocols for SQLEXPRESS. Bật TCP/IP (Enabled). Mở TCP/IP, thẻ IP Addresses, phần IPAll: xóa trống TCP Dynamic Ports, gõ 1433 vào TCP Port.
@@ -27,23 +27,23 @@ public class frmChoMayKhac : FormThietLap
     private Color _mauThanhCong;
     private Color _mauLoi;
 
-    public frmChoMayKhac(KetNoiMangService service, int maChuQuan) : base("Ordlist - Cho máy khác kết nối", 626)
+    public frmChoMayKhac(KetNoiMangService service, int maChuQuan) : base("Ordlist - Cho máy khác kết nối", 644)
     {
         _service = service;
         _maChuQuan = maChuQuan;
 
         DatChu("Chuẩn bị máy này", Le, 18, RongNoiDung, 26, dam: true);
-        DatChu(HuongDan, Le, 48, RongNoiDung, 242);
+        DatChu(HuongDan, Le, 48, RongNoiDung, 260);
 
-        DatChu("Nhập hai dòng này ở máy khác", Le, 298, RongNoiDung, 26, dam: true);
-        DatO("Địa chỉ máy này (dùng tên hoặc một địa chỉ IP)", _txtDiaChi, Le, 326, RongNoiDung);
-        DatO("Mật khẩu kết nối", _txtMatKhau, Le, 388, RongNoiDung - 200);
-        DatNut(_btnTao, Le + RongNoiDung - 190, 408, 190);
+        DatChu("Nhập hai dòng này ở máy khác", Le, 316, RongNoiDung, 26, dam: true);
+        DatO("Địa chỉ máy này (dùng tên hoặc một địa chỉ IP)", _txtDiaChi, Le, 344, RongNoiDung);
+        DatO("Mật khẩu kết nối", _txtMatKhau, Le, 406, RongNoiDung - 200);
+        DatNut(_btnTao, Le + RongNoiDung - 190, 426, 190);
         _btnTao.Text = "Tạo mật khẩu mới";
         _btnTao.Click += async (_, _) => await TaoMatKhauAsync();
         Controls.Add(_btnTao);
         DatChu("Mật khẩu chỉ hiện một lần. Tạo mật khẩu mới thì mọi máy đã nối phải nhập lại.",
-            Le, 452, RongNoiDung, 22, phu: true);
+            Le, 470, RongNoiDung, 22, phu: true);
 
         _txtDiaChi.Text = string.Join("   hoặc   ", LayDiaChi());
         BtnChinh.Text = "Kiểm tra máy này";

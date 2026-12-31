@@ -22,11 +22,17 @@ public class frmGoCaiDat : FormThietLap
     private readonly TextBox _txtXacNhan = new() { MaxLength = 20 };
     private readonly Label _lblTieuDe;
     private readonly Label _lblKetQua;
+    private readonly bool _tuBoCai;
     private bool _dangXuLy;
 
-    public frmGoCaiDat(GoCaiDatService? goCaiDat) : base("Ordlist - Gỡ cài đặt", goCaiDat is null ? 290 : 556)
+    /// <summary>True khi mọi bước đã chọn đều xong.</summary>
+    public bool DaGoXong { get; private set; }
+
+    /// <param name="tuBoCai">True khi trình gỡ của Setup.exe mở cửa sổ này: file chương trình do trình gỡ xóa.</param>
+    public frmGoCaiDat(GoCaiDatService? goCaiDat, bool tuBoCai = false) : base("Ordlist - Gỡ cài đặt", goCaiDat is null ? 290 : 556)
     {
         _goCaiDat = goCaiDat;
+        _tuBoCai = tuBoCai;
         _lblTieuDe = DatChu("Gỡ Ordlist khỏi máy này", Le, 20, RongNoiDung, 26, dam: true);
         _lblKetQua = DatChu(string.Empty, Le, 58, RongNoiDung, goCaiDat is null ? 150 : 400);
         _lblKetQua.Visible = false;
@@ -154,15 +160,23 @@ public class frmGoCaiDat : FormThietLap
     {
         foreach (Control o in Controls)
             o.Visible = o == _lblTieuDe || o == _lblKetQua || o == LblTinhTrang || o == BtnChinh || o == BtnPhu;
-        _lblTieuDe.Text = "Đã gỡ Ordlist khỏi máy này";
-        _lblKetQua.Text = $"{noiDung}\n\nBước cuối: đóng cửa sổ này rồi xóa thư mục chứa Ordlist:\n{AppContext.BaseDirectory}";
-        LblTinhTrang.Text = $"Đã gỡ xong lúc {DateTime.Now:HH:mm dd/MM/yyyy}.";
+        DaGoXong = true;
+        _lblTieuDe.Text = _tuBoCai ? "Đã xử lý xong dữ liệu và cài đặt" : "Đã gỡ Ordlist khỏi máy này";
+        _lblKetQua.Text = noiDung + (_tuBoCai
+            ? "\n\nBước cuối: bấm Tiếp tục để Windows xóa chương trình."
+            : $"\n\nBước cuối: đóng cửa sổ này rồi xóa thư mục chứa Ordlist:\n{AppContext.BaseDirectory}");
+        LblTinhTrang.Text = $"Đã xong lúc {DateTime.Now:HH:mm dd/MM/yyyy}.";
 
         BtnChinh.Click -= GoCaiDat_Click;
-        BtnChinh.Text = "Đóng";
+        BtnChinh.Text = _tuBoCai ? "Tiếp tục" : "Đóng";
         BtnChinh.Click += (_, _) => Close();
-        BtnPhu.Text = "Mở thư mục";
         CancelButton = AcceptButton = BtnChinh;
+        if (_tuBoCai)
+        {
+            BtnPhu.Visible = false;
+            return;
+        }
+        BtnPhu.Text = "Mở thư mục";
         BtnPhu.Click -= Dong_Click;
         BtnPhu.Click += (_, _) =>
         {
