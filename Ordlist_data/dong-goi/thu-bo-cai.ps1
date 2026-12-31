@@ -31,7 +31,7 @@ function Read-Sql([string]$May, [string]$Csdl, [string]$Lenh) {
     try { $kn.Open(); $l = $kn.CreateCommand(); $l.CommandText = $Lenh; $l.ExecuteScalar() } finally { $kn.Dispose() }
 }
 
-$thamSo = if ($LaDemo) { @() } else { '/VAITRO=maychu', '/CHOMAYKHAC=1' }
+$thamSo = @(if (-not $LaDemo) { '/VAITRO=maychu', '/CHOMAYKHAC=1' })
 Invoke-Setup 'cai-lan-dau' $thamSo
 Assert-Dung 'có file chương trình' { Test-Path "$App\Ordlist.UI.exe" }
 Assert-Dung 'có tên trong danh sách gỡ cài đặt' { Test-Path $KhoaGo }
@@ -66,6 +66,8 @@ try {
     Assert-Dung "app mở được và tạo cơ sở dữ liệu ($daChay/$soFile bản nâng cấp)" { $daChay -eq $soFile }
     $soBang = Read-Sql $may $csdl 'SELECT COUNT(*) FROM sys.tables'
     Start-Sleep 10
+    $tienTrinh.Refresh()
+    Write-Host "Cửa sổ đang mở: $($tienTrinh.MainWindowTitle)"
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
     $man = [Windows.Forms.Screen]::PrimaryScreen.Bounds
     $anh = New-Object Drawing.Bitmap $man.Width, $man.Height

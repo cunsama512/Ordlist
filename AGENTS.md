@@ -47,3 +47,4 @@ dotnet test tests/Ordlist.Tests
 - Build được cả hai bản. Bản nhà hàng: `dotnet build src/Ordlist.UI -p:BanCaiDat=NhaHang`.
 - Test đạt. Sửa lỗi thì thêm một test cho lỗi đó.
 - Đổi cách hoạt động thì sửa luôn tài liệu liên quan.
+- Ra bản mới thì tăng `Version` trong `Ordlist_data/Directory.Build.props`, xem `Ordlist_data/dong-goi/README.md`.
