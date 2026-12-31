@@ -47,6 +47,7 @@ Các tài khoản này chỉ có trong bản demo. Bản nhà hàng bắt đầu
 | [Ordlist_data/src](Ordlist_data/src/README.md) | Bốn tầng: `Core`, `Data`, `Business`, `UI` |
 | [Ordlist_data/tests](Ordlist_data/tests/README.md) | Test tự động (xUnit) |
 | [Ordlist_data/docs](Ordlist_data/docs/README.md) | Kiến trúc, cách nối nhiều máy |
+| [Ordlist_data/dong-goi](Ordlist_data/dong-goi/README.md) | Đóng gói thành `Setup.exe`, quản lý phiên bản |
 | [database](database/README.md) | Script SQL Server và các bản nâng cấp |
 | [requirements](requirements/yeu-cau-chuc-nang.md) | Yêu cầu và quy tắc nghiệp vụ |
 

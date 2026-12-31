@@ -42,6 +42,13 @@ Khi có bản mới: cập nhật và mở Ordlist ở máy giữ dữ liệu tr
 
 ## Cài cho một quán có nhiều máy
 
+Cách nhanh nhất là dùng [Setup.exe](../dong-goi/README.md):
+
+1. Máy giữ dữ liệu: chọn "Máy giữ dữ liệu" và đánh dấu "Cho các máy khác trong quán nối vào máy này". Mở Ordlist, nhập thông tin quán, chọn Có ở câu hỏi về máy khác, bấm "Tạo mật khẩu mới".
+2. Các máy khác: chọn "Máy phụ", mở Ordlist, nhập tên máy và mật khẩu đó.
+
+Phần dưới là cách tự làm từng bước khi không dùng `Setup.exe`.
+
 **Máy giữ dữ liệu** (máy mở suốt giờ bán, nên là máy thu ngân)
 
 1. Cài SQL Server Express, giữ tên mặc định `SQLEXPRESS`. Cài thêm SSMS.
@@ -65,4 +72,4 @@ Dùng chung tài khoản SQL `ordlist_app`: đọc, ghi dữ liệu và sao lưu
 
 ## Gỡ cài đặt
 
-Bấm đúp `Go cai dat Ordlist.cmd`. Mặc định giữ dữ liệu. Muốn xóa thì cần mật khẩu Chủ quán và gõ xác nhận; ô "Sao lưu trước khi xóa" được chọn sẵn, sao lưu lỗi thì không xóa. File sao lưu nằm trong thư mục Backup của SQL Server trên máy giữ dữ liệu. Máy nối qua mạng chỉ xóa được cài đặt của chính nó.
+Cài bằng `Setup.exe` thì gỡ trong Settings của Windows, dùng bản giải nén thì bấm đúp `Go cai dat Ordlist.cmd`. Cả hai mở cùng một cửa sổ. Mặc định giữ dữ liệu. Muốn xóa thì cần mật khẩu Chủ quán và gõ xác nhận; ô "Sao lưu trước khi xóa" được chọn sẵn, sao lưu lỗi thì không xóa. File sao lưu nằm trong thư mục Backup của SQL Server trên máy giữ dữ liệu. Máy nối qua mạng chỉ xóa được cài đặt của chính nó.

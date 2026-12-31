@@ -1,0 +1,6 @@
+<Project>
+  <!-- Số phiên bản duy nhất của Ordlist. Tăng số này trước khi dựng bộ cài mới, xem dong-goi/README.md. -->
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+</Project>

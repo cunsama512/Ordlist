@@ -15,6 +15,8 @@ Bản bán cho nhà hàng (dữ liệu trống, nhập thông tin quán ở lầ
 
 Tài khoản thử, mật khẩu `123456`: `admin` (Chủ quán), `thungan` (Thu ngân), `phucvu` (Phục vụ).
 
+Đóng gói thành `Setup.exe` để gửi cho người khác: bấm đúp `dong-goi/Dong goi.cmd`. Xem [bộ cài đặt](dong-goi/README.md).
+
 ## Test
 
 `dotnet test tests/Ordlist.Tests`. Muốn chạy cả test với SQL Server thật thì đặt biến môi trường `ORDLIST_TEST_DB` là chuỗi kết nối.
