@@ -31,7 +31,7 @@ internal static class MoTaNhatKy
     }
 
     internal static string PhuPhi(PhuPhi p) =>
-        $"{p.TenPhuPhi}, {GiaTri(p.Loai, p.GiaTri)}, {(p.Nhom == NhomPhuPhi.GiaoHang ? "giao hàng" : "khác")}, {BatTat(p.TrangThai)}";
+        $"{p.TenPhuPhi}, {GiaTri(p.Loai, p.GiaTri)}, {(p.Nhom == NhomPhuPhi.GiaoHang ? "phí giao hàng" : "phí khác")}, thu ở: {p.ApDung.TenHienThi()}, {BatTat(p.TrangThai)}";
 
     /// <summary>Từng mục đã đổi, trừ VAT. Ảnh và tệp thì chỉ ghi là có đổi.</summary>
     internal static IEnumerable<(string Ten, string Cu, string Moi)> CaiDat(CauHinhQuan cu, CauHinhQuan moi)

@@ -175,10 +175,14 @@ CREATE TABLE dbo.PhuPhi (
     LoaiPhuPhi NVARCHAR(20) NOT NULL,
     GiaTri DECIMAL(18,2) NOT NULL,
     TrangThai BIT NOT NULL CONSTRAINT DF_PhuPhi_TrangThai DEFAULT (1),
+    ApDungTaiCho BIT NOT NULL CONSTRAINT DF_PhuPhi_ApDungTaiCho DEFAULT (0),
+    ApDungMangDi BIT NOT NULL CONSTRAINT DF_PhuPhi_ApDungMangDi DEFAULT (1),
+    ApDungGiaoHang BIT NOT NULL CONSTRAINT DF_PhuPhi_ApDungGiaoHang DEFAULT (1),
     PhienBan ROWVERSION,
     CONSTRAINT CK_PhuPhi_Nhom CHECK (NhomPhuPhi IN (N'GiaoHang', N'Khac')),
     CONSTRAINT CK_PhuPhi_Loai CHECK (LoaiPhuPhi IN (N'PhanTram', N'SoTien')),
-    CONSTRAINT CK_PhuPhi_GiaTri CHECK (GiaTri >= 0)
+    CONSTRAINT CK_PhuPhi_GiaTri CHECK (GiaTri >= 0),
+    CONSTRAINT CK_PhuPhi_ApDung CHECK (ApDungTaiCho = 1 OR ApDungMangDi = 1 OR ApDungGiaoHang = 1)
 );
 
 CREATE TABLE dbo.DonHang (
@@ -854,13 +858,13 @@ VALUES
 ('SHIP50',   N'Giảm 50% phí giao hàng',       N'GiaoHang', N'PhanTram', 50,    15000, 1);
 
 -- 4.8 Danh mục Phụ Phí (1 đơn có thể chọn nhiều phụ phí)
-INSERT INTO dbo.PhuPhi (KyHieu, TenPhuPhi, NhomPhuPhi, LoaiPhuPhi, GiaTri, TrangThai)
+INSERT INTO dbo.PhuPhi (KyHieu, TenPhuPhi, NhomPhuPhi, LoaiPhuPhi, GiaTri, TrangThai, ApDungTaiCho, ApDungMangDi, ApDungGiaoHang)
 VALUES
-('PP_SHIP_NOI', N'Phí giao hàng nội khu (< 3km)', N'GiaoHang', N'SoTien',   15000, 1),
-('PP_SHIP_XA',  N'Phí giao hàng ngoại khu (>= 3km)',N'GiaoHang', N'SoTien',   25000, 1),
-('PP_HOP',      N'Phí hộp xốp & túi mang về',      N'Khac',     N'SoTien',    5000, 1),
-('PP_VIP',      N'Phí phục vụ phòng lạnh / VIP',   N'Khac',     N'PhanTram',     5, 1),
-('PP_KHAN',     N'Phí khăn lạnh & gia vị thêm',    N'Khac',     N'SoTien',    4000, 1);
+('PP_SHIP_NOI', N'Phí giao hàng nội khu (< 3km)', N'GiaoHang', N'SoTien',   15000, 1, 0, 0, 1),
+('PP_SHIP_XA',  N'Phí giao hàng ngoại khu (>= 3km)',N'GiaoHang', N'SoTien',   25000, 1, 0, 0, 1),
+('PP_HOP',      N'Phí hộp xốp & túi mang về',      N'Khac',     N'SoTien',    5000, 1, 0, 1, 1),
+('PP_VIP',      N'Phí phục vụ phòng lạnh / VIP',   N'Khac',     N'PhanTram',     5, 1, 1, 0, 0),
+('PP_KHAN',     N'Phí khăn lạnh & gia vị thêm',    N'Khac',     N'SoTien',    4000, 1, 1, 1, 1);
 
 -- 4.9 1 Đơn hàng mẫu đã chốt & thanh toán để test Lịch sử đơn / Xuất .docx
 INSERT INTO dbo.DonHang (SoDon, MaNguoiDung, MaKhachHang, TenKhach, SoDienThoai, BanHoacDiaChi, LoaiDon, NgayDat, NgayGiao, MaGiamGia, TamTinh, TienGiam, TongPhuPhi, TyLeVAT, TienVAT, TongTien, GhiChu, TrangThai, TrangThaiGiao)

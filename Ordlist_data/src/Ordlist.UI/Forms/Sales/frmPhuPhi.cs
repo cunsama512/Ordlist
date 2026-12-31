@@ -23,16 +23,27 @@ public sealed class frmPhuPhi : HopThoai
 
     public frmPhuPhi(DonHang don, IReadOnlyList<KhoanPhi> coSan) : base("Ordlist - Phụ phí", "Xong", 440)
     {
-        ThemNhan("Chọn các khoản phụ phí của đơn", 6);
+        ThemNhan($"Phụ phí cho đơn {don.LoaiDon.TenHienThi().ToLowerInvariant()}", 6);
         Them(_danhSach, 12);
-        foreach (var phi in coSan.Where(p => don.LoaiDon == LoaiDon.GiaoHang || p.Nhom != NhomPhi.GiaoHang))
+        var hopLoai = coSan.Where(p => p.ApDung.Gom(don.LoaiDon)).ToList();
+        foreach (var phi in hopLoai)
         {
             var daCo = don.PhuPhi.FirstOrDefault(p => p.MaPhuPhi == phi.MaPhuPhi);
             _danhSach.Items.Add(new Muc(daCo ?? DonHangService.TaoPhuPhi(phi)), daCo is not null);
         }
-        // Khoản nhập tay, và khoản chủ quán vừa bỏ khỏi danh mục nhưng đơn đang dùng.
-        foreach (var phi in don.PhuPhi.Where(p => p.MaPhuPhi is null || coSan.All(c => c.MaPhuPhi != p.MaPhuPhi)))
+        // Khoản nhập tay, và khoản chủ quán đã tắt hoặc đổi loại đơn nhưng đơn đang dùng.
+        foreach (var phi in don.PhuPhiApDung.Where(p => p.MaPhuPhi is null || hopLoai.All(c => c.MaPhuPhi != p.MaPhuPhi)))
             _danhSach.Items.Add(new Muc(phi), true);
+
+        // Mỗi đơn chỉ một phí giao hàng: chọn mức này thì tự bỏ mức kia.
+        _danhSach.ItemCheck += (_, e) =>
+        {
+            if (e.NewValue != CheckState.Checked || !LaPhiGiao(e.Index))
+                return;
+            for (var i = 0; i < _danhSach.Items.Count; i++)
+                if (i != e.Index && LaPhiGiao(i))
+                    _danhSach.SetItemChecked(i, false);
+        };
 
         ThemNhan("Khoản khác");
         var bang = Them(new TableLayoutPanel { AutoSize = true, ColumnCount = 3 }, 0);
@@ -52,6 +63,8 @@ public sealed class frmPhuPhi : HopThoai
             DialogResult = DialogResult.OK;
         };
     }
+
+    private bool LaPhiGiao(int viTri) => ((Muc)_danhSach.Items[viTri]).Phi.Nhom == NhomPhi.GiaoHang;
 
     /// <summary>CheckedListBox tự tính chiều cao dòng theo cỡ chữ, nên phải ghi đè mới có dòng đủ cao cho ngón tay.</summary>
     private sealed class DanhSachChon : CheckedListBox

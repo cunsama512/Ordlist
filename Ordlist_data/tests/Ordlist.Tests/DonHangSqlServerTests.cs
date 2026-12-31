@@ -145,6 +145,29 @@ public class DonHangSqlServerTests
     }
 
     [CanSqlServerFact]
+    public void DonTaiQuan_CoPhuPhi_DoiLoaiDonApDungThiDonDaLuuGiuNguyen()
+    {
+        var phi = _service.LayThucDon().PhuPhi.First(p => p.ApDung == LoaiDonApDung.TaiCho);
+        var don = DonMoi();
+        don.LoaiDon = LoaiDon.TaiCho;
+        don.PhuPhi.Add(DonHangService.TaoPhuPhi(phi));
+        TinhTienService.Tinh(don);
+        Assert.True(don.TongPhuPhi > 0);
+        var luu = _service.LuuNhap(don, ThuNgan);
+        try
+        {
+            Hoi<int>($"UPDATE dbo.PhuPhi SET ApDungTaiCho = 0, ApDungMangDi = 1 WHERE MaPhuPhi = {phi.MaPhuPhi}; SELECT 1");
+            var (moLai, thayDoi) = _service.MoNhap(luu.MaDonHang, ThuNgan);
+            Assert.Empty(thayDoi);
+            Assert.Equal((don.TongPhuPhi, don.TongTien), (moLai.TongPhuPhi, moLai.TongTien));
+        }
+        finally
+        {
+            Hoi<int>($"UPDATE dbo.PhuPhi SET ApDungTaiCho = 1, ApDungMangDi = 0 WHERE MaPhuPhi = {phi.MaPhuPhi}; SELECT 1");
+        }
+    }
+
+    [CanSqlServerFact]
     public void HaiThuNgan_CungThanhToanMotDonNhap_ChiMotNguoiDuoc()
     {
         var ma = _service.LuuNhap(DonMoi(), PhucVu).MaDonHang;

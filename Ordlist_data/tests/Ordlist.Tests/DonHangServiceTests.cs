@@ -17,6 +17,7 @@ public class DonHangServiceTests
         public List<MonBan> Mon = [new(1, "Pepsi", 1, "Lon", 15_000, true), new(2, "Phở", 1, "Tô", 50_000, true), new(3, "Salad", 1, "Đĩa", 40_000, false)];
         public decimal Vat = 8;
         public List<MaGiam> MaGiam = [];
+        public List<KhoanPhi> PhuPhi = [];
         public decimal GiaCombo = 60_000;
         public Dictionary<int, DonHang> Don = [];
         public BoLocDon? BoLocCuoi;
@@ -24,7 +25,7 @@ public class DonHangServiceTests
         public ComboBan Combo => new(1, "Combo sáng", null, GiaCombo,
             Mon.Take(2).Select(m => new MonTrongCombo(m.MaMonAn, m.TenMonAn, m.DonViTinh, m.DonGia, 1, null, m.ConHang)).ToList());
 
-        public ThucDonBanHang LayThucDon() => new([new NhomMon(1, "Nhóm")], [.. Mon], [Combo], [.. MaGiam], [], new QuanTrenPhieu("Quán", "", "", Vat));
+        public ThucDonBanHang LayThucDon() => new([new NhomMon(1, "Nhóm")], [.. Mon], [Combo], [.. MaGiam], [.. PhuPhi], new QuanTrenPhieu("Quán", "", "", Vat));
         public IReadOnlyDictionary<int, byte[]> LayAnhMon() => new Dictionary<int, byte[]>();
         public byte[]? LayAnhQr() => null;
         public MauPhieu LayMauPhieu() => new(LayThucDon().Quan, null, null);
@@ -283,6 +284,56 @@ public class DonHangServiceTests
         Assert.Throws<LoiNghiepVuException>(() => _service.ThanhToan(don, HinhThucThanhToan.The, 0, ThuNgan));
         Assert.Null(don.MaGiam);
         Assert.Equal(108_000, _service.ThanhToan(don, HinhThucThanhToan.The, 0, ThuNgan).TongTien);
+    }
+
+    [Fact]
+    public void PhuPhi_ChuQuanVuaDoi_ThiBaoTruocKhiThu_KhoanDaLuuGiuNguyen()
+    {
+        var phongLanh = new KhoanPhi(1, "Phòng lạnh", NhomPhi.Khac, CachTinh.SoTien, 10_000, LoaiDonApDung.TatCa);
+        _kho.PhuPhi = [phongLanh];
+        var don = DonMoi();
+        don.LoaiDon = LoaiDon.MangDi;
+        don.PhuPhi.Add(DonHangService.TaoPhuPhi(phongLanh));
+        TinhTienService.Tinh(don);
+        Assert.Equal(10_000, don.TongPhuPhi);
+
+        _kho.PhuPhi = [phongLanh with { ApDung = LoaiDonApDung.TaiCho }];
+        var loi = Assert.Throws<LoiNghiepVuException>(() => _service.ThanhToan(don, HinhThucThanhToan.The, 0, ThuNgan));
+        Assert.Contains("không còn thu ở đơn mang đi", loi.Message);
+        Assert.Equal(0, don.TongPhuPhi);
+
+        don.PhuPhi = [new DongPhuPhi { MaPhuPhi = 1, Ten = "Phòng lạnh", GiaTri = 10_000, DaLuu = true }];
+        TinhTienService.Tinh(don);
+        Assert.Equal(10_000, _service.ThanhToan(don, HinhThucThanhToan.The, 0, ThuNgan).TongPhuPhi);
+
+        // Nhân bản là đơn mới nên theo quy định hiện tại.
+        var (moi, thayDoi) = _service.NhanBan(don.MaDonHang, ThuNgan);
+        Assert.Empty(moi.PhuPhi);
+        Assert.Contains("Phòng lạnh", Assert.Single(thayDoi));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // Đơn lưu từ trước, có thể đang giao, vẫn phải thu được tiền.
+    public void PhuPhi_MoiDonMotPhiGiao_TruDonDaLuuTuTruoc(bool daLuu)
+    {
+        var don = DonMoi();
+        (don.LoaiDon, don.SoDienThoai, don.TenKhach, don.BanHoacDiaChi) = (LoaiDon.GiaoHang, "0911223344", "An", "Thủ Đức");
+        _kho.PhuPhi = [.. new[] { 1, 2 }.Select(ma => new KhoanPhi(ma, $"Giao {ma}", NhomPhi.GiaoHang, CachTinh.SoTien, 15_000, LoaiDonApDung.GiaoHang))];
+        don.PhuPhi = [.. _kho.PhuPhi.Select(p => new DongPhuPhi
+        {
+            MaPhuPhi = p.MaPhuPhi, Ten = p.Ten, Nhom = p.Nhom, GiaTri = p.GiaTri, ApDung = p.ApDung, DaLuu = daLuu
+        })];
+        TinhTienService.Tinh(don);
+        if (daLuu)
+        {
+            Assert.Equal(30_000, _service.ThanhToan(don, HinhThucThanhToan.The, 0, ThuNgan).TongPhuPhi);
+            return;
+        }
+        Assert.Contains("một phí giao hàng", Assert.Throws<LoiNghiepVuException>(() => _service.LuuNhap(don, ThuNgan)).Message);
+        don.PhuPhi.RemoveAt(1);
+        TinhTienService.Tinh(don);
+        Assert.Equal(15_000, _service.LuuNhap(don, ThuNgan).TongPhuPhi);
     }
 
     [Fact]
