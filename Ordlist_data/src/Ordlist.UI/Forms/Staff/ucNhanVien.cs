@@ -227,7 +227,7 @@ public class ucNhanVien : TrangCoSo
         foreach (var nv in loc)
         {
             var dong = _bang.Rows[_bang.Rows.Add(nv.HoTen, nv.TenDangNhap, nv.TenVaiTro, nv.DienThoai, nv.Email,
-                nv.NgayVaoLam?.ToString("dd/MM/yyyy"), MoTaTrangThai(nv))];
+                nv.NgayVaoLam?.ToString("dd/MM/yyyy") ?? "", MoTaTrangThai(nv))];
             dong.Tag = nv;
             if (!nv.TrangThai)
                 dong.DefaultCellStyle.ForeColor = GiaoDien.Mau.ChuPhu;

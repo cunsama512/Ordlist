@@ -2,7 +2,7 @@
 
 Phần mềm gọi món và tính tiền cho nhà hàng, chạy trên Windows. Phục vụ lên đơn, bếp nhận phiếu, Thu ngân thu tiền, Chủ quán xem doanh thu, tất cả dùng chung một cơ sở dữ liệu trong mạng của quán.
 
-Đồ án môn Lập trình Windows, viết bằng C# (.NET 8, WinForms) và SQL Server.
+Đồ án môn Lập trình Windows, viết bằng C# (.NET 10, WinForms) và SQL Server.
 
 ![Màn hình lên đơn: thực đơn có ảnh bên trái, đơn đang lập bên phải](Ordlist_data/docs/hinh/len-don.png)
 
@@ -20,7 +20,7 @@ Phần mềm gọi món và tính tiền cho nhà hàng, chạy trên Windows. P
 
 ## Chạy thử
 
-Cần Windows 64-bit, .NET 8 SDK và SQL Server LocalDB (hoặc một SQL Server đã cài).
+Cần Windows 64-bit, .NET 10 SDK và SQL Server LocalDB (hoặc một SQL Server đã cài).
 
 ```
 git clone https://github.com/cunsama512/Ordlist.git
