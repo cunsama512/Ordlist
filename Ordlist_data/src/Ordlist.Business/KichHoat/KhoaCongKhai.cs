@@ -7,5 +7,5 @@ namespace Ordlist.Business.KichHoat;
 public static class KhoaCongKhai
 {
     // Dán dòng "Khóa công khai" của công cụ tạo mã vào giữa hai dấu nháy. Đổi khóa thì mọi mã đã cấp hết dùng được.
-    public const string GiaTri = "";
+    public const string GiaTri = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEdFYQaGn+ty+/ubCKOti51xYRqTMKro6UrIqigW4l+rE0HroPXM5qF1xchSS5p3WU9B+CwadahnSe825B6HI/yA==";
 }

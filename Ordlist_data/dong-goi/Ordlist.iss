@@ -11,13 +11,16 @@
   #define KhoaGo "{9C0D6E0B-6B0F-4E53-9D42-6B1E1B0C7A11}_is1"
   #define TepSql "SqlLocalDB.msi"
   #define TenSql "SQL Server 2022 Express LocalDB"
+  #define LoaiSql "LocalDb"
 #else
   #define Ten "Ordlist"
   #define MaApp "{{2F7B3C58-0D0E-4C0A-8C57-0E5D2C9B4F22}"
   #define KhoaGo "{2F7B3C58-0D0E-4C0A-8C57-0E5D2C9B4F22}_is1"
   #define TepSql "SQLEXPR_x64_ENU.exe"
   #define TenSql "SQL Server 2022 Express"
+  #define LoaiSql "Express"
 #endif
+#define KhoaGoBanKia Ban == "Demo" ? "{2F7B3C58-0D0E-4C0A-8C57-0E5D2C9B4F22}_is1" : "{9C0D6E0B-6B0F-4E53-9D42-6B1E1B0C7A11}_is1"
 #define Exe "Ordlist.UI.exe"
 
 [Setup]
@@ -65,6 +68,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "cai-sql.ps1"; Flags: dontcopy
+; Trình gỡ cũng cần file này.
+Source: "cai-sql.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#ThuMucTaiVe}\{#TepSql}"; Flags: dontcopy nocompression
 ; "Go cai dat Ordlist.cmd" dành cho bản giải nén; bản cài thì gỡ trong Settings của Windows.
 Source: "{#ThuMucApp}\*"; DestDir: "{app}"; Excludes: "*.pdb,Go cai dat Ordlist.cmd"; Flags: ignoreversion
@@ -81,6 +86,7 @@ Filename: "{app}\{#Exe}"; Description: "Mở {#Ten}"; Flags: postinstall nowait 
 const
   LaBanDemo = {#Ban == "Demo" ? "True" : "False"};
   KhoaGo = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{#KhoaGo}';
+  KhoaGoBanKia = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{#KhoaGoBanKia}';
   TenLuatTuongLua = 'Ordlist SQL Server 1433';
   SoDong = 5;
   GB = 1073741824;
@@ -103,6 +109,7 @@ var
   LoiChan: String;
   CanSuaDia, ThuMucMoi: Boolean;
   MaSql: Integer;
+  GoSql, DonSach: Boolean;
 
 { ----- Hỏi máy ----- }
 
@@ -485,17 +492,44 @@ end;
 
 { ----- Gỡ cài đặt ----- }
 
+function ChayGoSql(Viec: String): Integer;
+begin
+  if not Exec(ExpandConstant('{sysnative}\WindowsPowerShell\v1.0\powershell.exe'),
+    '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + ExpandConstant('{app}\cai-sql.ps1') + '" -Viec ' + Viec +
+    '{#LoaiSql} -NhatKy "' + ExpandConstant('{%TEMP}\ordlist-go-cai-dat.log') + '"', '', SW_HIDE, ewWaitUntilTerminated, Result) then
+    Result := 198;
+end;
+
+procedure HoiGoSql;
+begin
+  { Chỉ hỏi khi SQL Server do bộ cài này cài và không còn dữ liệu nào trong đó. }
+  if ChayGoSql('XemGo') = 0 then
+    GoSql := MsgBox('Gỡ luôn {#TenSql}?' + #13#10#13#10 +
+      'Phần này do bộ cài Ordlist thêm vào máy và hiện không còn dữ liệu nào. Chọn Có để máy trở lại như trước khi cài. ' +
+      'Chọn Không nếu máy có chương trình khác đang dùng SQL Server.', mbConfirmation, MB_YESNO) = IDYES;
+end;
+
 function InitializeUninstall: Boolean;
 var
   Ma: Integer;
 begin
   Result := True;
+  { Dùng khi thử tự động: /VERYSILENT /GOSQL=1. Vẫn không gỡ nếu còn dữ liệu. }
+  if UninstallSilent and (ExpandConstant('{param:GOSQL|0}') = '1') then
+  begin
+    GoSql := True;
+    DonSach := True;
+  end;
   { Gỡ im lặng thì luôn giữ dữ liệu và cài đặt. }
   if UninstallSilent then
     exit;
   { Cửa sổ của app hỏi giữ hay xóa dữ liệu. Mã 0 là đã làm xong. }
   if Exec(ExpandConstant('{app}\{#Exe}'), '--go-cai-dat --tu-bo-cai', '', SW_SHOWNORMAL, ewWaitUntilTerminated, Ma) and (Ma = 0) then
+  begin
+    DonSach := True;
+    HoiGoSql;
     exit;
+  end;
   Result := MsgBox('Bạn đã đóng cửa sổ gỡ cài đặt, hoặc Ordlist không mở được dữ liệu.' + #13#10#13#10 +
     'Vẫn gỡ chương trình? Dữ liệu và cài đặt trên máy được giữ nguyên.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;
 end;
@@ -504,7 +538,24 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   Ma: Integer;
 begin
-  { SQL Server được giữ lại vì có thể còn chứa dữ liệu của quán hoặc của chương trình khác. }
   if (CurUninstallStep = usUninstall) and not LaBanDemo then
     Exec(ExpandConstant('{sys}\netsh.exe'), 'advfirewall firewall delete rule name="' + TenLuatTuongLua + '"', '', SW_HIDE, ewWaitUntilTerminated, Ma);
+  if (CurUninstallStep = usUninstall) and GoSql then
+  begin
+    if not UninstallSilent then
+      UninstallProgressForm.StatusLabel.Caption := 'Đang gỡ {#TenSql}. Có thể mất vài phút, đừng tắt máy.';
+    Ma := ChayGoSql('Go');
+    if (Ma <> 0) and (Ma <> 4) and not UninstallSilent then
+      MsgBox('Chưa gỡ hết SQL Server (mã ' + IntToStr(Ma) + '). Hãy khởi động lại máy, mở Settings, Apps, rồi gỡ các mục có chữ "SQL Server 2022".' + #13#10#13#10 +
+        'Ordlist vẫn được gỡ bình thường.', mbInformation, MB_OK);
+  end;
+  if (CurUninstallStep = usPostUninstall) and DonSach then
+  begin
+    { File .NET tự bung ra khi chạy, và nhật ký cài đặt. Hai bản dùng chung thư mục này nên bản kia còn thì giữ. }
+    DelTree(ExpandConstant('{%TEMP}\.net\Ordlist.UI'), True, True, True);
+    if not RegKeyExists(HKLM64, KhoaGoBanKia) then
+      DelTree(ExpandConstant('{commonappdata}\Ordlist'), True, True, True);
+    RemoveDir(ExpandConstant('{userappdata}\Ordlist'));
+    RegDeleteKeyIfEmpty(HKLM64, 'SOFTWARE\Ordlist');
+  end;
 end;

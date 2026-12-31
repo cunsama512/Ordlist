@@ -40,6 +40,35 @@ Lần đầu, app tự tạo dữ liệu mẫu, không cần chạy script SQL. 
 
 Các tài khoản này chỉ có trong bản demo. Bản nhà hàng bắt đầu trống và Chủ quán tự đặt mật khẩu. Đóng gói `.exe` và chạy test: xem [Ordlist_data/README.md](Ordlist_data/README.md).
 
+## Cài bản nhà hàng cho quán
+
+Bản nhà hàng dùng để bán hàng thật: dữ liệu bắt đầu trống, không có tài khoản mẫu và cần mã kích hoạt. Quán nhận bộ cài `Ordlist-Setup-<phiên bản>.exe` và mã từ người bán. Muốn xem thử thì dùng bản demo ở trên.
+
+**Cần có:** Windows 10 bản 1809 trở lên, 64-bit. Mỗi quán chọn một máy giữ dữ liệu, bật suốt giờ bán, có ít nhất 2 GB RAM và 6 GB trống. Không cần Internet.
+
+### Cài và kích hoạt
+
+1. Chạy file Setup trên **máy giữ dữ liệu**. Bộ cài tự kiểm tra máy và cài SQL Server nếu thiếu. Nếu Windows hiện "Windows protected your PC", hãy chắc chắn file đến từ người bán, rồi bấm **More info**, **Run anyway**.
+2. Mở Ordlist. Màn hình **Kích hoạt** hiện mã máy dạng `XXXX-XXXX-XXXX-XXXX`. Bấm **Chép mã** và gửi cho người bán.
+3. Dán mã nhận được vào ô **Mã kích hoạt**, hoặc bấm **Lấy từ tệp...**, rồi bấm **Kích hoạt**.
+4. Nhập thông tin quán và tạo tài khoản Chủ quán. App hiện **mã khôi phục** đúng một lần: ghi ra giấy và cất kỹ, vì cần nó khi Chủ quán quên mật khẩu.
+5. Quán có nhiều máy: chạy cùng file Setup trên từng máy còn lại, chọn **Máy phụ, nối tới máy giữ dữ liệu**, rồi làm theo [hướng dẫn nối nhiều máy](Ordlist_data/docs/nhieu-may-va-ban-ban.md). Máy phụ không cần mã.
+
+Mỗi mã dùng cho một máy giữ dữ liệu và chỉ nhập một lần. Cài lại Windows hoặc đổi máy giữ dữ liệu thì cần mã mới.
+
+### Cập nhật
+
+1. Chủ quán vào **Cài đặt**, bấm **Sao lưu ngay** và chép bản sao ra USB.
+2. Đóng Ordlist trên mọi máy.
+3. Trên máy giữ dữ liệu, chạy file Setup mới đè lên bản cũ, rồi mở app để nâng cấp dữ liệu.
+4. Cập nhật các máy phụ. Mọi máy phải dùng cùng phiên bản.
+
+### Gỡ cài đặt
+
+Mở Settings của Windows, mục Apps, rồi gỡ Ordlist. App hỏi giữ hay xóa dữ liệu, mặc định là giữ.
+
+Muốn xóa sạch, chọn **Xóa hẳn dữ liệu của quán**. Từ bản 1.0.1, bộ gỡ hỏi thêm có gỡ SQL Server không, nếu chính bộ cài đã thêm nó vào và trong đó không còn dữ liệu nào. SQL Server có sẵn từ trước và các file sao lưu luôn được giữ lại.
+
 ## Mã nguồn
 
 | Thư mục | Nội dung |

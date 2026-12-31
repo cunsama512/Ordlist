@@ -1,5 +1,5 @@
 ﻿<#
-Cài thử bộ cài vừa dựng, mở app, cài đè, rồi gỡ. CHỈ chạy trên máy thử: script cài và sửa cấu hình SQL Server thật.
+Cài thử bộ cài vừa dựng, mở app, cài đè, gỡ, rồi gỡ sạch cả SQL Server. CHỈ chạy trên máy thử: script cài và sửa cấu hình SQL Server thật.
 GitHub Actions gọi file này sau dong-goi.ps1. Mọi nhật ký được gom vào thư mục nhat-ky.
 #>
 param([Parameter(Mandatory)][ValidateSet('Demo', 'NhaHang')][string]$Ban)
@@ -98,6 +98,34 @@ Assert-Dung 'cài đè giữ nguyên dữ liệu' { (Read-Sql $may $csdl 'SELECT
 $go = Start-Process "$App\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -PassThru -Wait
 Assert-Dung "gỡ được, mã $($go.ExitCode)" { $go.ExitCode -eq 0 -and -not (Test-Path "$App\Ordlist.UI.exe") -and -not (Test-Path $KhoaGo) }
 Assert-Dung 'gỡ xong dữ liệu vẫn còn' { (Read-Sql $may $csdl 'SELECT COUNT(*) FROM sys.tables') -eq $soBang }
+
+# Cài lại rồi gỡ sạch. Còn dữ liệu thì SQL Server phải ở lại, hết dữ liệu mới được gỡ.
+function Test-ConSql {
+    if ($LaDemo) { [bool](Get-ChildItem $khoaLocalDb -ErrorAction SilentlyContinue) } else { [bool](Get-Service 'MSSQL$SQLEXPRESS' -ErrorAction SilentlyContinue) }
+}
+function Invoke-GoSach {
+    $p = Start-Process "$App\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/GOSQL=1' -PassThru -Wait
+    # unins000.exe chép mình ra thư mục tạm rồi thoát trước, nên phải đợi thêm bản chép đó.
+    for ($i = 0; $i -lt 300 -and (Get-Process | Where-Object { $_.Name -match '^(_unins|_iu)' }); $i++) { Start-Sleep 1 }
+    Start-Sleep 2
+    Copy-Item "$env:TEMP\ordlist-go-cai-dat.log" $NhatKy -ErrorAction SilentlyContinue
+    Assert-Dung "gỡ, mã $($p.ExitCode)" { $p.ExitCode -eq 0 }
+}
+if (-not $LaDemo) { [void](Read-Sql $may master 'CREATE DATABASE CUA_NGUOI_KHAC') }
+Invoke-Setup 'cai-lai-1' $thamSo
+Invoke-GoSach
+Assert-Dung 'còn dữ liệu thì SQL Server không bị gỡ' { Test-ConSql }
+Invoke-Setup 'cai-lai-2' $thamSo
+[void](Read-Sql $may master "ALTER DATABASE $csdl SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE $csdl")
+if (-not $LaDemo) { [void](Read-Sql $may master 'DROP DATABASE CUA_NGUOI_KHAC') }
+Invoke-GoSach
+Assert-Dung 'hết dữ liệu thì SQL Server được gỡ' { -not (Test-ConSql) }
+$conLai = @($App, "$env:ProgramData\Ordlist", 'HKLM:\SOFTWARE\Ordlist') | Where-Object { Test-Path $_ }
+Assert-Dung "không còn thư mục và dấu vết của Ordlist (còn: $conLai)" { -not $conLai }
+Write-Host 'Gói SQL Server còn lại trên máy:'
+Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.PSObject.Properties['DisplayName'] -and $_.DisplayName -match 'SQL Server|ODBC Driver|OLE DB' } |
+    ForEach-Object { Write-Host "  $($_.DisplayName)" }
+
 if (-not $LaDemo) {
     Assert-Dung 'gỡ xong tường lửa đã đóng' { -not (Get-NetFirewallRule -DisplayName 'Ordlist SQL Server 1433' -ErrorAction SilentlyContinue) }
 }
