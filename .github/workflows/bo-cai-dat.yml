@@ -25,6 +25,11 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
+      # Khóa thật do người bán giữ. Khóa này chỉ để dựng thử, phần bí mật đã bỏ nên không ai tạo được mã.
+      - name: Gắn khóa kích hoạt tạm
+        if: matrix.ban == 'NhaHang'
+        shell: bash
+        run: sed -i 's|GiaTri = "";|GiaTri = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEPVpTUJwL/6dRGKXodOeWX88roCZkKBSMtz3bmo1a7mgma934rdVeotxHOENBqfwxIwtoBY6Mi/ENTpDksfqU+w==";|' Ordlist_data/src/Ordlist.Business/KichHoat/KhoaCongKhai.cs
       - name: Dựng Setup.exe
         shell: powershell
         run: ./Ordlist_data/dong-goi/dong-goi.ps1 -Ban ${{ matrix.ban }}

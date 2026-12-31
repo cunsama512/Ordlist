@@ -11,6 +11,8 @@
 
 Bấm đúp `Dong goi.cmd` trên máy Windows có .NET 10 SDK. Lần đầu cần Internet để tải Inno Setup và SQL Server, các lần sau dùng lại. Kết quả nằm trong `ket-qua`.
 
+Bản nhà hàng chỉ dựng được khi đã gắn khóa kích hoạt của bạn vào [KhoaCongKhai.cs](../src/Ordlist.Business/KichHoat/KhoaCongKhai.cs). Chưa có khóa thì dựng riêng bản demo.
+
 Chỉ dựng một bản: `"Dong goi.cmd" -Ban NhaHang` hoặc `-Ban Demo`.
 
 ## Ra phiên bản mới
