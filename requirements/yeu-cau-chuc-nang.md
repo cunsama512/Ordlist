@@ -60,6 +60,7 @@ Tổng tiền  = Trước thuế + VAT
 
 - Thu ngân phải mở ca và nhập tiền đầu ca trước khi thu tiền. Chủ quán thu tiền thì không cần mở ca.
 - Chốt ca lệch tiền vẫn được, nhưng phải ghi lý do. Còn đơn chưa thu tiền thì app nhắc, không chặn.
+- Nhân viên đang mở ca thì chưa khóa tài khoản hay đổi vai trò được, phải chốt ca trước. Khẩn cấp như bỏ về giữa ca, Chủ quán bấm "Khóa ngay và chốt ca thay", tự đếm két và ghi lý do. Tiền lệch vẫn tính vào ca của người đó, nhật ký ghi rõ ai chốt thay.
 - Trả tiền mặt khi hủy đơn thì trừ vào ca đang mở. Chuyển khoản không ảnh hưởng tiền két.
 - Doanh thu tính theo ngày thanh toán, trừ đơn đã hủy, và hiện cả số trước VAT lẫn sau VAT.
 - Thu ngân chỉ xem ca của mình.

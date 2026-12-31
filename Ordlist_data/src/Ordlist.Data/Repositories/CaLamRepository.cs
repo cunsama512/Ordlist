@@ -65,13 +65,21 @@ public class CaLamRepository : ICaLamRepository
 
     public bool MoCa(int maThuNgan, decimal tienDauCa) => _dbHelper.ThucThi(connection =>
     {
+        // Thêm ca trước rồi mới xem tài khoản, để Chủ quán khóa đúng lúc này thì một trong hai bên phải chờ bên kia.
+        using var transaction = connection.BeginTransaction();
         using var command = new SqlCommand(
-            "INSERT INTO dbo.CaLam (MaThuNgan, TienDauCa) VALUES (@MaThuNgan, @TienDauCa)", connection);
+            """
+            INSERT INTO dbo.CaLam (MaThuNgan, TienDauCa) VALUES (@MaThuNgan, @TienDauCa);
+            SELECT COUNT(*) FROM dbo.NguoiDung WHERE MaNguoiDung = @MaThuNgan AND TrangThai = 1 AND VaiTro = N'Thu ngân';
+            """, connection, transaction);
         command.Parameters.Add("@MaThuNgan", SqlDbType.Int).Value = maThuNgan;
         ThemTien(command, "@TienDauCa", tienDauCa);
         try
         {
-            return command.ExecuteNonQuery() == 1;
+            if ((int)command.ExecuteScalar() != 1)
+                return false; // Vừa bị khóa hoặc đổi vai trò: ca vừa thêm được hoàn tác.
+            transaction.Commit();
+            return true;
         }
         catch (SqlException ex) when (ex.Number == TrungKhoa)
         {
@@ -84,26 +92,50 @@ public class CaLamRepository : ICaLamRepository
         {
             // Thủ tục có giao dịch riêng; đặt trong giao dịch này để ca và dòng nhật ký cùng được lưu.
             using var transaction = connection.BeginTransaction();
-            using var command = BaoCaoRepository.TaoLenh(connection, "dbo.ChotCa");
-            command.Transaction = transaction;
-            command.Parameters.Add("@MaCa", SqlDbType.Int).Value = maCa;
-            command.Parameters.Add("@MaThuNgan", SqlDbType.Int).Value = maThuNgan;
-            ThemTien(command, "@TienDem", tienDem);
-            command.Parameters.Add("@LyDoLech", SqlDbType.NVarChar, 300).Value = lyDoLech;
-            KetQuaChotCa ketQua;
-            decimal duKien;
-            using (var reader = command.ExecuteReader())
-            {
-                reader.Read();
-                (ketQua, duKien) = ((KetQuaChotCa)reader.GetInt32(0), reader.GetDecimal(1));
-            }
+            var (ketQua, duKien) = GoiChotCa(connection, transaction, maCa, maThuNgan, tienDem, lyDoLech);
             if (ketQua == KetQuaChotCa.ThanhCong && tienDem != duKien)
                 NhatKyRepository.Ghi(connection, transaction, maThuNgan, LoaiNhatKy.LechTienCa,
-                    $"Két {(tienDem > duKien ? "thừa" : "thiếu")} {MoTaNhatKy.Tien(Math.Abs(tienDem - duKien))}",
+                    MoTaLech(tienDem, duKien),
                     $"Phải có {MoTaNhatKy.Tien(duKien)}", $"Đếm được {MoTaNhatKy.Tien(tienDem)}", lyDoLech);
             transaction.Commit();
             return (ketQua, duKien);
         });
+
+    public (KetQuaChotCa KetQua, decimal TienDuKien) ChotCaThayVaKhoa(CaLam ca, decimal tienDem, decimal tienDuKienDaXem, string lyDo, int maChuQuan) =>
+        _dbHelper.ThucThi(connection =>
+        {
+            // Thoát ra mà chưa Commit thì cả việc chốt ca lẫn khóa tài khoản đều được hoàn tác.
+            using var transaction = connection.BeginTransaction();
+            var (ketQua, duKien) = GoiChotCa(connection, transaction, ca.MaCa, ca.MaThuNgan, tienDem, lyDo);
+            if (ketQua != KetQuaChotCa.ThanhCong)
+                return (ketQua, duKien);
+            if (duKien != tienDuKienDaXem)
+                return (KetQuaChotCa.SoLieuDaDoi, duKien);
+            NhatKyRepository.Ghi(connection, transaction, maChuQuan, LoaiNhatKy.ChotCaThay,
+                $"Ca của {ca.TenThuNgan} mở lúc {ca.MoLuc:HH':'mm dd'/'MM'/'yyyy}. {(tienDem == duKien ? "Két khớp" : MoTaLech(tienDem, duKien))}",
+                $"Phải có {MoTaNhatKy.Tien(duKien)}", $"Đếm được {MoTaNhatKy.Tien(tienDem)}", lyDo);
+            if (NguoiDungRepository.DatTrangThai(connection, transaction, ca.MaThuNgan, false, maChuQuan) != KetQuaLuu.ThanhCong)
+                return (KetQuaChotCa.CaDaDong, duKien);
+            transaction.Commit();
+            return (ketQua, duKien);
+        });
+
+    private static (KetQuaChotCa KetQua, decimal TienDuKien) GoiChotCa(
+        SqlConnection connection, SqlTransaction transaction, int maCa, int maThuNgan, decimal tienDem, string lyDoLech)
+    {
+        using var command = BaoCaoRepository.TaoLenh(connection, "dbo.ChotCa");
+        command.Transaction = transaction;
+        command.Parameters.Add("@MaCa", SqlDbType.Int).Value = maCa;
+        command.Parameters.Add("@MaThuNgan", SqlDbType.Int).Value = maThuNgan;
+        ThemTien(command, "@TienDem", tienDem);
+        command.Parameters.Add("@LyDoLech", SqlDbType.NVarChar, 300).Value = lyDoLech;
+        using var reader = command.ExecuteReader();
+        reader.Read();
+        return ((KetQuaChotCa)reader.GetInt32(0), reader.GetDecimal(1));
+    }
+
+    private static string MoTaLech(decimal tienDem, decimal duKien) =>
+        $"Két {(tienDem > duKien ? "thừa" : "thiếu")} {MoTaNhatKy.Tien(Math.Abs(tienDem - duKien))}";
 
     private static void ThemTien(SqlCommand command, string ten, decimal giaTri) =>
         command.Parameters.Add(new SqlParameter(ten, SqlDbType.Decimal) { Precision = 18, Scale = 0, Value = giaTri });

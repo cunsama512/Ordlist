@@ -30,7 +30,8 @@ public sealed class DichVu
         DonHang = new DonHangService(new DonHangRepository(dbHelper), nguoiDungRepository);
         Auth = new AuthService(nguoiDungRepository);
         MaKhoiPhuc = new MaKhoiPhucService(new MaKhoiPhucRepository(dbHelper), Auth);
-        NhanVien = new NhanVienService(nguoiDungRepository, Auth);
+        var caLamRepository = new CaLamRepository(dbHelper);
+        NhanVien = new NhanVienService(nguoiDungRepository, Auth, caLamRepository);
 
         var quyen = new KiemTraQuyen(nguoiDungRepository);
         if (choMayKhacKetNoi)
@@ -42,7 +43,6 @@ public sealed class DichVu
         KhachHang = new KhachHangService(new KhachHangRepository(dbHelper), quyen);
         ThucDon = new ThucDonService(new ThucDonRepository(dbHelper), nguoiDungRepository);
 
-        var caLamRepository = new CaLamRepository(dbHelper);
         BaoCao = new BaoCaoService(new BaoCaoRepository(dbHelper), caLamRepository, nguoiDungRepository);
         CaLam = new CaLamService(caLamRepository, nguoiDungRepository);
     }

@@ -24,4 +24,10 @@ public interface ICaLamRepository
 
     /// <summary>TienDuKien là tiền mặt phải có, tính lại ngay lúc chốt.</summary>
     (KetQuaChotCa KetQua, decimal TienDuKien) ChotCa(int maCa, int maThuNgan, decimal tienDem, string lyDoLech);
+
+    /// <summary>
+    /// Chủ quán chốt ca thay rồi khóa tài khoản, trong cùng một giao dịch. Tiền lệch vẫn tính vào ca của Thu ngân.
+    /// </summary>
+    /// <param name="tienDuKienDaXem">Số Chủ quán đang thấy. Khác số tính lại lúc chốt thì không làm gì, trả về SoLieuDaDoi.</param>
+    (KetQuaChotCa KetQua, decimal TienDuKien) ChotCaThayVaKhoa(CaLam ca, decimal tienDem, decimal tienDuKienDaXem, string lyDo, int maChuQuan);
 }
