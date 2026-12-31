@@ -4,7 +4,7 @@
 
 ## Chạy trên Windows
 
-1. Cài .NET 8 SDK (hoặc Visual Studio 2022 có mục ".NET desktop development") và SQL Server Express LocalDB (thường có sẵn cùng Visual Studio). Không cần SSMS.
+1. Cài .NET 10 SDK (hoặc Visual Studio 2026 có mục ".NET desktop development") và SQL Server Express LocalDB (thường có sẵn cùng Visual Studio). Không cần SSMS.
 2. Không cần chạy script: lần mở đầu, ứng dụng tự tạo CSDL `ORDLIST_DEMO` với dữ liệu mẫu, các lần sau giữ nguyên dữ liệu. Bản demo mở bảng điều khiển trước: từ đó mở ba cửa sổ Phục vụ, Thu ngân, Chủ quán, hoặc đặt lại dữ liệu mẫu.
 3. Máy không có LocalDB thì bản demo dùng SQL Server đã cài. Nếu SQL Server đang tắt, ứng dụng hỏi rồi bật lên, và tắt lại khi đóng hết cửa sổ. Muốn chỉ định một SQL Server khác thì sửa trong `src/Ordlist.UI/appsettings.json` (trong JSON phải viết hai dấu `\`).
 4. Chạy từ thư mục này: `dotnet run --project src/Ordlist.UI`

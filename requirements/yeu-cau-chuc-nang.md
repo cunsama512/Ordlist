@@ -80,7 +80,7 @@ Tổng tiền  = Trước thuế + VAT
 | Máy chạy app | Windows 64-bit. File `.exe` đóng gói đã kèm .NET |
 | Máy giữ dữ liệu của quán | SQL Server Express, máy bật suốt giờ bán |
 | Máy chạy demo | LocalDB hoặc SQL Server đã cài |
-| Máy lập trình | .NET 8 SDK, hoặc Visual Studio 2022 có ".NET desktop development" |
+| Máy lập trình | .NET 10 SDK, hoặc Visual Studio 2026 có ".NET desktop development" |
 | Máy in | Máy in nhiệt khổ 80 mm đã cài driver Windows |
 
 ## Để làm sau

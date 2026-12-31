@@ -24,7 +24,7 @@
 
   <!-- Thư mục Demo chỉ được biên dịch vào bản demo; file .exe của bản nhà hàng không chứa phần này. -->
   <ItemGroup Condition="'$(BanCaiDat)' != 'NhaHang'">
-    <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.1" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.16" />
     <EmbeddedResource Include="Demo\logo-demo.png" LogicalName="logo-demo.png" />
     <EmbeddedResource Include="Demo\AnhMon\*.jpg" LogicalName="anh-mon/%(Filename)%(Extension)" />
     <!-- Giấy phép của ảnh yêu cầu ghi nguồn, nên file này luôn đi kèm bản demo. -->
@@ -39,7 +39,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <ApplicationIcon>HinhAnh\logo-ordlist.ico</ApplicationIcon>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
