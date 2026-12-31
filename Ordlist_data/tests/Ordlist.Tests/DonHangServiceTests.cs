@@ -312,6 +312,30 @@ public class DonHangServiceTests
         Assert.Contains("Phòng lạnh", Assert.Single(thayDoi));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // Đơn lưu từ trước, có thể đang giao, vẫn phải thu được tiền.
+    public void PhuPhi_MoiDonMotPhiGiao_TruDonDaLuuTuTruoc(bool daLuu)
+    {
+        var don = DonMoi();
+        (don.LoaiDon, don.SoDienThoai, don.TenKhach, don.BanHoacDiaChi) = (LoaiDon.GiaoHang, "0911223344", "An", "Thủ Đức");
+        _kho.PhuPhi = [.. new[] { 1, 2 }.Select(ma => new KhoanPhi(ma, $"Giao {ma}", NhomPhi.GiaoHang, CachTinh.SoTien, 15_000, LoaiDonApDung.GiaoHang))];
+        don.PhuPhi = [.. _kho.PhuPhi.Select(p => new DongPhuPhi
+        {
+            MaPhuPhi = p.MaPhuPhi, Ten = p.Ten, Nhom = p.Nhom, GiaTri = p.GiaTri, ApDung = p.ApDung, DaLuu = daLuu
+        })];
+        TinhTienService.Tinh(don);
+        if (daLuu)
+        {
+            Assert.Equal(30_000, _service.ThanhToan(don, HinhThucThanhToan.The, 0, ThuNgan).TongPhuPhi);
+            return;
+        }
+        Assert.Contains("một phí giao hàng", Assert.Throws<LoiNghiepVuException>(() => _service.LuuNhap(don, ThuNgan)).Message);
+        don.PhuPhi.RemoveAt(1);
+        TinhTienService.Tinh(don);
+        Assert.Equal(15_000, _service.LuuNhap(don, ThuNgan).TongPhuPhi);
+    }
+
     [Fact]
     public void PhucVu_ChiTuHuyDonNhapCuaMinh_KhiChuaGuiBep()
     {

@@ -52,7 +52,7 @@ Tổng tiền  = Trước thuế + VAT
 
 - VAT cộng thêm vào tổng. Quán mới mặc định 10%, chỉ Chủ quán đổi được. Đơn cũ giữ mức VAT lúc bán.
 - Mỗi đơn có thể có nhiều phụ phí, nhập tay được kèm tên khoản. Chủ quán chọn từng phụ phí được thu ở loại đơn nào: tại chỗ, mang đi, giao hàng. Lên đơn chỉ hiện khoản hợp với loại đơn.
-- Phí giao hàng chỉ thu ở đơn giao hàng. Đổi loại đơn thì khoản không hợp tự bỏ khỏi tổng tiền.
+- Phí giao hàng chỉ thu ở đơn giao hàng, mỗi đơn một phí. Đổi loại đơn thì khoản không hợp tự bỏ khỏi tổng tiền.
 - Phụ phí đã lưu trong đơn giữ nguyên mức thu, dù Chủ quán sửa hay tắt khoản đó sau này.
 - Mỗi đơn dùng tối đa một mã giảm giá do Chủ quán tạo. Mã có thể có ngày hết hạn và mức đơn tối thiểu.
 - Chỉ tiền mặt làm tròn đến 1.000 đ: dưới 500 đ thì xuống, từ 500 đ thì lên.

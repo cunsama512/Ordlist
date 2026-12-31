@@ -453,6 +453,10 @@ public partial class DonHangService
                 throw new LoiNghiepVuException("Mỗi phụ phí cần có tên và số tiền hợp lệ.");
             KiemTraDoDai(phi.Ten, 120, "Tên phụ phí");
         }
+        // Đơn lưu từ trước đã có hai phí giao thì vẫn thu được, chỉ chặn khi chọn thêm.
+        var phiGiao = don.PhuPhiApDung.Where(p => p.Nhom == NhomPhi.GiaoHang).ToList();
+        if (phiGiao.Count > 1 && phiGiao.Any(p => !p.DaLuu))
+            throw new LoiNghiepVuException("Mỗi đơn chỉ thu một phí giao hàng. Hãy bỏ bớt trong mục Phụ phí.");
 
         var tongCu = don.TongTien;
         var (thayDoi, chan, monHet) = DoiChieu(don, _repository.LayThucDon());

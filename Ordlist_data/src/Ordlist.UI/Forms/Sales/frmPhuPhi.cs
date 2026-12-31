@@ -35,6 +35,16 @@ public sealed class frmPhuPhi : HopThoai
         foreach (var phi in don.PhuPhiApDung.Where(p => p.MaPhuPhi is null || hopLoai.All(c => c.MaPhuPhi != p.MaPhuPhi)))
             _danhSach.Items.Add(new Muc(phi), true);
 
+        // Mỗi đơn chỉ một phí giao hàng: chọn mức này thì tự bỏ mức kia.
+        _danhSach.ItemCheck += (_, e) =>
+        {
+            if (e.NewValue != CheckState.Checked || !LaPhiGiao(e.Index))
+                return;
+            for (var i = 0; i < _danhSach.Items.Count; i++)
+                if (i != e.Index && LaPhiGiao(i))
+                    _danhSach.SetItemChecked(i, false);
+        };
+
         ThemNhan("Khoản khác");
         var bang = Them(new TableLayoutPanel { AutoSize = true, ColumnCount = 3 }, 0);
         bang.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60));
@@ -53,6 +63,8 @@ public sealed class frmPhuPhi : HopThoai
             DialogResult = DialogResult.OK;
         };
     }
+
+    private bool LaPhiGiao(int viTri) => ((Muc)_danhSach.Items[viTri]).Phi.Nhom == NhomPhi.GiaoHang;
 
     /// <summary>CheckedListBox tự tính chiều cao dòng theo cỡ chữ, nên phải ghi đè mới có dòng đủ cao cho ngón tay.</summary>
     private sealed class DanhSachChon : CheckedListBox
