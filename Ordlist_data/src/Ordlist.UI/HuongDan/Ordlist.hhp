@@ -1,0 +1,34 @@
+[OPTIONS]
+Compatibility=1.1 or later
+Compiled file=Ordlist.chm
+Contents file=Ordlist.hhc
+Default topic=index.htm
+Default window=chinh
+Display compile progress=No
+Full-text search=No
+Language=0x42a Vietnamese
+Title=Hýõìng dâÞn sýÒ duòng Ordlist
+
+[WINDOWS]
+chinh="Hýõìng dâÞn sýÒ duòng Ordlist","Ordlist.hhc",,"index.htm","index.htm",,,,,0x2120,240,0x304e,[80,60,1100,760],,,,,,,0
+
+[FILES]
+index.htm
+phuc-vu.htm
+thu-ngan.htm
+chu-quan.htm
+len-don.htm
+thanh-toan.htm
+don-hang.htm
+ca-lam.htm
+thuc-don.htm
+khach-hang.htm
+khuyen-mai.htm
+nhan-vien.htm
+bao-cao.htm
+cai-dat.htm
+phim-tat.htm
+su-co.htm
+kieu.css
+len-don.png
+tong-quan.png

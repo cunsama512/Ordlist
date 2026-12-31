@@ -24,6 +24,8 @@
   <ItemGroup>
     <Compile Include="..\..\src\Ordlist.UI\Demo\DuLieuDemo.cs" Link="DuLieuDemo.cs" />
     <Compile Include="..\..\src\Ordlist.UI\Controls\HuongAnh.cs" Link="HuongAnh.cs" />
+    <Compile Include="..\..\src\Ordlist.UI\Forms\Help\NoiDungHuongDan.cs" Link="NoiDungHuongDan.cs" />
+    <None Include="..\..\src\Ordlist.UI\HuongDan\*.*" LinkBase="HuongDan" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="..\..\src\Ordlist.UI\Demo\logo-demo.png" LogicalName="logo-demo.png" />
     <EmbeddedResource Include="..\..\src\Ordlist.UI\Demo\AnhMon\*.*" LogicalName="anh-mon/%(Filename)%(Extension)" />
   </ItemGroup>
