@@ -13,6 +13,7 @@ Tên bắt đầu bằng `frm` là cửa sổ riêng, bằng `uc` là trang nằ
 | `Reports` | Báo cáo và nhật ký |
 | `Staff` | Nhân viên, đặt lại mật khẩu |
 | `Settings` | Thông tin quán, sao lưu, mã khôi phục |
+| `Help` | Việc cần làm theo vai trò, mở file hướng dẫn |
 | `Setup` | Lần mở đầu, kết nối nhiều máy, gỡ cài đặt |
 
 Mỗi lần bấm menu là tạo trang mới và hủy trang cũ. Trang nào có dữ liệu đang nhập dở phải tự giữ lại hoặc hỏi trước. Cách thêm trang vào menu: xem [README của Ordlist_data](../../../README.md).

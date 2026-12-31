@@ -3,4 +3,13 @@
   <PropertyGroup Condition="'$(BanCaiDat)' != 'NhaHang'">
     <DefineConstants>$(DefineConstants);BAN_DEMO</DefineConstants>
   </PropertyGroup>
+
+  <!-- Thiếu khóa công khai thì không mã nào dùng được, nên dừng trước khi đóng gói bản giao cho quán. -->
+  <Target Name="KiemTraKhoaCongKhai" BeforeTargets="PrepareForPublish" Condition="'$(BanCaiDat)' == 'NhaHang'">
+    <PropertyGroup>
+      <NoiDungKhoaCongKhai>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../Ordlist.Business/KichHoat/KhoaCongKhai.cs'))</NoiDungKhoaCongKhai>
+    </PropertyGroup>
+    <Error Condition="$(NoiDungKhoaCongKhai.Contains('GiaTri = &quot;&quot;'))"
+           Text="Chưa có khóa công khai. Hãy dán khóa công khai của công cụ tạo mã vào src/Ordlist.Business/KichHoat/KhoaCongKhai.cs rồi đóng gói lại." />
+  </Target>
 </Project>

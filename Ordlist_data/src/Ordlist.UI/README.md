@@ -10,6 +10,7 @@
 - [`Printing/`](Printing/README.md): hóa đơn nhiệt và phiếu bếp
 - [`Settings/`](Settings/README.md): cấu hình lưu trên từng máy
 - [`Demo/`](Demo/README.md): phần chỉ có ở bản demo
+- [`HuongDan/`](HuongDan/README.md): nguồn của file hướng dẫn sử dụng `Ordlist.chm`
 - `HinhAnh/`: logo và hình trang đăng nhập. `NGUON_HINH.txt` ghi nguồn, giấy phép và luôn đi kèm app
 - [`Templates/`](Templates/README.md): mẫu hóa đơn Word
 - `Properties/PublishProfiles/`: cách đóng gói hai bản

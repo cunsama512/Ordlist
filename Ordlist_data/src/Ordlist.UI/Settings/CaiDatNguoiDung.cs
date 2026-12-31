@@ -24,12 +24,23 @@ public sealed class CaiDatNguoiDung
     public bool GiaoDienToi { get; set; }
     /// <summary>Tên đăng nhập viết thường, true là giao diện tối.</summary>
     public Dictionary<string, bool> GiaoDienToiTheoTaiKhoan { get; set; } = [];
+    /// <summary>Tên đăng nhập viết thường của những người đã tắt màn hình "Việc cần làm".</summary>
+    public HashSet<string> TatHuongDan { get; set; } = [];
     public string? TenDangNhap { get; set; }
     public string? MayInHoaDon { get; set; }
     /// <summary>null là dùng chung máy in hóa đơn.</summary>
     public string? MayInPhieuBep { get; set; }
     /// <summary>Máy này in phiếu bếp cho cả quán. null là theo vai trò: máy Thu ngân in.</summary>
     public bool? InPhieuBep { get; set; }
+
+    public bool HienHuongDan(string tenDangNhap) => !TatHuongDan.Contains(tenDangNhap.ToLowerInvariant());
+
+    public void DatHienHuongDan(string tenDangNhap, bool hien)
+    {
+        var ten = tenDangNhap.ToLowerInvariant();
+        if (hien ? TatHuongDan.Remove(ten) : TatHuongDan.Add(ten))
+            Luu();
+    }
 
     /// <summary>Không lưu được thì bỏ qua: đây chỉ là tiện ích, không được chặn đăng nhập.</summary>
     public void Luu()

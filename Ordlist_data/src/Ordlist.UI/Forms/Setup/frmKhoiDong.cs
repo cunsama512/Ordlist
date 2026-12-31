@@ -26,6 +26,14 @@ public class frmKhoiDong : FormThietLap
 
     public bool LaBanDemo => _cauHinh?.Ban == BanCaiDat.Demo;
 
+    /// <summary>File .exe của bản nhà hàng luôn cần mã, kể cả khi appsettings.json bị sửa thành Demo.</summary>
+    private bool CanMaKichHoat =>
+#if BAN_DEMO
+        !LaBanDemo;
+#else
+        true;
+#endif
+
     /// <summary>True khi máy này giữ dữ liệu của bản nhà hàng.</summary>
     public bool LaMayGiuDuLieu { get; private set; }
 
@@ -96,7 +104,10 @@ public class frmKhoiDong : FormThietLap
             _lblTrangThai.Text = "Đang chuẩn bị dữ liệu...";
 #endif
             var thietLap = new ThietLapService(new ThietLapRepository(new DbHelper(chuoi)));
-            var canThietLap = await Task.Run(() =>
+            var kichHoat = new KichHoatService(new KichHoatRepository(new DbHelper(chuoi)));
+            var maMay = CanMaKichHoat && giuDuLieu ? MaMay.Lay() : null;
+            var kiemTraMa = CanMaKichHoat;
+            var (canKichHoat, canThietLap) = await Task.Run(() =>
             {
                 var csdl = new KhoiTaoCsdl(chuoi);
                 if (giuDuLieu)
@@ -107,10 +118,17 @@ public class frmKhoiDong : FormThietLap
                 if (ban == BanCaiDat.Demo && Demo.DuLieuDemo.LaCsdlDemo(chuoi))
                     Demo.DuLieuDemo.ThemDonMau(chuoi);
 #endif
-                return giuDuLieu && thietLap.CanThietLap();
+                if (kiemTraMa && maMay is null && !kichHoat.QuanDaKichHoat())
+                    throw new LoiCsdlException("Quán chưa được kích hoạt. Hãy mở Ordlist ở máy giữ dữ liệu và nhập mã kích hoạt trước, rồi bấm Thử lại.");
+                return (maMay is not null && !kichHoat.DaKichHoat(maMay), giuDuLieu && thietLap.CanThietLap());
             });
             if (IsDisposed)
                 return;
+            if (canKichHoat && !NhapMaKichHoat(kichHoat, maMay!))
+            {
+                DialogResult = DialogResult.Cancel;
+                return;
+            }
             DialogResult = !canThietLap || ThietLapQuan(thietLap) ? DialogResult.OK : DialogResult.Cancel;
         }
         catch (LoiCsdlException ex)
@@ -121,6 +139,12 @@ public class frmKhoiDong : FormThietLap
             LblThongBao.Text = ex.Message;
             HienNut(true);
         }
+    }
+
+    private bool NhapMaKichHoat(KichHoatService kichHoat, string maMay)
+    {
+        using var form = new frmKichHoat(kichHoat, maMay);
+        return form.ShowDialog(this) == DialogResult.OK;
     }
 
     private bool ThietLapQuan(ThietLapService thietLap)

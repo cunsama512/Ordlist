@@ -6,6 +6,8 @@ Tài liệu này ghi những gì app phải làm và các quy tắc đã chốt.
 
 Một nhà hàng, một hoặc nhiều máy Windows trong cùng mạng nội bộ. App không quản lý sơ đồ bàn, size hay topping. Đơn tại chỗ có ô ghi chú số bàn, không bắt buộc.
 
+Bản nhà hàng phải nhập mã kích hoạt một lần ở máy giữ dữ liệu, không cần Internet. Bản demo không cần mã.
+
 ## Vai trò
 
 | Việc | Chủ quán | Thu ngân | Phục vụ |
@@ -79,6 +81,11 @@ Tổng tiền  = Trước thuế + VAT
 - Doanh thu tính theo ngày thanh toán, trừ đơn đã hủy, và hiện cả số trước VAT lẫn sau VAT.
 - Thu ngân chỉ xem ca của mình.
 
+## Hướng dẫn sử dụng
+
+- Đăng nhập xong, app hiện màn hình "Việc cần làm" theo vai trò. Mỗi tài khoản tự tắt được, và mở lại từ menu ở tên người dùng.
+- F1 mở file hướng dẫn ở đúng trang của mục đang xem.
+
 ## An toàn dữ liệu
 
 - Hai người sửa cùng một đơn nháp: ai lưu trước được giữ, người sau nhận thông báo và tải lại đơn mới nhất.
@@ -100,6 +107,4 @@ Tổng tiền  = Trước thuế + VAT
 
 ## Để làm sau
 
-- Mã kích hoạt cho bản bán
 - Báo cáo bằng Crystal Reports
-- File hướng dẫn sử dụng cho nhân viên quán
