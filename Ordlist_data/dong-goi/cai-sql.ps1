@@ -115,14 +115,16 @@ function Remove-GoiDaThem([string]$Loai) {
     # Hai lượt vì có gói phải đợi gói khác gỡ trước.
     foreach ($lan in 1, 2) {
         foreach ($ma in ($goi | Where-Object { $_ -and $_ -in @(Get-GoiMsi) })) {
-            [void](Invoke-BoCai "$env:SystemRoot\System32\msiexec.exe" @('/x', $ma, '/qn', '/norestart'))
+            [void](Invoke-BoCai "$env:SystemRoot\System32\msiexec.exe" @('/x', $ma, '/qn', '/norestart', 'MSIRESTARTMANAGERCONTROL=Disable'))
         }
     }
     Remove-ItemProperty $DauCaiSql -Name $Loai
 }
 
 function Uninstall-LocalDb {
-    $ma = Test-CoTheGo 'LocalDb'
+    # Kiểm tra trong tiến trình riêng: kết nối LocalDB làm PowerShell giữ một DLL của nó,
+    # và Windows Installer sẽ đóng tiến trình nào đang giữ file cần gỡ, tức là đóng chính script này.
+    $ma = Invoke-BoCai "$PSHOME\powershell.exe" @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-Viec', 'XemGoLocalDb')
     if ($ma) { return $ma }
     $exe = Get-ChildItem "$env:ProgramFiles\Microsoft SQL Server\*\Tools\Binn\SqlLocalDB.exe" | Select-Object -Last 1
     $thuMuc = "$env:LOCALAPPDATA\Microsoft\Microsoft SQL Server Local DB\Instances\MSSQLLocalDB"
