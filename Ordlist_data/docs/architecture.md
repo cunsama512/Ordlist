@@ -43,6 +43,15 @@ Trang nằm trong cửa sổ chính thì kế thừa `TrangCoSo`, cách dùng gi
 - `csdl_sql_server_ordlist.sql` được nhúng vào ứng dụng, nhưng chỉ phần nằm giữa các dấu `[ORDLIST:...]` được chạy. Thêm bảng hoặc cột thì viết trong phần `CAU_TRUC`, dữ liệu mẫu viết trong phần `DU_LIEU_MAU`, và thêm một file `database/cap_nhat` cho CSDL đã có (xem README trong đó).
 - `QuanLyCsdl.XoaCsdl` là chỗ duy nhất xóa CSDL, chỉ được gọi từ `GoCaiDatService`.
 
+## Mã kích hoạt (bản nhà hàng)
+
+- Mã kích hoạt là chữ ký ECDSA P-256 trên mã máy của máy giữ dữ liệu. App chỉ có khóa công khai (`KichHoat/KhoaCongKhai.cs`), nên kiểm tra được mà không cần Internet và không tự tạo mã được. Công cụ tạo mã và khóa bí mật để ngoài kho này.
+- Mã máy lấy từ `MachineGuid` của Windows (`Settings/MaMay.cs`), đã băm. Cài lại Windows hoặc chuyển máy giữ dữ liệu thì cần mã mới; dữ liệu của quán không đổi.
+- `frmKhoiDong` hỏi mã sau khi chuẩn bị CSDL và trước khi thiết lập quán. Mã lưu trong bảng `KichHoat`. Máy nối qua mạng không phải nhập, chỉ kiểm tra quán đã có mã đúng.
+- File .exe của bản nhà hàng luôn hỏi mã, kể cả khi `appsettings.json` bị sửa thành `Demo`. File .exe của bản demo không hỏi khi chạy dữ liệu demo.
+- Khóa công khai còn trống thì build và test vẫn chạy, nhưng `dotnet publish` bản nhà hàng dừng lại và báo lỗi.
+- Giới hạn: ai có mã nguồn thì bỏ được bước kiểm tra rồi tự build. Mã ngăn việc chép bản đã đóng gói sang quán khác, không ngăn người biết lập trình.
+
 ## Thực đơn và combo
 
 - `ThucDonService` (Business): Chủ quán làm được mọi việc, Thu ngân chỉ đổi Còn/Hết, Phục vụ không sửa được gì. Màn hình lên đơn gọi `LayThucDonBan()` và `LayAnh()`.

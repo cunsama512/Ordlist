@@ -25,6 +25,7 @@ GO
 -- Danh sách cập nhật đã chạy, do ứng dụng tự ghi (xem cap_nhat/README.md).
 IF OBJECT_ID(N'dbo.PhienBanCsdl', N'U') IS NOT NULL DROP TABLE dbo.PhienBanCsdl;
 IF OBJECT_ID(N'dbo.NhatKy', N'U') IS NOT NULL DROP TABLE dbo.NhatKy;
+IF OBJECT_ID(N'dbo.KichHoat', N'U') IS NOT NULL DROP TABLE dbo.KichHoat;
 IF OBJECT_ID(N'dbo.ThanhToan', N'U') IS NOT NULL DROP TABLE dbo.ThanhToan;
 IF OBJECT_ID(N'dbo.ChiTietPhuPhi', N'U') IS NOT NULL DROP TABLE dbo.ChiTietPhuPhi;
 IF OBJECT_ID(N'dbo.ChiTietPhieuBep', N'U') IS NOT NULL DROP TABLE dbo.ChiTietPhieuBep;
@@ -351,6 +352,14 @@ IF COL_LENGTH(N'dbo.DonHang', N'HinhThucHoan') IS NULL
         HinhThucHoan NVARCHAR(30) NULL CONSTRAINT CK_DonHang_HinhThucHoan CHECK (HinhThucHoan IN (N'TienMat', N'ChuyenKhoan')),
         TienHoan DECIMAL(18,0) NULL CONSTRAINT CK_DonHang_TienHoan CHECK (TienHoan >= 0),
         MaCaHoan INT NULL CONSTRAINT FK_DonHang_CaHoan REFERENCES dbo.CaLam(MaCa);
+GO
+
+-- Mã kích hoạt của bản nhà hàng, giống 14_kich_hoat.sql.
+CREATE TABLE dbo.KichHoat (
+    MaMay VARCHAR(20) NOT NULL CONSTRAINT PK_KichHoat PRIMARY KEY,
+    MaKichHoat VARCHAR(200) NOT NULL,
+    NgayKichHoat DATETIME NOT NULL CONSTRAINT DF_KichHoat_Ngay DEFAULT (GETDATE())
+);
 GO
 
 -- Nhật ký thao tác, giống 07_nhat_ky.sql.
