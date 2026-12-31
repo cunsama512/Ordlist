@@ -6,5 +6,6 @@ public enum KetQuaLuu
     ThanhCong,
     TrungTenDangNhap,
     KhongConChuQuan,
-    NguoiKhacDaSua
+    NguoiKhacDaSua,
+    DangMoCa
 }
