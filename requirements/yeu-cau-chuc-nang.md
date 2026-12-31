@@ -6,6 +6,8 @@ Tài liệu này ghi những gì app phải làm và các quy tắc đã chốt.
 
 Một nhà hàng, một hoặc nhiều máy Windows trong cùng mạng nội bộ. App không quản lý sơ đồ bàn, size hay topping. Đơn tại chỗ có ô ghi chú số bàn, không bắt buộc.
 
+Bản nhà hàng phải nhập mã kích hoạt một lần ở máy giữ dữ liệu, không cần Internet. Bản demo không cần mã.
+
 ## Vai trò
 
 | Việc | Chủ quán | Thu ngân | Phục vụ |
@@ -98,6 +100,5 @@ Tổng tiền  = Trước thuế + VAT
 
 ## Để làm sau
 
-- Mã kích hoạt cho bản bán
 - Báo cáo bằng Crystal Reports
 - File hướng dẫn sử dụng cho nhân viên quán
