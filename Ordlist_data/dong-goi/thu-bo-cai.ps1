@@ -32,6 +32,15 @@ function Read-Sql([string]$May, [string]$Csdl, [string]$Lenh) {
 }
 
 $thamSo = @(if (-not $LaDemo) { '/VAITRO=maychu', '/CHOMAYKHAC=1' })
+if ($LaDemo) {
+    # Máy của GitHub có sẵn LocalDB. Gỡ đi để thử đúng trường hợp máy khách chưa có gì.
+    Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName -like '*LocalDB*' | ForEach-Object {
+        Write-Host "Gỡ sẵn: $($_.DisplayName)"
+        [void](Start-Process msiexec.exe -ArgumentList '/x', $_.PSChildName, '/qn', '/norestart' -PassThru -Wait)
+    }
+    $khoaLocalDb = 'HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server Local DB\Installed Versions'
+    Assert-Dung 'máy thử chưa có LocalDB' { -not (Get-ChildItem $khoaLocalDb -ErrorAction SilentlyContinue) }
+}
 Invoke-Setup 'cai-lan-dau' $thamSo
 Assert-Dung 'có file chương trình' { Test-Path "$App\Ordlist.UI.exe" }
 Assert-Dung 'có tên trong danh sách gỡ cài đặt' { Test-Path $KhoaGo }
@@ -55,6 +64,7 @@ if ($LaDemo) {
 
 $tienTrinh = Start-Process "$App\Ordlist.UI.exe" -PassThru
 try {
+    # Bản demo ghi thêm vài dòng cho dữ liệu mẫu nên số đếm có thể lớn hơn số file.
     # App chạy lần lượt các file nâng cấp và ghi lại từng file, nên đủ số file là đã chuẩn bị xong.
     $soFile = @(Get-ChildItem "$PSScriptRoot\..\..\database\cap_nhat\*.sql").Count
     $daChay = 0
@@ -63,7 +73,7 @@ try {
         if ($tienTrinh.HasExited) { throw "App tự tắt, mã $($tienTrinh.ExitCode)" }
         try { $daChay = Read-Sql $may $csdl 'SELECT COUNT(*) FROM dbo.PhienBanCsdl' } catch { }
     }
-    Assert-Dung "app mở được và tạo cơ sở dữ liệu ($daChay/$soFile bản nâng cấp)" { $daChay -eq $soFile }
+    Assert-Dung "app mở được và tạo cơ sở dữ liệu ($daChay/$soFile bản nâng cấp)" { $daChay -ge $soFile }
     $soBang = Read-Sql $may $csdl 'SELECT COUNT(*) FROM sys.tables'
     Start-Sleep 10
     $tienTrinh.Refresh()
