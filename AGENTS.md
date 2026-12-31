@@ -27,7 +27,7 @@ dotnet test tests/Ordlist.Tests
 ## Những điều không được phá
 
 1. **Không xóa hay tạo lại CSDL của quán** khi khởi động hoặc cập nhật. Chỉ có bước gỡ cài đặt được xóa. Riêng bản demo có nút đặt lại, chỉ tác động tới `ORDLIST_DEMO`.
-2. **Không sửa file `database/cap_nhat` đã giao.** Cần đổi thì thêm file số tiếp theo (hiện tại là `15`) và sửa `csdl_sql_server_ordlist.sql` cho khớp.
+2. **Không sửa file `database/cap_nhat` đã giao.** Cần đổi thì thêm file số tiếp theo (hiện tại là `14`) và sửa `csdl_sql_server_ordlist.sql` cho khớp.
 3. **Không ghi đè âm thầm.** Hai máy sửa cùng một dữ liệu thì người lưu sau phải được báo. Giữ nguyên các chỗ kiểm tra `PhienBan`.
 4. **Không xóa món đã bán, đơn hay nhân viên.** Món chuyển sang "Ngừng bán", đơn thì hủy, tài khoản thì khóa.
 5. **Không ghi mật khẩu, hash, salt hay mã khôi phục** vào nhật ký, file cấu hình hoặc thông báo lỗi.
