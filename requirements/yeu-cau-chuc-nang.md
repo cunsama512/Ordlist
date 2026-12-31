@@ -64,6 +64,11 @@ Tổng tiền  = Trước thuế + VAT
 - Doanh thu tính theo ngày thanh toán, trừ đơn đã hủy, và hiện cả số trước VAT lẫn sau VAT.
 - Thu ngân chỉ xem ca của mình.
 
+## Hướng dẫn sử dụng
+
+- Đăng nhập xong, app hiện màn hình "Việc cần làm" theo vai trò. Mỗi tài khoản tự tắt được, và mở lại từ menu ở tên người dùng.
+- F1 mở file hướng dẫn ở đúng trang của mục đang xem.
+
 ## An toàn dữ liệu
 
 - Hai người sửa cùng một đơn nháp: ai lưu trước được giữ, người sau nhận thông báo và tải lại đơn mới nhất.
@@ -88,4 +93,3 @@ Tổng tiền  = Trước thuế + VAT
 - Mã kích hoạt cho bản bán
 - Trạng thái giao hàng "Đang giao" và "Đã giao"
 - Báo cáo bằng Crystal Reports
-- File hướng dẫn sử dụng cho nhân viên quán

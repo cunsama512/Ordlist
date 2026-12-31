@@ -1,0 +1,87 @@
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML//EN">
+<HTML>
+<HEAD></HEAD>
+<BODY>
+<UL>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Bãìt ðâÌu">
+<param name="Local" value="index.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Theo vai troÌ">
+</OBJECT>
+<UL>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Dành cho Phuòc vuò">
+<param name="Local" value="phuc-vu.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Dành cho Thu ngân">
+<param name="Local" value="thu-ngan.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Dành cho ChuÒ quán">
+<param name="Local" value="chu-quan.htm">
+</OBJECT>
+</UL>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Theo týÌng muòc">
+</OBJECT>
+<UL>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Lên ðõn">
+<param name="Local" value="len-don.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Thanh toán">
+<param name="Local" value="thanh-toan.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Ðõn hàng">
+<param name="Local" value="don-hang.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Ca làm">
+<param name="Local" value="ca-lam.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Thýòc ðõn và combo">
+<param name="Local" value="thuc-don.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Khách hàng">
+<param name="Local" value="khach-hang.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Khuyêìn maÞi và phuò phí">
+<param name="Local" value="khuyen-mai.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Nhân viên">
+<param name="Local" value="nhan-vien.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="TôÒng quan và báo cáo">
+<param name="Local" value="bao-cao.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Cài ðãòt và sao lýu">
+<param name="Local" value="cai-dat.htm">
+</OBJECT>
+</UL>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Tra cýìu">
+</OBJECT>
+<UL>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Phím tãìt">
+<param name="Local" value="phim-tat.htm">
+</OBJECT>
+<LI><OBJECT type="text/sitemap">
+<param name="Name" value="Khi gãòp sýò côì">
+<param name="Local" value="su-co.htm">
+</OBJECT>
+</UL>
+</UL>
+</BODY>
+</HTML>

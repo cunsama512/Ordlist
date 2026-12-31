@@ -3,6 +3,7 @@ using Ordlist.Core.Entities;
 using Ordlist.Core.Enums;
 using Ordlist.Core.Exceptions;
 using Ordlist.UI.Forms.Customers;
+using Ordlist.UI.Forms.Help;
 using Ordlist.UI.Forms.Promotions;
 using Ordlist.UI.Forms.Settings;
 using Ordlist.UI.Forms.Menu;
@@ -11,6 +12,7 @@ using Ordlist.UI.Forms.Shifts;
 using Ordlist.UI.Forms.Sales;
 using Ordlist.UI.Forms.Staff;
 using Ordlist.UI.Printing;
+using Ordlist.UI.Settings;
 using Ordlist.UI.Theme;
 
 namespace Ordlist.UI.Forms.Main;
@@ -87,6 +89,8 @@ public class frmMain : FormCoSo
         {
             _tuDongKhoa = new TuDongKhoa(this, HoiMatKhau, DangXuat);
             await MoTrangDauTienAsync();
+            if (!IsDisposed && CaiDatNguoiDung.HienTai.HienHuongDan(_nguoiDung.TenDangNhap))
+                MoViecCanLam();
         };
     }
 
@@ -166,6 +170,9 @@ public class frmMain : FormCoSo
         {
             case Keys.Control | Keys.L:
                 _tuDongKhoa?.Khoa();
+                return true;
+            case Keys.F1:
+                TepHuongDan.Mo(this, NoiDungHuongDan.TrangCuaMuc(_nutDangChon?.Text));
                 return true;
             case Keys.F11:
                 DoiToanManHinh();
@@ -431,6 +438,8 @@ public class frmMain : FormCoSo
 
     private void MoMenuNguoiDung() => MenuXo.Mo(_btnNguoiDung,
     [
+        new("Việc cần làm", BieuTuong.Dung, MoViecCanLam),
+        new("Hướng dẫn sử dụng", BieuTuong.TaiLieu, () => TepHuongDan.Mo(this, NoiDungHuongDan.TrangDau), "F1"),
         new("Đổi mật khẩu", BieuTuong.MatKhau, DoiMatKhau),
         GiaoDien.LaToi
             ? new("Giao diện sáng", BieuTuong.MatTroi, GiaoDien.ChuyenSangToi)
@@ -478,6 +487,14 @@ public class frmMain : FormCoSo
     {
         using var form = new frmPhieuBep(_dichVu.PhieuBep, _mayInBep!, _nguoiDung.VaiTro);
         form.ShowDialog(this);
+    }
+
+    private void MoViecCanLam()
+    {
+        using var form = new frmHuongDan(_nguoiDung, trang => TepHuongDan.Mo(this, trang));
+        form.ShowDialog(this);
+        if (form.MucCanMo is { } muc && !IsDisposed)
+            NutMuc(muc).PerformClick();
     }
 
     private void DoiMatKhau()
