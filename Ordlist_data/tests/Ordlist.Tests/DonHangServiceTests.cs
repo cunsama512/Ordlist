@@ -48,6 +48,19 @@ public class DonHangServiceTests
             return don.MaDonHang;
         }
 
+        public bool DoiTrangThaiGiao(DonHang don, TrangThaiGiao moi, int maNguoi, string? lyDo = null)
+        {
+            Don[don.MaDonHang].TrangThaiGiao = moi;
+            return true;
+        }
+
+        public bool ThuTienGiao(DonHang don, int maNguoi, KhoanThu thu)
+        {
+            don = Don[don.MaDonHang];
+            (don.TrangThai, don.TrangThaiGiao, don.ThanhToan) = (TrangThaiDon.DaThanhToan, TrangThaiGiao.DaGiao, new(thu, DateTime.Now, null));
+            return true;
+        }
+
         public KhoanHoan? HoanCuoi;
 
         public bool Huy(DonHang don, string lyDo, int maNguoi, KhoanHoan? hoan)
@@ -190,6 +203,57 @@ public class DonHangServiceTests
         var tt = _service.ThanhToan(DonMoi(), hinhThuc, 0, ThuNgan).ThanhToan!.Thu;
         Assert.Equal((54_000m, 0m), (tt.TienKhachDua, tt.TienThua));
     }
+
+    private DonHang DonGiaoHang()
+    {
+        var don = DonMoi();
+        (don.LoaiDon, don.SoDienThoai, don.TenKhach, don.BanHoacDiaChi) = (LoaiDon.GiaoHang, "0911223344", "Minh Anh", "Thủ Đức");
+        return don;
+    }
+
+    [Fact]
+    public void DonDangGiao_DoiGiaVaVat_VanThuDungSoTienLucHangDi()
+    {
+        var don = _service.GiaoDi(_service.GuiBep(DonGiaoHang(), PhucVu), ThuNgan);
+        Assert.Equal((TrangThaiDon.Nhap, TrangThaiGiao.DangGiao, 54_000m), (don.TrangThai, don.TrangThaiGiao, don.TongTien));
+        _kho.Vat = 10;
+        _kho.Mon.Clear();
+        _service.KiemTraTruocKhiThanhToan(don, ThuNgan);
+        don = _service.ThanhToan(don, HinhThucThanhToan.TienMat, 100_000, ThuNgan);
+        Assert.Equal((TrangThaiDon.DaThanhToan, TrangThaiGiao.DaGiao), (don.TrangThai, don.TrangThaiGiao));
+        Assert.Equal((54_000m, 46_000m), (don.ThanhToan!.Thu.CanThu, don.ThanhToan.Thu.TienThua));
+    }
+
+    [Fact]
+    public void GiaoHang_SaiBuocHoacSaiVaiTro_BiTuChoi()
+    {
+        Assert.Contains("Gửi bếp", Assert.Throws<LoiNghiepVuException>(() => _service.GiaoDi(_service.LuuNhap(DonGiaoHang(), ThuNgan), ThuNgan)).Message);
+        Assert.Throws<LoiNghiepVuException>(() => _service.GiaoDi(_service.GuiBep(DonMoi(), ThuNgan), ThuNgan)); // Đơn tại quán.
+
+        var don = _service.GuiBep(DonGiaoHang(), PhucVu);
+        Assert.Throws<KhongDuQuyenException>(() => _service.GiaoDi(don, PhucVu));
+        Assert.Throws<LoiNghiepVuException>(() => _service.DaGiao(don, ThuNgan));
+        don = _service.GiaoDi(don, ThuNgan);
+        Assert.Throws<LoiNghiepVuException>(() => _service.GiaoDi(don, ThuNgan));
+        Assert.Throws<LoiNghiepVuException>(() => _service.MoNhap(don.MaDonHang, ThuNgan));
+        Assert.Contains("chưa thu tiền", Assert.Throws<LoiNghiepVuException>(() => _service.DaGiao(don, ThuNgan)).Message);
+        Assert.Throws<LoiNghiepVuException>(() => _service.GiaoKhongDuoc(don, " ", ThuNgan));
+        Assert.Throws<KhongDuQuyenException>(() => _service.GiaoKhongDuoc(don, "Sai địa chỉ", PhucVu));
+
+        don = _service.GiaoKhongDuoc(don, "Sai địa chỉ", ThuNgan);
+        Assert.Equal(TrangThaiGiao.ChoGiao, _service.MoNhap(don.MaDonHang, ThuNgan).Don.TrangThaiGiao);
+    }
+
+    [Theory]
+    [InlineData(LoaiDon.GiaoHang, TrangThaiDon.Nhap, TrangThaiGiao.ChoGiao, "Nháp")]
+    [InlineData(LoaiDon.GiaoHang, TrangThaiDon.Nhap, TrangThaiGiao.DangGiao, "Đang giao, chưa thu")]
+    [InlineData(LoaiDon.GiaoHang, TrangThaiDon.DaThanhToan, TrangThaiGiao.ChoGiao, "Đã thu, chờ giao")]
+    [InlineData(LoaiDon.GiaoHang, TrangThaiDon.DaThanhToan, TrangThaiGiao.DangGiao, "Đang giao, đã thu")]
+    [InlineData(LoaiDon.GiaoHang, TrangThaiDon.DaThanhToan, TrangThaiGiao.DaGiao, "Đã giao")]
+    [InlineData(LoaiDon.GiaoHang, TrangThaiDon.DaHuy, TrangThaiGiao.DangGiao, "Đã hủy")]
+    [InlineData(LoaiDon.MangDi, TrangThaiDon.DaThanhToan, TrangThaiGiao.ChoGiao, "Đã thanh toán")]
+    public void TinhTrang_GopTienVaGiaoHang(LoaiDon loai, TrangThaiDon trangThai, TrangThaiGiao giao, string chu) =>
+        Assert.Equal(chu, DonHang.TenTinhTrang(trangThai, loai, giao));
 
     [Fact]
     public void PhucVu_ChiLuuNhap()

@@ -9,6 +9,7 @@ Phần mềm gọi món và tính tiền cho nhà hàng, chạy trên Windows. P
 ## Tính năng
 
 - **Lên đơn** tại chỗ, mang đi, giao hàng, với món lẻ, combo, ghi chú món, mã giảm giá, phụ phí và VAT.
+- **Giao hàng** theo ba bước Chờ giao, Đang giao, Đã giao, khách trả tiền trước hoặc trả lúc nhận.
 - **Phiếu bếp** tự xếp hàng chờ in ở máy quầy. Sửa đơn đã gửi thì phiếu mới chỉ ghi phần thay đổi.
 - **Thanh toán** bằng tiền mặt, chuyển khoản (hiện ảnh QR của quán) hoặc thẻ. In hóa đơn nhiệt 80 mm hoặc xuất Word.
 - **Ca làm**: Thu ngân nhập tiền đầu ca, cuối ca đếm két và chốt. Chốt xong app tự sao lưu.
@@ -52,7 +53,7 @@ Muốn sửa mã nguồn, đọc [AGENTS.md](AGENTS.md) trước.
 
 ## Chưa có
 
-Trạng thái "Đang giao / Đã giao", báo cáo Crystal Reports, bán hàng khi mất mạng, tích điểm và hóa đơn điện tử.
+Báo cáo Crystal Reports, bán hàng khi mất mạng, tích điểm và hóa đơn điện tử.
 
 ## Nguồn hình ảnh
 

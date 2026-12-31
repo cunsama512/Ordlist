@@ -96,7 +96,7 @@ public class DonHangRepository : IDonHangRepository
                    t.HinhThuc, t.SoTienCanThu, t.TienLamTron, t.TienKhachDua, t.TienThua, t.NgayThanhToan, thu.HoTen,
                    g.MaGiamGia, g.MaCode, g.TenGiamGia, g.PhamViApDung, g.LoaiGiam, g.GiaTri, g.GiamToiDa, g.DonToiThieu,
                    d.MaNguoiDung, CAST(CASE WHEN EXISTS (SELECT 1 FROM dbo.PhieuBep p WHERE p.MaDonHang = d.MaDonHang) THEN 1 ELSE 0 END AS BIT),
-                   d.HinhThucHoan, d.TienHoan
+                   d.HinhThucHoan, d.TienHoan, d.TrangThaiGiao, d.NgayDiGiao, d.NgayGiao
             FROM dbo.DonHang d
             JOIN dbo.NguoiDung lap ON lap.MaNguoiDung = d.MaNguoiDung
             LEFT JOIN dbo.NguoiDung huy ON huy.MaNguoiDung = d.MaNguoiHuy
@@ -117,7 +117,9 @@ public class DonHangRepository : IDonHangRepository
                     r.GetDecimal(21), r.GetDecimal(22), r.GetDecimal(23), r.GetDecimal(24)), r.GetDateTime(25), Chu(r, 26)),
                 MaGiam = r.IsDBNull(27) ? null : DocMaGiam(r, 27),
                 MaNguoiLap = r.GetInt32(35), DaGuiBep = r.GetBoolean(36),
-                Hoan = r.IsDBNull(37) ? null : new KhoanHoan(Enum.Parse<HinhThucThanhToan>(r.GetString(37)), r.GetDecimal(38))
+                Hoan = r.IsDBNull(37) ? null : new KhoanHoan(Enum.Parse<HinhThucThanhToan>(r.GetString(37)), r.GetDecimal(38)),
+                TrangThaiGiao = (TrangThaiGiao)r.GetInt32(39), NgayDiGiao = r.IsDBNull(40) ? null : r.GetDateTime(40),
+                NgayGiao = r.IsDBNull(41) ? null : r.GetDateTime(41)
             },
             ("@Ma", maDonHang)).FirstOrDefault();
         if (don is null)
@@ -173,13 +175,14 @@ public class DonHangRepository : IDonHangRepository
         $"""
         SELECT TOP (@ToiDa) d.MaDonHang, d.SoDon, d.NgayDat, d.LoaiDon, d.TenKhach, d.SoDienThoai, d.BanHoacDiaChi, d.TongTien,
                d.TrangThai, t.HinhThuc, n.HoTen,
-               (SELECT MAX({PhieuBepRepository.MucChuY}) FROM dbo.PhieuBep p WHERE p.MaDonHang = d.MaDonHang)
+               (SELECT MAX({PhieuBepRepository.MucChuY}) FROM dbo.PhieuBep p WHERE p.MaDonHang = d.MaDonHang), d.TrangThaiGiao
         FROM dbo.DonHang d
         JOIN dbo.NguoiDung n ON n.MaNguoiDung = d.MaNguoiDung
         LEFT JOIN dbo.ThanhToan t ON t.MaDonHang = d.MaDonHang
         WHERE (d.NgayDat >= @Tu OR (d.TrangThai = 1 AND @Den > GETDATE())) AND d.NgayDat < @Den
           AND (@TrangThai IS NULL OR d.TrangThai = @TrangThai)
           AND (@LoaiDon IS NULL OR d.LoaiDon = @LoaiDon)
+          AND (@Giao IS NULL OR (d.TrangThaiGiao = @Giao AND d.LoaiDon = N'GiaoHang' AND d.TrangThai <> 0))
           AND (@TuKhoa = N'' OR CHARINDEX(@TuKhoa, d.SoDon) > 0 OR CHARINDEX(@TuKhoa, d.SoDienThoai) > 0
                OR CHARINDEX(REPLACE(@TuKhoa COLLATE Latin1_General_CI_AI, N'đ', N'd'), REPLACE(d.TenKhach COLLATE Latin1_General_CI_AI, N'đ', N'd')) > 0)
         ORDER BY CASE WHEN d.TrangThai = 1 AND d.NgayDat < CAST(GETDATE() AS DATE) THEN 0 ELSE 1 END, d.NgayDat DESC, d.MaDonHang DESC
@@ -187,9 +190,10 @@ public class DonHangRepository : IDonHangRepository
         r => new DonTomTat(r.GetInt32(0), r.GetString(1), r.GetDateTime(2), Enum.Parse<LoaiDon>(r.GetString(3)), Chu(r, 4), Chu(r, 5),
             Chu(r, 6), r.GetDecimal(7), (TrangThaiDon)r.GetInt32(8),
             r.IsDBNull(9) ? null : Enum.Parse<HinhThucThanhToan>(r.GetString(9)), r.GetString(10),
-            r.IsDBNull(11) ? TrangThaiInBep.ChuaGui : PhieuBepRepository.TuMucChuY(r.GetInt32(11))),
+            r.IsDBNull(11) ? TrangThaiInBep.ChuaGui : PhieuBepRepository.TuMucChuY(r.GetInt32(11)), (TrangThaiGiao)r.GetInt32(12)),
         ("@ToiDa", toiDa), ("@Tu", boLoc.TuNgay.Date), ("@Den", boLoc.DenNgay.Date.AddDays(1)),
-        ("@TrangThai", (int?)boLoc.TrangThai), ("@LoaiDon", boLoc.LoaiDon?.ToString()), ("@TuKhoa", boLoc.TuKhoa)));
+        ("@TrangThai", (int?)boLoc.TrangThai), ("@LoaiDon", boLoc.LoaiDon?.ToString()), ("@TuKhoa", boLoc.TuKhoa),
+        ("@Giao", (int?)boLoc.Giao)));
 
     // ----- Ghi đơn -----
 
@@ -221,19 +225,65 @@ public class DonHangRepository : IDonHangRepository
             LuuChiTiet(connection, tran, don, ma);
             if (khoanThu is { } thu)
             {
-                Chay(connection, tran,
-                    """
-                    INSERT INTO dbo.ThanhToan (MaDonHang, HinhThuc, SoTienCanThu, TienLamTron, TienKhachDua, TienThua, MaNguoiThu)
-                    VALUES (@Ma, @HinhThuc, @CanThu, @LamTron, @KhachDua, @Thua, @NguoiThu);
-                    UPDATE dbo.DonHang SET TrangThai = 2 WHERE MaDonHang = @Ma;
-                    """,
-                    ("@Ma", ma), ("@HinhThuc", thu.HinhThuc.ToString()), ("@CanThu", thu.CanThu), ("@LamTron", thu.TienLamTron),
-                    ("@KhachDua", thu.TienKhachDua), ("@Thua", thu.TienThua), ("@NguoiThu", maNguoi));
+                GhiKhoanThu(connection, tran, ma, maNguoi, thu);
+                Chay(connection, tran, "UPDATE dbo.DonHang SET TrangThai = 2 WHERE MaDonHang = @Ma", ("@Ma", ma));
             }
             PhieuBepRepository.GuiThayDoi(connection, tran, don, ma, maNguoi, guiBep);
             tran.Commit();
             return ma;
         });
+
+    private static void GhiKhoanThu(SqlConnection connection, SqlTransaction tran, int maDon, int maNguoi, KhoanThu thu) =>
+        Chay(connection, tran,
+            """
+            INSERT INTO dbo.ThanhToan (MaDonHang, HinhThuc, SoTienCanThu, TienLamTron, TienKhachDua, TienThua, MaNguoiThu)
+            VALUES (@Ma, @HinhThuc, @CanThu, @LamTron, @KhachDua, @Thua, @NguoiThu)
+            """,
+            ("@Ma", maDon), ("@HinhThuc", thu.HinhThuc.ToString()), ("@CanThu", thu.CanThu), ("@LamTron", thu.TienLamTron),
+            ("@KhachDua", thu.TienKhachDua), ("@Thua", thu.TienThua), ("@NguoiThu", maNguoi));
+
+    // ----- Giao hàng -----
+
+    public bool DoiTrangThaiGiao(DonHang don, TrangThaiGiao moi, int maNguoi, string? lyDo = null) => _dbHelper.ThucThi(connection =>
+    {
+        using var tran = connection.BeginTransaction();
+        var soDong = Chay(connection, tran,
+            """
+            UPDATE dbo.DonHang SET TrangThaiGiao = @Moi,
+                NgayDiGiao = CASE @Moi WHEN 0 THEN NULL WHEN 1 THEN GETDATE() ELSE NgayDiGiao END,
+                NgayGiao = CASE @Moi WHEN 2 THEN GETDATE() END
+            WHERE MaDonHang = @Ma AND LoaiDon = N'GiaoHang' AND TrangThai <> 0 AND TrangThaiGiao = @Cu AND PhienBan = @PhienBan
+            """,
+            ("@Moi", (int)moi), ("@Cu", (int)don.TrangThaiGiao), ("@Ma", don.MaDonHang), ("@PhienBan", don.PhienBan));
+        if (soDong != 1)
+            return false;
+        // Đi giao và đã giao xem được ngay trên đơn. Đưa về thì hai mốc giờ bị xóa, nên phải để lại dấu.
+        if (moi == TrangThaiGiao.ChoGiao)
+            NhatKyRepository.Ghi(connection, tran, maNguoi, LoaiNhatKy.GiaoKhongDuoc, $"Đơn {don.SoDon}",
+                $"Đang giao, {MoTaNhatKy.Tien(don.TongTien)}", "Đưa về chờ giao", lyDo);
+        tran.Commit();
+        return true;
+    });
+
+    public bool ThuTienGiao(DonHang don, int maNguoi, KhoanThu khoanThu) => _dbHelper.ThucThi(connection =>
+    {
+        using var tran = connection.BeginTransaction();
+        // Khóa dòng ca trước khi đụng tới đơn, cùng thứ tự với Luu và ChotCa.
+        var thieuCa = CanMoCa(connection, tran, maNguoi);
+        var soDong = Chay(connection, tran,
+            """
+            UPDATE dbo.DonHang SET TrangThai = 2, TrangThaiGiao = 2, NgayGiao = GETDATE()
+            WHERE MaDonHang = @Ma AND TrangThai = 1 AND TrangThaiGiao = 1 AND PhienBan = @PhienBan
+            """,
+            ("@Ma", don.MaDonHang), ("@PhienBan", don.PhienBan));
+        if (soDong != 1)
+            return false;
+        if (thieuCa)
+            throw new ChuaMoCaException();
+        GhiKhoanThu(connection, tran, don.MaDonHang, maNguoi, khoanThu);
+        tran.Commit();
+        return true;
+    });
 
     public TinDonMoi HoiDonMoi(int? sauMa) => _dbHelper.ThucThi(connection => Doc(connection, null,
         """
@@ -321,7 +371,7 @@ public class DonHangRepository : IDonHangRepository
             """,
             r => (int?)r.GetInt32(0), [.. ThamSoDon(don, maKhach), ("@Nguoi", maNguoi), ("@KhoaLuu", don.KhoaLuu)]).FirstOrDefault();
 
-    /// <summary>Chỉ sửa được khi đơn còn nháp và chưa ai sửa kể từ lúc mở.</summary>
+    /// <summary>Chỉ sửa được khi đơn còn nháp, hàng chưa đi giao và chưa ai sửa kể từ lúc mở.</summary>
     private static int? CapNhatDon(SqlConnection connection, SqlTransaction tran, DonHang don, int? maKhach)
     {
         var soDong = Chay(connection, tran,
@@ -329,7 +379,7 @@ public class DonHangRepository : IDonHangRepository
             UPDATE dbo.DonHang SET MaKhachHang = @MaKhach, TenKhach = @TenKhach, SoDienThoai = @DienThoai, BanHoacDiaChi = @Ban,
                 LoaiDon = @LoaiDon, MaGiamGia = @MaGiam, TamTinh = @TamTinh, TienGiam = @TienGiam, TongPhuPhi = @PhuPhi,
                 TyLeVAT = @TyLeVat, TienVAT = @TienVat, TongTien = @TongTien, GhiChu = @GhiChu
-            WHERE MaDonHang = @Ma AND TrangThai = 1 AND PhienBan = @PhienBan
+            WHERE MaDonHang = @Ma AND TrangThai = 1 AND TrangThaiGiao = 0 AND PhienBan = @PhienBan
             """,
             [.. ThamSoDon(don, maKhach), ("@Ma", don.MaDonHang), ("@PhienBan", don.PhienBan)]);
         if (soDong != 1)
