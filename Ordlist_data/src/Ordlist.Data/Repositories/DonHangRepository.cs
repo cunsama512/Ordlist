@@ -56,8 +56,10 @@ public class DonHangRepository : IDonHangRepository
             r => DocMaGiam(r, 0));
 
         var phuPhi = Doc(connection, null,
-            "SELECT MaPhuPhi, TenPhuPhi, NhomPhuPhi, LoaiPhuPhi, GiaTri FROM dbo.PhuPhi WHERE TrangThai = 1 ORDER BY NhomPhuPhi, TenPhuPhi",
-            r => new KhoanPhi(r.GetInt32(0), r.GetString(1), Enum.Parse<NhomPhi>(r.GetString(2)), Enum.Parse<CachTinh>(r.GetString(3)), r.GetDecimal(4)));
+            "SELECT MaPhuPhi, TenPhuPhi, NhomPhuPhi, LoaiPhuPhi, GiaTri, ApDungTaiCho, ApDungMangDi, ApDungGiaoHang"
+            + " FROM dbo.PhuPhi WHERE TrangThai = 1 ORDER BY NhomPhuPhi, TenPhuPhi",
+            r => new KhoanPhi(r.GetInt32(0), r.GetString(1), Enum.Parse<NhomPhi>(r.GetString(2)), Enum.Parse<CachTinh>(r.GetString(3)), r.GetDecimal(4),
+                KhuyenMaiRepository.DocApDung(r, 5)));
 
         var quan = DocQuan(connection);
         return new ThucDonBanHang(nhom, mon, combo, maGiam, phuPhi, quan);
@@ -159,13 +161,17 @@ public class DonHangRepository : IDonHangRepository
 
         don.PhuPhi.AddRange(Doc(connection, tran,
             """
-            SELECT MaPhuPhi, TenPhuPhi, NhomPhuPhi, LoaiPhuPhi, GiaTri, ThanhTienPhuPhi
-            FROM dbo.ChiTietPhuPhi WHERE MaDonHang = @Ma ORDER BY MaChiTietPhuPhi
+            SELECT ct.MaPhuPhi, ct.TenPhuPhi, ct.NhomPhuPhi, ct.LoaiPhuPhi, ct.GiaTri, ct.ThanhTienPhuPhi,
+                   ISNULL(p.ApDungTaiCho, 1), ISNULL(p.ApDungMangDi, 1), ISNULL(p.ApDungGiaoHang, 1)
+            FROM dbo.ChiTietPhuPhi ct LEFT JOIN dbo.PhuPhi p ON p.MaPhuPhi = ct.MaPhuPhi
+            WHERE ct.MaDonHang = @Ma ORDER BY ct.MaChiTietPhuPhi
             """,
             r => new DongPhuPhi
             {
                 MaPhuPhi = r.IsDBNull(0) ? null : r.GetInt32(0), Ten = r.GetString(1), Nhom = Enum.Parse<NhomPhi>(r.GetString(2)),
-                Cach = Enum.Parse<CachTinh>(r.GetString(3)), GiaTri = r.GetDecimal(4), ThanhTien = r.GetDecimal(5)
+                Cach = Enum.Parse<CachTinh>(r.GetString(3)), GiaTri = r.GetDecimal(4), ThanhTien = r.GetDecimal(5), DaLuu = true,
+                // Chủ quán có đổi loại đơn áp dụng thì khoản đã lưu vẫn được tính, để tổng tiền đơn cũ không đổi.
+                ApDung = KhuyenMaiRepository.DocApDung(r, 6) | don.LoaiDon.ThanhApDung()
             },
             ("@Ma", maDonHang)));
         return don;

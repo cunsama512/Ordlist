@@ -171,13 +171,38 @@ public class CaiDatSqlServerTests(CsdlTam csdl) : IClassFixture<CsdlTam>
     public void PhuPhi_Them_Sua_ChanGhiDe()
     {
         var kho = new KhuyenMaiRepository(csdl.Db);
-        kho.ThemPhuPhi(new PhuPhi { TenPhuPhi = "Phí đóng gói thử", Nhom = NhomPhuPhi.Khac, Loai = LoaiGiaTri.SoTien, GiaTri = 3000 }, 1);
+        kho.ThemPhuPhi(new PhuPhi { TenPhuPhi = "Phí đóng gói thử", Nhom = NhomPhuPhi.Khac, Loai = LoaiGiaTri.SoTien, GiaTri = 3000,
+            ApDung = LoaiDonApDung.TaiCho | LoaiDonApDung.GiaoHang }, 1);
         PhuPhi Doc() => kho.LayPhuPhi().Single(p => p.TenPhuPhi == "Phí đóng gói thử");
         var (may1, may2) = (Doc(), Doc());
-        may1.GiaTri = 4000;
+        Assert.Equal(LoaiDonApDung.TaiCho | LoaiDonApDung.GiaoHang, may1.ApDung);
+        (may1.GiaTri, may1.ApDung) = (4000, LoaiDonApDung.MangDi);
         Assert.Equal(KetQuaGhi.ThanhCong, kho.SuaPhuPhi(may1, 1));
         Assert.Equal(KetQuaGhi.NguoiKhacDaSua, kho.SuaPhuPhi(may2, 1));
-        Assert.Equal(4000, Doc().GiaTri);
+        Assert.Equal((4000, LoaiDonApDung.MangDi), (Doc().GiaTri, Doc().ApDung));
+    }
+
+    [CanSqlServerFact]
+    public void CapNhat17_SuaKhoanMau_GiuKhoanCuaQuan_VaKhongDeLenLuaChonSauDo()
+    {
+        var kho = new KhuyenMaiRepository(csdl.Db);
+        csdl.Doc("ALTER TABLE dbo.PhuPhi DROP CONSTRAINT CK_PhuPhi_ApDung, DF_PhuPhi_ApDungTaiCho, DF_PhuPhi_ApDungMangDi, DF_PhuPhi_ApDungGiaoHang; "
+                 + "ALTER TABLE dbo.PhuPhi DROP COLUMN ApDungTaiCho, ApDungMangDi, ApDungGiaoHang");
+        csdl.Doc("INSERT dbo.PhuPhi (KyHieu, TenPhuPhi, NhomPhuPhi, LoaiPhuPhi, GiaTri) VALUES ('PP_RIENG', N'Khoản riêng', N'Khac', N'SoTien', 1000)");
+        LoaiDonApDung ApDung(string ten) => kho.LayPhuPhi().First(p => p.TenPhuPhi.Contains(ten)).ApDung;
+
+        CsdlTam.ChayScript(csdl.Db, "cap_nhat/17_phu_phi_loai_don.sql");
+        Assert.Equal(LoaiDonApDung.TaiCho, ApDung("phòng lạnh"));
+        Assert.Equal(LoaiDonApDung.TatCa, ApDung("khăn lạnh"));
+        Assert.Equal(LoaiDonApDung.MangDi | LoaiDonApDung.GiaoHang, ApDung("hộp xốp"));
+        Assert.Equal(LoaiDonApDung.MangDi | LoaiDonApDung.GiaoHang, ApDung("Khoản riêng"));
+        Assert.Equal(LoaiDonApDung.GiaoHang, ApDung("nội khu"));
+
+        var phi = kho.LayPhuPhi().First(p => p.TenPhuPhi.Contains("phòng lạnh"));
+        phi.ApDung = LoaiDonApDung.TatCa;
+        kho.SuaPhuPhi(phi, 1);
+        CsdlTam.ChayScript(csdl.Db, "cap_nhat/17_phu_phi_loai_don.sql");
+        Assert.Equal(LoaiDonApDung.TatCa, ApDung("phòng lạnh"));
     }
 
     [CanSqlServerFact]

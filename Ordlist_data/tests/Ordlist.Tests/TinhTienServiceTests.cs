@@ -55,10 +55,16 @@ public class TinhTienServiceTests
     [Fact]
     public void PhuPhi_TheoLoaiDon()
     {
-        DongPhuPhi[] phi = [Phi(15_000, NhomPhi.GiaoHang), Phi(5_000), Phi(5, cach: CachTinh.PhanTram)];
-        Assert.Equal(0, TaoDon(LoaiDon.TaiCho, 100_000, null, 8, phi).TongPhuPhi);
-        Assert.Equal(10_000, TaoDon(LoaiDon.MangDi, 100_000, null, 8, phi).TongPhuPhi);
-        Assert.Equal(25_000, TaoDon(LoaiDon.GiaoHang, 100_000, null, 8, phi).TongPhuPhi);
+        DongPhuPhi[] phi =
+        [
+            new() { Ten = "Giao hàng", GiaTri = 15_000, Nhom = NhomPhi.GiaoHang, ApDung = LoaiDonApDung.GiaoHang },
+            new() { Ten = "Hộp", GiaTri = 5_000, ApDung = LoaiDonApDung.MangDi | LoaiDonApDung.GiaoHang },
+            new() { Ten = "Phòng lạnh", GiaTri = 5, Cach = CachTinh.PhanTram, ApDung = LoaiDonApDung.TaiCho },
+            new() { Ten = "Tự nhập", GiaTri = 1_000 }
+        ];
+        Assert.Equal(6_000, TaoDon(LoaiDon.TaiCho, 100_000, null, 8, phi).TongPhuPhi);
+        Assert.Equal(6_000, TaoDon(LoaiDon.MangDi, 100_000, null, 8, phi).TongPhuPhi);
+        Assert.Equal(21_000, TaoDon(LoaiDon.GiaoHang, 100_000, null, 8, phi).TongPhuPhi);
     }
 
     [Theory]

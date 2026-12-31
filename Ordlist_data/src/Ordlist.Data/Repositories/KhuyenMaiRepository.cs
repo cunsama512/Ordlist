@@ -93,7 +93,8 @@ public class KhuyenMaiRepository(DbHelper dbHelper) : IKhuyenMaiRepository
     {
         using var command = new SqlCommand(
             """
-            SELECT MaPhuPhi, TenPhuPhi, NhomPhuPhi, LoaiPhuPhi, GiaTri, TrangThai, PhienBan
+            SELECT MaPhuPhi, TenPhuPhi, NhomPhuPhi, LoaiPhuPhi, GiaTri, TrangThai, PhienBan,
+                   ApDungTaiCho, ApDungMangDi, ApDungGiaoHang
             FROM dbo.PhuPhi WHERE @Ma IS NULL OR MaPhuPhi = @Ma ORDER BY TrangThai DESC, NhomPhuPhi, MaPhuPhi
             """, connection, transaction);
         command.Parameters.Add("@Ma", SqlDbType.Int).Value = (object?)ma ?? DBNull.Value;
@@ -109,19 +110,27 @@ public class KhuyenMaiRepository(DbHelper dbHelper) : IKhuyenMaiRepository
                 Loai = Enum.Parse<LoaiGiaTri>(reader.GetString(3)),
                 GiaTri = reader.GetDecimal(4),
                 TrangThai = reader.GetBoolean(5),
-                PhienBan = reader.GetSqlBinary(6).Value
+                PhienBan = reader.GetSqlBinary(6).Value,
+                ApDung = DocApDung(reader, 7)
             });
         }
         return danhSach;
     }
+
+    /// <summary>Đọc ba cột ApDungTaiCho, ApDungMangDi, ApDungGiaoHang liền nhau.</summary>
+    internal static LoaiDonApDung DocApDung(SqlDataReader reader, int cot) =>
+        (reader.GetBoolean(cot) ? LoaiDonApDung.TaiCho : 0)
+        | (reader.GetBoolean(cot + 1) ? LoaiDonApDung.MangDi : 0)
+        | (reader.GetBoolean(cot + 2) ? LoaiDonApDung.GiaoHang : 0);
 
     public void ThemPhuPhi(PhuPhi phuPhi, int maNguoi) => dbHelper.ThucThi(connection =>
     {
         using var transaction = connection.BeginTransaction();
         using var command = new SqlCommand(
             """
-            INSERT INTO dbo.PhuPhi (KyHieu, TenPhuPhi, NhomPhuPhi, LoaiPhuPhi, GiaTri, TrangThai)
-            VALUES (@KyHieu, @Ten, @Nhom, @Loai, @GiaTri, @TrangThai)
+            INSERT INTO dbo.PhuPhi (KyHieu, TenPhuPhi, NhomPhuPhi, LoaiPhuPhi, GiaTri, TrangThai,
+                                    ApDungTaiCho, ApDungMangDi, ApDungGiaoHang)
+            VALUES (@KyHieu, @Ten, @Nhom, @Loai, @GiaTri, @TrangThai, @TaiCho, @MangDi, @GiaoHang)
             """, connection, transaction);
         // Cột KyHieu bắt buộc và không được trùng, nhưng người dùng không cần tới nên app tự đặt.
         command.Parameters.Add("@KyHieu", SqlDbType.VarChar, 30).Value = $"PP_{Guid.NewGuid():N}"[..19];
@@ -139,7 +148,8 @@ public class KhuyenMaiRepository(DbHelper dbHelper) : IKhuyenMaiRepository
         using var command = new SqlCommand(
             """
             UPDATE dbo.PhuPhi
-            SET TenPhuPhi = @Ten, NhomPhuPhi = @Nhom, LoaiPhuPhi = @Loai, GiaTri = @GiaTri, TrangThai = @TrangThai
+            SET TenPhuPhi = @Ten, NhomPhuPhi = @Nhom, LoaiPhuPhi = @Loai, GiaTri = @GiaTri, TrangThai = @TrangThai,
+                ApDungTaiCho = @TaiCho, ApDungMangDi = @MangDi, ApDungGiaoHang = @GiaoHang
             WHERE MaPhuPhi = @Ma AND PhienBan = @PhienBan
             """, connection, transaction);
         command.Parameters.Add("@Ma", SqlDbType.Int).Value = phuPhi.MaPhuPhi;
@@ -179,6 +189,9 @@ public class KhuyenMaiRepository(DbHelper dbHelper) : IKhuyenMaiRepository
         command.Parameters.Add("@Ten", SqlDbType.NVarChar, 120).Value = p.TenPhuPhi;
         command.Parameters.Add("@Nhom", SqlDbType.NVarChar, 20).Value = p.Nhom.ToString();
         ThemGiaTri(command, p.Loai, p.GiaTri, p.TrangThai);
+        command.Parameters.Add("@TaiCho", SqlDbType.Bit).Value = p.ApDung.Gom(LoaiDon.TaiCho);
+        command.Parameters.Add("@MangDi", SqlDbType.Bit).Value = p.ApDung.Gom(LoaiDon.MangDi);
+        command.Parameters.Add("@GiaoHang", SqlDbType.Bit).Value = p.ApDung.Gom(LoaiDon.GiaoHang);
     }
 
     private static void ThemGiaTri(SqlCommand command, LoaiGiaTri loai, decimal giaTri, bool trangThai)

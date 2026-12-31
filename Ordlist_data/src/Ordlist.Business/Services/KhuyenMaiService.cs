@@ -78,6 +78,10 @@ public partial class KhuyenMaiService(IKhuyenMaiRepository repository, KiemTraQu
             return new("Vui lòng nhập tên phụ phí (tối đa 120 ký tự).", nameof(p.TenPhuPhi));
         if (KiemTraGiaTri(p.Loai, p.GiaTri) is { } loi)
             return loi;
+        if (p.Nhom == NhomPhuPhi.GiaoHang)
+            p.ApDung = LoaiDonApDung.GiaoHang;
+        if ((p.ApDung & LoaiDonApDung.TatCa) == LoaiDonApDung.KhongCo)
+            return new("Hãy chọn ít nhất một loại đơn được thu phụ phí này.", nameof(p.ApDung));
 
         if (p.MaPhuPhi != 0)
             return repository.SuaPhuPhi(p, maNguoiThucHien) == KetQuaGhi.NguoiKhacDaSua ? LoiNhapLieu.NguoiKhacDaSua : null;

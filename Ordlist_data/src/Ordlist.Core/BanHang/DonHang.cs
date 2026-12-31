@@ -75,13 +75,8 @@ public sealed class DonHang
 
     public bool Trong => Mon.Count == 0 && Combo.Count == 0;
 
-    /// <summary>Phụ phí được tính theo loại đơn: tại quán không có, mang đi không có phí giao hàng.</summary>
-    public IEnumerable<DongPhuPhi> PhuPhiApDung => LoaiDon switch
-    {
-        LoaiDon.TaiCho => [],
-        LoaiDon.MangDi => PhuPhi.Where(p => p.Nhom != NhomPhi.GiaoHang),
-        _ => PhuPhi
-    };
+    /// <summary>Phụ phí được tính cho loại đơn hiện tại. Khoản không hợp loại đơn vẫn nằm trong PhuPhi, để đổi lại loại đơn không phải chọn lại.</summary>
+    public IEnumerable<DongPhuPhi> PhuPhiApDung => PhuPhi.Where(p => p.ApDung.Gom(LoaiDon));
 }
 
 public sealed class DongMon
@@ -133,6 +128,10 @@ public sealed class DongPhuPhi
     public NhomPhi Nhom { get; init; } = NhomPhi.Khac;
     public CachTinh Cach { get; init; } = CachTinh.SoTien;
     public decimal GiaTri { get; init; }
+    /// <summary>Khoản tự nhập thì dùng được cho mọi loại đơn.</summary>
+    public LoaiDonApDung ApDung { get; init; } = LoaiDonApDung.TatCa;
+    /// <summary>Đã nằm trong đơn dưới CSDL. Khoản này giữ nguyên mức thu lúc chọn, như giá món.</summary>
+    public bool DaLuu { get; init; }
     public decimal ThanhTien { get; set; }
 }
 
