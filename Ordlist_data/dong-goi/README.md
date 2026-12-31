@@ -56,7 +56,7 @@ Cài không cần bấm: `Ordlist-Setup-1.0.0.exe /VERYSILENT /VAITRO=mayphu`, h
 | `Ordlist.iss` | Kịch bản Inno Setup: các trang, kiểm tra máy, cập nhật, gỡ |
 | `cai-sql.ps1` | Nằm trong `Setup.exe`, cài và cấu hình SQL Server trên máy khách |
 | `dong-goi.ps1` | Dựng `Setup.exe` |
-| `thu-bo-cai.ps1` | Cài, mở, cập nhật rồi gỡ thử. Chỉ chạy trên máy thử; GitHub Actions tự chạy khi thư mục này thay đổi |
+| `thu-bo-cai.ps1` | Cài, mở, cập nhật rồi gỡ thử. Chỉ chạy trên máy thử; GitHub Actions tự chạy khi mã nguồn thay đổi |
 | `Vietnamese.isl` | Bản dịch của cộng đồng Inno Setup |
 
 Không đổi `AppId` trong `Ordlist.iss`, nếu không Windows sẽ coi bản mới là một chương trình khác.

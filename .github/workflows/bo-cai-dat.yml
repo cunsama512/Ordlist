@@ -5,8 +5,9 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'Ordlist_data/dong-goi/**'
-      - 'Ordlist_data/Directory.Build.props'
+      - 'Ordlist_data/**'
+      - 'database/**'
+      - '!**/*.md'
       - '.github/workflows/bo-cai-dat.yml'
 
 permissions:
