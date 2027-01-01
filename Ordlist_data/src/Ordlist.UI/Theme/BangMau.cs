@@ -32,6 +32,10 @@ public sealed record BangMau
     /// <summary>Nửa bên trái của màn hình đăng nhập.</summary>
     public required Color NenGioiThieu { get; init; }
     public required Color Loi { get; init; }
+    /// <summary>Nền dòng đơn chưa thu tiền. Ba màu nền này đủ nhạt để chữ Chu và Loi vẫn đọc rõ.</summary>
+    public required Color NenChuaThu { get; init; }
+    public required Color NenDonCu { get; init; }
+    public required Color NenDangGiao { get; init; }
 
     public static readonly BangMau Sang = new()
     {
@@ -54,7 +58,10 @@ public sealed record BangMau
         ChuMenu = Ma(0x33507D),
         MenuDangChon = Color.White,
         NenGioiThieu = Ma(0xCFE1FB),
-        Loi = Ma(0xB42318)
+        Loi = Ma(0xB42318),
+        NenChuaThu = Ma(0xFFF0CC),
+        NenDonCu = Ma(0xFCDEDA),
+        NenDangGiao = Ma(0xCDE2FD)
     };
 
     public static readonly BangMau Toi = new()
@@ -78,7 +85,10 @@ public sealed record BangMau
         ChuMenu = Ma(0xB4C3DB),
         MenuDangChon = Ma(0x24406E),
         NenGioiThieu = Ma(0x172B4E),
-        Loi = Ma(0xFFB4A8)
+        Loi = Ma(0xFFB4A8),
+        NenChuaThu = Ma(0x4A3B1E),
+        NenDonCu = Ma(0x522A33),
+        NenDangGiao = Ma(0x1F4473)
     };
 
     private static Color Ma(int rgb) => Color.FromArgb(255, Color.FromArgb(rgb));

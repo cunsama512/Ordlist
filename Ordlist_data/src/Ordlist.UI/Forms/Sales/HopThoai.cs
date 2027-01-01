@@ -1,9 +1,12 @@
+using Ordlist.Business;
 using Ordlist.Business.Services;
 using Ordlist.Core.BanHang;
 using Ordlist.Core.Exceptions;
 using Ordlist.UI.Theme;
 
 namespace Ordlist.UI.Forms.Sales;
+
+public enum ChonDonTrung { QuayLai, MoDonDo, VanTaoMoi }
 
 /// <summary>Khung chung của các hộp thoại bán hàng: nội dung ở trên, hai nút ở dưới.</summary>
 public class HopThoai : FormCoSo
@@ -111,6 +114,29 @@ public class HopThoai : FormCoSo
             return false;
         don.VanBanDuHet.UnionWith(ex.Ten);
         return true;
+    }
+
+    /// <summary>Không chặn hẳn, vì một bàn có lúc tách hai hóa đơn. Nút mặc định là mở đơn đã có.</summary>
+    public static ChonDonTrung HoiDonTrung(IWin32Window chuSoHuu, DonHang dangLap, DonTrung trung)
+    {
+        var don = trung.Don;
+        var noi = !trung.TheoBan ? $"Số {don.SoDienThoai}"
+            : int.TryParse(don.BanHoacDiaChi, out _) ? $"Bàn {don.BanHoacDiaChi}" : don.BanHoacDiaChi;
+        var daGui = don.PhieuBep != Core.Enums.TrangThaiInBep.ChuaGui;
+        var moDon = new TaskDialogCommandLinkButton($"Mở đơn {don.SoThuTu}",
+            dangLap.MaDonHang == 0 ? "Đơn đang lập sẽ bỏ, app nhắc lại các món vừa bấm." : $"Đơn {dangLap.SoThuTu} vẫn còn trong mục Đơn hàng.");
+        var taoMoi = new TaskDialogCommandLinkButton("Vẫn tiếp tục với đơn này", "Chọn khi khách tách hóa đơn. Bếp sẽ nhận thêm các món trong đơn này.");
+        var chon = TaskDialog.ShowDialog(chuSoHuu, new TaskDialogPage
+        {
+            Caption = "Ordlist",
+            Heading = $"{noi} đã có đơn {don.SoThuTu} chưa thu tiền",
+            Text = $"{don.TenNguoiLap} lập lúc {don.NgayDat:HH':'mm}, {TienTe.Tien(don.TongTien)}, {(daGui ? "đã gửi bếp" : "chưa gửi bếp")}.",
+            Icon = TaskDialogIcon.Warning,
+            Buttons = { moDon, taoMoi, TaskDialogButton.Cancel },
+            DefaultButton = moDon,
+            AllowCancel = true
+        });
+        return chon == moDon ? ChonDonTrung.MoDonDo : chon == taoMoi ? ChonDonTrung.VanTaoMoi : ChonDonTrung.QuayLai;
     }
 
     /// <summary>Lỗi có câu tiếng Việt hiện thẳng được cho người dùng.</summary>

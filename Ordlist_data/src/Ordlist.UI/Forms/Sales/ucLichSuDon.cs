@@ -42,9 +42,14 @@ public class ucLichSuDon : TrangCoSo
     private readonly Button _btnMoPhong = new();
 #endif
     private readonly DataGridView _bang = new();
+    private readonly FlowLayoutPanel _pnlTong = new();
+    private readonly Label _lblChuaThu = new();
+    private readonly Label _lblMauChuaThu = new();
+    private readonly Label _lblMauDonCu = new();
+    private readonly Label _lblMauDangGiao = new();
     private readonly Panel _pnlXem = new();
     private readonly Label _lblTomTat = new();
-    private readonly Font _fontDonCu = new("Segoe UI", 9.5F, FontStyle.Bold);
+    private readonly Font _fontDam = new("Segoe UI", 9.5F, FontStyle.Bold);
     private readonly Panel _pnlCuon = new();
     private readonly PictureBox _anhHoaDon = new();
     private readonly Label _lblThongBao = new();
@@ -76,12 +81,13 @@ public class ucLichSuDon : TrangCoSo
         TaoThanhLoc();
         TaoThanhNut();
         TaoBang();
+        TaoDongTong();
         TaoKhungXem();
         _lblThongBao.Dock = DockStyle.Bottom;
         _lblThongBao.Height = 26;
         _lblThongBao.Font = new Font("Segoe UI", 9F);
         _lblThongBao.TextAlign = ContentAlignment.MiddleLeft;
-        Controls.AddRange([_bang, _pnlXem, _pnlNut, _pnlLoc, _lblThongBao]);
+        Controls.AddRange([_bang, _pnlTong, _pnlXem, _pnlNut, _pnlLoc, _lblThongBao]);
         ResumeLayout(false);
         PerformLayout();
         CapNhatNut();
@@ -205,11 +211,40 @@ public class ucLichSuDon : TrangCoSo
             if (!_dangVe)
                 await XemAsync();
         };
+        // Dòng đang chọn giữ màu trạng thái, nên thêm vạch ở mép trái để vẫn thấy rõ.
+        _bang.RowPostPaint += (_, e) =>
+        {
+            if (!_bang.Rows[e.RowIndex].Selected)
+                return;
+            using var to = new SolidBrush(GiaoDien.Mau.NhanManh);
+            e.Graphics.FillRectangle(to, e.RowBounds.Left, e.RowBounds.Top, LogicalToDeviceUnits(4), e.RowBounds.Height - 1);
+        };
         _bang.CellDoubleClick += (_, e) =>
         {
             if (e.RowIndex >= 0 && _btnMo.Enabled)
                 _btnMo.PerformClick();
         };
+    }
+
+    /// <summary>Ngay trên bảng: tổng tiền chưa thu và chú thích màu của các dòng.</summary>
+    private void TaoDongTong()
+    {
+        _pnlTong.Dock = DockStyle.Top;
+        _pnlTong.AutoSize = true;
+        _pnlTong.Padding = new Padding(0, 0, 0, 6);
+        foreach (var (o, chu) in new[] { (_lblChuaThu, ""), (_lblMauChuaThu, "Chưa thu"), (_lblMauDonCu, "Đơn cũ chưa thu"), (_lblMauDangGiao, "Đang giao") })
+        {
+            o.AutoSize = true;
+            o.Font = new Font("Segoe UI", 9F);
+            o.Margin = new Padding(0, 4, 8, 0);
+            o.Padding = new Padding(8, 3, 8, 3);
+            o.Text = chu;
+            _pnlTong.Controls.Add(o);
+        }
+        _lblChuaThu.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+        _lblChuaThu.Margin = new Padding(0, 0, 12, 0);
+        _lblChuaThu.Padding = new Padding(0, 3, 0, 3);
+        _lblChuaThu.Visible = false;
     }
 
     private void TaoKhungXem()
@@ -261,6 +296,9 @@ public class ucLichSuDon : TrangCoSo
 #endif
         ToMau.Bang(_bang, mau);
         _lblThongBao.ForeColor = mau.ChuPhu;
+        _lblChuaThu.ForeColor = mau.Chu;
+        foreach (var (o, nen) in new[] { (_lblMauChuaThu, mau.NenChuaThu), (_lblMauDonCu, mau.NenDonCu), (_lblMauDangGiao, mau.NenDangGiao) })
+            (o.BackColor, o.ForeColor) = (nen, mau.Chu);
         VeBang();
     }
 
@@ -284,7 +322,7 @@ public class ucLichSuDon : TrangCoSo
             _dongHo.Dispose();
             _choGo.Dispose();
             _anhHoaDon.Image?.Dispose();
-            _fontDonCu.Dispose();
+            _fontDam.Dispose();
         }
         base.Dispose(disposing);
     }
@@ -328,6 +366,10 @@ public class ucLichSuDon : TrangCoSo
 
     private void VeBang()
     {
+        var mau = GiaoDien.Mau;
+        var chuaThu = _danhSach.Where(d => d.TrangThai == TrangThaiDon.Nhap).ToList();
+        _lblChuaThu.Visible = chuaThu.Count > 0;
+        _lblChuaThu.Text = $"Chưa thu: {chuaThu.Count} đơn, {TienTe.Tien(chuaThu.Sum(d => d.TongTien))}";
         var maDangChon = MaDangChon;
         var cacDong = new List<DataGridViewRow>(_danhSach.Count);
         DataGridViewRow? dongChon = null;
@@ -336,17 +378,17 @@ public class ucLichSuDon : TrangCoSo
             var dong = _bang.TaoDong(don.SoThuTu, don.SoDon, don.NgayDat.ToString("dd'/'MM'/'yyyy HH':'mm"), don.LoaiDon.TenHienThi(),
                 don.TenKhach ?? don.BanHoacDiaChi ?? "", TienTe.So(don.TongTien), don is { LaDonCu: true, DangGiao: false } ? "Đơn cũ" : don.TinhTrang, don.PhieuBep.TenHienThi(), don.TenNguoiLap);
             dong.Tag = don;
-            if (don.LaDonCu)
-                dong.Cells[6].Style.Font = _fontDonCu;
+            if (don.TrangThai == TrangThaiDon.Nhap)
+                dong.Cells[6].Style.Font = _fontDam;
             if (don.PhieuBep is TrangThaiInBep.LoiIn or TrangThaiInBep.KhongRo)
                 dong.Cells[7].Style.ForeColor = GiaoDien.Mau.Loi;
-            dong.DefaultCellStyle.ForeColor = don.TrangThai switch
+            if (don.TrangThai == TrangThaiDon.DaHuy)
+                dong.DefaultCellStyle.ForeColor = mau.ChuPhu;
+            if (NenDong(don, mau) is { } nen)
             {
-                TrangThaiDon.DaHuy => GiaoDien.Mau.ChuPhu,
-                TrangThaiDon.Nhap => GiaoDien.Mau.ChuNhanManh,
-                _ when don.DangGiao => GiaoDien.Mau.ChuNhanManh,
-                _ => GiaoDien.Mau.Chu
-            };
+                dong.DefaultCellStyle.BackColor = nen;
+                dong.DefaultCellStyle.SelectionBackColor = NutBo.Pha(nen, mau.Chu, 0.09F);
+            }
             if (don.MaDonHang == maDangChon)
                 dongChon = dong;
             cacDong.Add(dong);
@@ -357,6 +399,13 @@ public class ucLichSuDon : TrangCoSo
             _bang.CurrentCell = dongChon.Cells[0];
         _dangVe = false;
     }
+
+    /// <summary>Null là nền thường: đơn đã thu hoặc đã hủy. Chữ ở cột Trạng thái vẫn nói đủ, màu chỉ giúp nhìn nhanh.</summary>
+    private static Color? NenDong(DonTomTat don, BangMau mau) =>
+        don.DangGiao ? mau.NenDangGiao
+        : don.LaDonCu ? mau.NenDonCu
+        : don.TrangThai == TrangThaiDon.Nhap ? mau.NenChuaThu
+        : null;
 
     // ----- Xem một đơn -----
 

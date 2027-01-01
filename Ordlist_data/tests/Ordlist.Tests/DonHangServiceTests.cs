@@ -31,7 +31,8 @@ public class DonHangServiceTests
         public MauPhieu LayMauPhieu() => new(LayThucDon().Quan, null, null);
         public KhachQuen? TimKhach(string dienThoai) => dienThoai == "0911223344" ? new(1, "Minh Anh", "Thủ Đức") : null;
         public DonHang? LayTheoMa(int ma) => Don.GetValueOrDefault(ma);
-        public IReadOnlyList<DonTomTat> Tim(BoLocDon boLoc, int toiDa) { BoLocCuoi = boLoc; return []; }
+        public List<DonTomTat> KetQuaTim = [];
+        public IReadOnlyList<DonTomTat> Tim(BoLocDon boLoc, int toiDa) { BoLocCuoi = boLoc; return KetQuaTim; }
 
         public bool CanMoCa(int maNguoi) => false;
 
@@ -99,6 +100,67 @@ public class DonHangServiceTests
                 new NguoiDung { MaNguoiDung = PhucVu, VaiTro = VaiTro.PhucVu }
             }
         });
+    }
+
+    [Theory]
+    [InlineData("Bàn 5", "5")]
+    [InlineData("ban 05", "5")]
+    [InlineData("BÀN SỐ 5", "5")]
+    [InlineData(" bàn-5. ", "5")]
+    [InlineData("Ban5", "5")]
+    [InlineData("B 05", "b5")]
+    [InlineData("50", "50")]
+    [InlineData("Ban công 2", "cong2")] // Khác với bàn 2.
+    [InlineData("Bàn sofa 2", "sofa2")]
+    [InlineData("  ", null)]
+    [InlineData(null, null)]
+    public void SoBan_GoKhacNhauVanLaMotBan(string? go, string? mongDoi) => Assert.Equal(mongDoi, Ordlist.Business.SoBan.ChuanHoa(go));
+
+    private static DonTomTat Nhap(int ma, LoaiDon loai, string? ban, string? so = null, TrangThaiGiao giao = TrangThaiGiao.ChoGiao, int ngayTruoc = 0) =>
+        new(ma, $"20270101-{ma:000}", DateTime.Now.AddDays(-ngayTruoc), loai, null, so, ban, 50_000, TrangThaiDon.Nhap, null, "Lan", TrangThaiInBep.ChuaGui, giao);
+
+    [Fact]
+    public void TimDonTrung_CungBanHoacCungDienThoai()
+    {
+        _kho.KetQuaTim = [Nhap(15, LoaiDon.TaiCho, "Bàn 5"), Nhap(16, LoaiDon.GiaoHang, "5", "0911223344")];
+        var don = DonMoi();
+        Assert.Null(_service.TimDonTrung(don, ThuNgan)); // Không ghi bàn.
+        don.BanHoacDiaChi = "ban 5";
+        Assert.Equal((15, true), (_service.TimDonTrung(don, ThuNgan)!.Don.MaDonHang, _service.TimDonTrung(don, ThuNgan)!.TheoBan));
+        don.BanHoacDiaChi = "6";
+        Assert.Null(_service.TimDonTrung(don, ThuNgan));
+
+        var giao = DonGiaoHang();
+        giao.SoDienThoai = "0911 223 344";
+        Assert.Equal((16, false), (_service.TimDonTrung(giao, ThuNgan)!.Don.MaDonHang, _service.TimDonTrung(giao, ThuNgan)!.TheoBan));
+    }
+
+    [Fact]
+    public void TimDonTrung_BoQuaChinhNo_DonCu_DonDangGiao_DonBepDaNhan()
+    {
+        var don = DonMoi();
+        (don.MaDonHang, don.BanHoacDiaChi) = (15, "5");
+        _kho.KetQuaTim = [Nhap(15, LoaiDon.TaiCho, "5"), Nhap(9, LoaiDon.TaiCho, "5", ngayTruoc: 1)];
+        Assert.Null(_service.TimDonTrung(don, ThuNgan));
+
+        var giao = DonGiaoHang();
+        _kho.KetQuaTim = [Nhap(16, LoaiDon.GiaoHang, "x", giao.SoDienThoai, TrangThaiGiao.DangGiao)];
+        Assert.Null(_service.TimDonTrung(giao, ThuNgan));
+
+        _kho.KetQuaTim = [Nhap(17, LoaiDon.TaiCho, "5")];
+        Assert.NotNull(_service.TimDonTrung(don, ThuNgan));
+        don.DaGuiBep = true;
+        Assert.Null(_service.TimDonTrung(don, ThuNgan));
+    }
+
+    [Fact]
+    public void LuuDonOQuay_ChiBaoBepVoiDonGiaoHangVaDonBepDaNhan()
+    {
+        Assert.False(_service.LuuDon(DonMoi(), ThuNgan).DaGuiBep);
+        Assert.True(_service.LuuDon(DonGiaoHang(), ThuNgan).DaGuiBep);
+        var daGui = _service.GuiBep(DonMoi(), PhucVu);
+        Assert.True(_service.LuuDon(daGui, ChuQuan).DaGuiBep);
+        Assert.Throws<KhongDuQuyenException>(() => _service.LuuDon(DonMoi(), PhucVu));
     }
 
     private DonHang DonMoi(int soPho = 1)
@@ -228,7 +290,7 @@ public class DonHangServiceTests
     [Fact]
     public void GiaoHang_SaiBuocHoacSaiVaiTro_BiTuChoi()
     {
-        Assert.Contains("Gửi bếp", Assert.Throws<LoiNghiepVuException>(() => _service.GiaoDi(_service.LuuNhap(DonGiaoHang(), ThuNgan), ThuNgan)).Message);
+        Assert.Contains("Lưu đơn", Assert.Throws<LoiNghiepVuException>(() => _service.GiaoDi(_service.LuuNhap(DonGiaoHang(), ThuNgan), ThuNgan)).Message);
         Assert.Throws<LoiNghiepVuException>(() => _service.GiaoDi(_service.GuiBep(DonMoi(), ThuNgan), ThuNgan)); // Đơn tại quán.
 
         var don = _service.GuiBep(DonGiaoHang(), PhucVu);

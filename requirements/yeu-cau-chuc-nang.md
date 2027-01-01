@@ -12,7 +12,8 @@ Bản nhà hàng phải nhập mã kích hoạt một lần ở máy giữ dữ 
 
 | Việc | Chủ quán | Thu ngân | Phục vụ |
 |---|:-:|:-:|:-:|
-| Lên đơn, lưu nháp, gửi bếp | ✓ | ✓ | ✓ |
+| Lên đơn, lưu đơn | ✓ | ✓ | ✓ |
+| Bấm Gửi bếp | | | ✓ |
 | Thanh toán, in hóa đơn | ✓ | ✓ | |
 | Hủy đơn nháp chưa gửi bếp | ✓ | ✓ | Đơn của mình |
 | Hủy đơn đã gửi bếp hoặc đã thanh toán | ✓ | ✓ | |
@@ -30,6 +31,9 @@ Bản nhà hàng phải nhập mã kích hoạt một lần ở máy giữ dữ 
 - Món đã vào đơn giữ giá lúc thêm. Đơn mới dùng giá mới.
 - Đơn nháp để qua ngày được giữ lại và đánh dấu "Đơn cũ", app không tự hủy.
 - Món vừa hết khi gửi bếp hoặc thanh toán thì app hỏi, nhân viên quyết định.
+- Thu ngân và Chủ quán không có nút Gửi bếp. Bếp nhận món khi họ thu tiền, khi lưu đơn giao hàng, hoặc khi lưu đơn bếp đã nhận (chỉ phần thay đổi).
+- Ở quầy, đơn sắp tới bếp lần đầu mà bàn hoặc số điện thoại đó đang có đơn khác trong ngày chưa thu thì app hỏi: mở đơn đã có, hay vẫn tiếp tục. Không chặn, vì khách có thể tách hóa đơn.
+- Danh sách đơn tô nền theo tình trạng: chưa thu, đơn cũ chưa thu, đang giao. Luôn có chữ đi kèm màu.
 - Đơn đã thanh toán không sửa được, chỉ hủy hoặc nhân bản.
 - Thu ngân và Chủ quán hủy đơn phải ghi lý do. Đơn đã thu tiền phải chọn trả lại bằng tiền mặt hay chuyển khoản.
 

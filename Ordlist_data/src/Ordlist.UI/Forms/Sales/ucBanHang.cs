@@ -269,7 +269,7 @@ public class ucBanHang : TrangCoSo
         _lblTong.TextAlign = ContentAlignment.BottomRight;
         ThemO(_lblTong, 3, 2, 3);
 
-        DatNut(_btnLuuNhap, "Lưu nháp", 54, async () => await LuuNhapAsync());
+        DatNut(_btnLuuNhap, DuocThuTien ? "Lưu đơn" : "Lưu nháp", 54, async () => await LuuNhapAsync());
         DatNut(_btnGuiBep, "Gửi bếp", 54, async () => await GuiBepAsync());
         DatNut(_btnThanhToan, "Thanh toán", 54, async () => await ThanhToanAsync());
         NutBo.DatHinh(_btnMoi, BieuTuong.Them);
@@ -279,9 +279,9 @@ public class ucBanHang : TrangCoSo
         _toolTip.SetToolTip(_btnThanhToan, "Phím F9");
         if (DuocThuTien)
         {
-            ThemO(_btnLuuNhap, 0, 3, 2);
-            ThemO(_btnGuiBep, 2, 3, 2);
-            ThemO(_btnThanhToan, 4, 3, 2);
+            // Quầy chỉ thu tiền. Bếp nhận món qua Phục vụ, lúc thanh toán, hoặc lúc lưu đơn giao hàng.
+            ThemO(_btnLuuNhap, 0, 3, 3);
+            ThemO(_btnThanhToan, 3, 3, 3);
         }
         else
         {
@@ -975,8 +975,8 @@ public class ucBanHang : TrangCoSo
         var soPhi = _don.PhuPhiApDung.Count();
         _btnPhuPhi.Text = soPhi == 0 ? "Thêm phụ phí" : $"Phụ phí ({soPhi})";
         _btnThanhToan.Enabled = _btnGuiBep.Enabled = !_don.Trong;
-        // Đơn bếp đã nhận thì mỗi lần sửa phải báo bếp, không lưu lặng lẽ được.
-        _btnLuuNhap.Enabled = !_don.Trong && !_don.DaGuiBep;
+        // Đơn bếp đã nhận thì mỗi lần sửa phải báo bếp, không lưu lặng lẽ được. Lưu đơn ở quầy tự báo bếp.
+        _btnLuuNhap.Enabled = !_don.Trong && (DuocThuTien || !_don.DaGuiBep);
     }
 
     private void SuaMon(DongMon mon)
@@ -1055,12 +1055,78 @@ public class ucBanHang : TrangCoSo
 
     private async Task LuuNhapAsync()
     {
+        if (DuocThuTien)
+        {
+            await LuuDonAsync();
+            return;
+        }
         if (await GoiServiceAsync(() => _service.LuuNhap(_don, _nguoiDung.MaNguoiDung)) is not { } daLuu)
             return;
         MoDonTrong();
         _lblTrangThai.ForeColor = GiaoDien.Mau.ChuPhu;
         _lblTrangThai.Text = $"Đã lưu đơn {daLuu.SoThuTu} vào danh sách nháp. Mở lại ở mục Đơn hàng.";
     }
+
+    /// <summary>Nút Lưu đơn ở quầy: service tự quyết có báo bếp không, ở đây chỉ nói rõ cho thu ngân biết.</summary>
+    private async Task LuuDonAsync()
+    {
+        var suaDonDaGui = _don.DaGuiBep;
+        if (DonHangService.LuuSeBaoBep(_don) && !await QuaDonTrungAsync())
+            return;
+        if (await GoiServiceAsync(() => _service.LuuDon(_don, _nguoiDung.MaNguoiDung), "lưu đơn") is not { } daLuu)
+            return;
+        MoDonTrong();
+        _lblTrangThai.ForeColor = GiaoDien.Mau.ChuPhu;
+        _lblTrangThai.Text = suaDonDaGui ? $"Đã lưu đơn {daLuu.SoThuTu} và báo bếp phần thay đổi."
+            : daLuu.DaGuiBep ? $"Đã lưu đơn {daLuu.SoThuTu} và báo bếp."
+            : $"Đã lưu đơn {daLuu.SoThuTu}. Bếp nhận món khi đơn được thu tiền.";
+    }
+
+    /// <summary>
+    /// Bàn hoặc số điện thoại này đang có đơn khác chưa thu thì hỏi, để bếp không làm hai lần.
+    /// False khi dừng lại: người dùng đóng hộp thoại, chuyển sang đơn kia, hoặc không hỏi được CSDL.
+    /// </summary>
+    private async Task<bool> QuaDonTrungAsync()
+    {
+        DonTrung? trung = null;
+        if (await GoiServiceAsync(() =>
+            {
+                trung = _service.TimDonTrung(_don, _nguoiDung.MaNguoiDung);
+                return _don;
+            }) is null)
+            return false;
+        if (trung is null)
+            return true;
+        _dangXuLy = true;
+        var chon = HopThoai.HoiDonTrung(this, _don, trung);
+        _dangXuLy = false;
+        if (chon == ChonDonTrung.MoDonDo)
+            await ChuyenSangDonAsync(trung.Don.MaDonHang);
+        return chon == ChonDonTrung.VanTaoMoi;
+    }
+
+    /// <summary>Bỏ phần đang lập, mở đơn đã có và nhắc những món vừa bấm để thêm vào nếu khách gọi thêm thật.</summary>
+    private async Task ChuyenSangDonAsync(int maDonHang)
+    {
+        var cu = _don;
+        DonMoRa? mo = null;
+        if (await GoiServiceAsync(() => (mo = _service.MoNhap(maDonHang, _nguoiDung.MaNguoiDung)).Don) is null || mo is null)
+            return;
+        _phien.Mo(mo.Don);
+        _don = mo.Don;
+        _khachTuDien = null;
+        HienDon();
+        var cau = $"Đã mở đơn {_don.SoThuTu}.";
+        if (PhanChuaLuu(cu) is { Count: > 0 } them)
+            cau += $"\n\nCác món bạn vừa lập không nằm trong đơn này. Khách gọi thêm thì hãy thêm lại:\n{string.Join("\n", them)}";
+        if (mo.ThayDoi.Count > 0)
+            cau += "\n\n" + string.Join("\n", mo.ThayDoi);
+        MessageBox.Show(this, cau, "Ordlist", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    private static List<string> PhanChuaLuu(DonHang don) =>
+        don.Mon.Where(m => m.SoLuong > m.SoLuongDaLuu).Select(m => $"• {m.SoLuong - m.SoLuongDaLuu} x {m.TenMonAn}")
+            .Concat(don.Combo.Where(c => c.SoLuong > c.SoLuongDaLuu).Select(c => $"• {c.SoLuong - c.SoLuongDaLuu} x {c.TenCombo}")).ToList();
 
     private async Task GuiBepAsync()
     {
@@ -1074,6 +1140,8 @@ public class ucBanHang : TrangCoSo
 
     private async Task ThanhToanAsync()
     {
+        if (!await QuaDonTrungAsync())
+            return;
         // Đối chiếu thực đơn trước, để số tiền trên màn hình thanh toán là số cuối cùng.
         while (true)
         {
@@ -1243,8 +1311,7 @@ public class ucBanHang : TrangCoSo
         else
             MoDonTrong(); // Đơn đã thanh toán, đi giao hoặc hủy ở máy khác.
 
-        var them = cu.Mon.Where(m => m.SoLuong > m.SoLuongDaLuu).Select(m => $"• {m.SoLuong - m.SoLuongDaLuu} x {m.TenMonAn}")
-            .Concat(cu.Combo.Where(c => c.SoLuong > c.SoLuongDaLuu).Select(c => $"• {c.SoLuong - c.SoLuongDaLuu} x {c.TenCombo}")).ToList();
+        var them = PhanChuaLuu(cu);
         var cau = moi is not null
             ? $"Đơn {cu.SoThuTu} vừa được lưu ở máy khác trước bạn. Đơn trên màn hình đã được tải lại bản mới nhất."
             : $"Đơn {cu.SoThuTu} vừa được thanh toán, mang đi giao hoặc hủy ở máy khác nên không sửa được nữa.";

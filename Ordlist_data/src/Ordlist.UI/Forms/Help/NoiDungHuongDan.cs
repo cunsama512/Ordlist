@@ -33,7 +33,7 @@ public static class NoiDungHuongDan
         VaiTro.ThuNgan =>
         [
             new("Mở ca", "Đếm tiền có sẵn trong két, nhập vào Tiền đầu ca rồi bấm Mở ca. Chưa mở ca thì chưa thu tiền được.", "Ca làm"),
-            new("Mở đơn của Phục vụ", "Chọn đơn đang ở trạng thái Nháp rồi bấm Mở đơn nháp. Khách mua tại quầy thì tự lên đơn ở mục Thu ngân.", "Đơn hàng"),
+            new("Mở đơn của Phục vụ", "Chọn đơn nền vàng (chưa thu) rồi bấm Mở đơn nháp. Khách mua tại quầy thì tự lên đơn ở mục Thu ngân.", "Đơn hàng"),
             new("Thu tiền", "Bấm Thanh toán (F9), chọn tiền mặt, chuyển khoản hoặc thẻ. Nhận đủ tiền rồi mới bấm Đã nhận đủ tiền.", "Thu ngân"),
             new("Báo món hết", "Chọn món rồi bấm Đổi sang Hết. Các máy khác sẽ tự thấy món đã hết.", "Thực đơn"),
             new("Chốt ca", "Cuối ca, đếm toàn bộ tiền mặt trong két rồi bấm Chốt ca. Tiền lệch thì ghi lý do.", "Ca làm")

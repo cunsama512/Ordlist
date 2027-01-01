@@ -102,7 +102,9 @@ Trang nằm trong cửa sổ chính thì kế thừa `TrangCoSo`, cách dùng gi
 ## Phiếu bếp
 
 - `DonHangRepository.Luu` và `Huy` xếp phiếu vào `PhieuBep`, `ChiTietPhieuBep` trong cùng giao dịch với đơn. `SoSanhBep` so đơn hiện tại với tổng các lần đã gửi nên chỉ ghi phần thay đổi: số dương là thêm, số âm là hủy.
-- Gửi bếp khi: bấm Gửi bếp, sửa đơn đã gửi, thanh toán đơn có món chưa báo bếp, hoặc hủy đơn đã gửi trong ngày.
+- Nút Gửi bếp chỉ có ở Phục vụ. Quầy gọi `DonHangService.LuuDon`, hàm này tự báo bếp với đơn giao hàng và đơn đã gửi.
+- `TimDonTrung` tìm đơn chưa thu trong ngày cùng bàn (`SoBan.ChuanHoa`) hoặc cùng điện thoại; `ucBanHang` gọi trước khi thu tiền hoặc trước khi Lưu đơn báo bếp.
+- Gửi bếp khi: bấm Gửi bếp, lưu đơn giao hàng ở quầy, sửa đơn đã gửi, thanh toán đơn có món chưa báo bếp, hoặc hủy đơn đã gửi trong ngày.
 - `MayInBep` chạy nền trong `frmMain` ở máy quầy. Máy nào nhận phiếu trong CSDL trước thì máy đó in, nên không in trùng. Máy tắt giữa lúc in thì phiếu thành "Cần xem lại" và chờ người bấm in lại. Phiếu chờ quá 12 giờ không tự in.
 - "Đã in" nghĩa là Windows đã nhận lệnh in; Windows không cho biết chắc giấy đã ra.
 - Bản demo (`PhieuNhiet.BanDemo`) không gửi ra máy in mà báo đã in và hiện hình phiếu.

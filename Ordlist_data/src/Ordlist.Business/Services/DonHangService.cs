@@ -10,6 +10,9 @@ namespace Ordlist.Business.Services;
 /// <summary>Đơn vừa mở hoặc nhân bản, kèm những thay đổi người dùng cần biết (giá mới, món đã hết...).</summary>
 public sealed record DonMoRa(DonHang Don, IReadOnlyList<string> ThayDoi);
 
+/// <param name="TheoBan">True: cùng bàn. False: cùng số điện thoại.</param>
+public sealed record DonTrung(DonTomTat Don, bool TheoBan);
+
 /// <summary>
 /// Nghiệp vụ lên đơn, thanh toán, hủy và nhân bản. Mọi hàm ghi đều đọc lại vai trò từ CSDL.
 /// Bị từ chối thì ném <see cref="LoiNghiepVuException"/> hoặc <see cref="KhongDuQuyenException"/>.
@@ -157,6 +160,40 @@ public partial class DonHangService
         return Ghi(don, maNguoi, null, guiBep: true);
     }
 
+    /// <summary>
+    /// Lưu đơn ở quầy, nơi không có nút Gửi bếp. Đơn giao hàng và đơn bếp đã nhận thì báo bếp luôn;
+    /// đơn còn lại là nháp, bếp nhận khi thu tiền.
+    /// </summary>
+    public DonHang LuuDon(DonHang don, int maNguoi)
+    {
+        YeuCauThuTien(maNguoi);
+        return LuuSeBaoBep(don) ? GuiBep(don, maNguoi) : LuuNhap(don, maNguoi);
+    }
+
+    public static bool LuuSeBaoBep(DonHang don) => don.DaGuiBep || don.LoaiDon == LoaiDon.GiaoHang;
+
+    /// <summary>
+    /// Đơn khác trong ngày chưa thu tiền, cùng bàn hoặc cùng số điện thoại. Hỏi trước khi đơn này tới bếp lần đầu,
+    /// để bếp không làm hai lần món mà Phục vụ đã gửi. Null nếu không có, hoặc bếp đã nhận đơn này rồi.
+    /// </summary>
+    public DonTrung? TimDonTrung(DonHang don, int maNguoi)
+    {
+        LayNguoi(maNguoi);
+        if (don.DaGuiBep)
+            return null;
+        var ban = don.LoaiDon == LoaiDon.TaiCho ? SoBan.ChuanHoa(don.BanHoacDiaChi) : null;
+        // Đơn tại quán không hiện ô điện thoại, nên số còn sót từ loại đơn khác không được tính.
+        var dienThoai = don.LoaiDon == LoaiDon.TaiCho ? null : ChuanHoaDienThoai(don.SoDienThoai);
+        if (ban is null && dienThoai is null)
+            return null;
+        // Hàng đang trên đường thì khách gọi tiếp là đơn mới thật.
+        return _repository.Tim(new BoLocDon(DateTime.Today, DateTime.Today, TrangThaiDon.Nhap), SoDonToiDa)
+            .Where(d => d.MaDonHang != don.MaDonHang && !d.LaDonCu && !d.DangGiao)
+            .Select(d => ban is not null && d.LoaiDon == LoaiDon.TaiCho && SoBan.ChuanHoa(d.BanHoacDiaChi) == ban ? new DonTrung(d, true)
+                : dienThoai is not null && d.SoDienThoai == dienThoai ? new DonTrung(d, false) : null)
+            .FirstOrDefault(d => d is not null);
+    }
+
     /// <summary>Thu tiền và chốt đơn. Món nào chưa báo bếp thì gửi luôn, để đơn lập ngay ở quầy cũng tới được bếp.</summary>
     public DonHang ThanhToan(DonHang don, HinhThucThanhToan hinhThuc, decimal tienKhachDua, int maNguoi)
     {
@@ -196,7 +233,7 @@ public partial class DonHangService
             throw new LoiNghiepVuException(don switch
             {
                 { LoaiDon: not LoaiDon.GiaoHang } => "Chỉ đơn giao hàng mới có bước đi giao.",
-                { TrangThai: TrangThaiDon.Nhap, DaGuiBep: false } => "Đơn chưa gửi bếp nên chưa đi giao được. Hãy mở đơn và bấm Gửi bếp trước.",
+                { TrangThai: TrangThaiDon.Nhap, DaGuiBep: false } => "Đơn chưa gửi bếp nên chưa đi giao được. Hãy mở đơn và bấm Lưu đơn để báo bếp trước.",
                 _ => $"Đơn {don.SoThuTu} không còn ở bước chờ giao."
             });
         return DoiGiao(don, TrangThaiGiao.DangGiao, maNguoi);

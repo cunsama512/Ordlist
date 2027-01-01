@@ -190,7 +190,7 @@ public sealed class frmMoPhongGiaoHang : FormCoSo
         var daThu = don?.TrangThai == TrangThaiDon.DaThanhToan;
         _duong.Dat(h?.ViTri ?? 0, coXe: don is not null);
         DatChu(_lblDon, don is null
-            ? "Chưa có đơn giao hàng nào. Hãy lên một đơn giao hàng và gửi bếp, rồi mở lại cửa sổ này."
+            ? "Chưa có đơn giao hàng nào. Hãy lên một đơn giao hàng và bấm Lưu đơn, rồi mở lại cửa sổ này."
             : $"Đơn {don.SoThuTu}, {don.TenKhach}\n{don.SoDienThoai}\n{don.BanHoacDiaChi}\n"
               + (daThu ? "Khách đã trả tiền trước, không thu thêm" : $"Cần thu của khách: {TienTe.Tien(don.TongTien)}"));
         var (buoc, nut) = h?.Chang switch
