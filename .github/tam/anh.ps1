@@ -9,8 +9,8 @@ try {
  [void](Sql "UPDATE dbo.DonHang SET NgayDat=DATEADD(DAY,-1,NgayDat), SoDon=CONVERT(CHAR(8),DATEADD(DAY,-1,GETDATE()),112)+'-999' WHERE BanHoacDiaChi=N'Bàn 3' AND TrangThai=1")
  $pv=Mo $x phucvu 'Ph'
  function ThemMon($p,$go){ $s=(O $p | Where-Object {$_.Current.BoundingRectangle.Width -gt 250} | Select-Object -First 1); Dat $s $go; [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 700 }
- function GhiBan($p,$ban){ $w=$A::FromHandle($p.MainWindowHandle).Current.BoundingRectangle; $e=O $p | Where-Object {$_.Current.BoundingRectangle.X -gt $w.X+$w.Width*0.55} | Select-Object -First 1; Dat $e $ban }
- Truoc $pv; ThemMon $pv 'pho'; ThemMon $pv 'tra'; GhiBan $pv 'ban 05'; Chup '00-phuc-vu-len-don' $pv
+ function GhiBan($p,$ban){ $w=$A::FromHandle($p.MainWindowHandle).Current.BoundingRectangle; $l=@(O $p | Where-Object {$_.Current.BoundingRectangle.X -gt $w.X+$w.Width*0.55}); $e=$l | Where-Object {($_.Current.Name+$_.Current.HelpText) -like '*bàn*'} | Select-Object -First 1; if(!$e){$e=$l[2]}; Dat $e $ban }
+ Truoc $pv; Ke $pv; ThemMon $pv 'pho'; ThemMon $pv 'tra'; GhiBan $pv 'ban 05'; Chup '00-phuc-vu-len-don' $pv
  Bam $pv 'Gửi bếp'; Start-Sleep 2
  Truoc $tn
  Bam $tn 'Thu ngân'; Start-Sleep 2; ThemMon $tn 'pho'; GhiBan $tn '5'; Chup '01-thu-ngan-khong-con-gui-bep' $tn
@@ -29,11 +29,12 @@ try {
  # Còn/hết từ thu ngân để máy khác hiện popup
  Truoc $tn; Bam $tn 'Thực đơn'; Start-Sleep 2; Bam $tn 'Đổi sang Hết'; Truoc $pv; Start-Sleep 4; Chup '06-popup-phuc-vu-mon-het' $pv
  Truoc $ad; Bam $ad 'Nhân viên'; Start-Sleep 2
- $ten=Sql "SELECT HoTen FROM dbo.NguoiDung WHERE TenDangNhap='phucvu'"; Bam $ad $ten; Bam $ad 'Khóa'; Start-Sleep 1
+ $ten=Sql "SELECT HoTen FROM dbo.NguoiDung WHERE TenDangNhap='phucvu'"; Bam $ad $ten; Bam $ad 'Khóa' -thap; Start-Sleep 1
  $pvDon=Sql "SELECT MAX(MaDonHang) FROM dbo.DonHang"
  if(Tim $ad 'phucvu' 1){}; Chup '07a-hoi-khoa' $ad
  [Windows.Forms.SendKeys]::SendWait('{LEFT}{ENTER}'); Start-Sleep 2; Chup '07-chu-quan-da-khoa' $ad
  Start-Sleep 7; $pv.Refresh(); "cua so phuc vu: $($pv.MainWindowTitle)"; Truoc $pv 0 0 1000 640; Chup '08-phuc-vu-bi-dua-ra' $pv
  "don nhap tu luu: $(Sql "SELECT SoDon+' '+ISNULL(BanHoacDiaChi,'') FROM dbo.DonHang WHERE MaDonHang>$pvDon")"
  $tn.Kill(); CaiDat thungan $true; $tn=Mo $x thungan 'Thu ng'; Truoc $tn; Bam $tn 'Đơn hàng'; Start-Sleep 3; Chup '09-mau-don-nen-toi' $tn
-} catch { Chup 'loi' $null; $_ | Out-String | Write-Host; $_.ScriptStackTrace; exit 1 }
+} catch { $_ | Out-String | Write-Host; $_.ScriptStackTrace; Chup 'loi' $null; foreach($p in $pv,$tn,$ad){ if($p -and !$p.HasExited){ "== $($p.MainWindowTitle)"; Ke $p } }; $hong=1 }
+GuiAnh; exit [int]$hong
