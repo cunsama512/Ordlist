@@ -1,0 +1,51 @@
+name: Tạm - ảnh và đo
+on:
+  push:
+    branches: [claude/project-thread-khd43o]
+permissions:
+  contents: read
+jobs:
+  test-sql:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with: { dotnet-version: 10.0.x }
+      - shell: pwsh
+        run: |
+          sqllocaldb start MSSQLLocalDB
+          $m='Server=(localdb)\MSSQLLocalDB;Integrated Security=True;TrustServerCertificate=True'
+          Add-Type -AssemblyName System.Data
+          $c=New-Object System.Data.SqlClient.SqlConnection("$m;Database=master"); $c.Open()
+          foreach($lo in [regex]::Split((Get-Content database/csdl_sql_server_ordlist.sql -Raw -Encoding UTF8),'(?im)^\s*GO\s*$')){ if($lo.Trim()){ $k=$c.CreateCommand(); $k.CommandText=$lo; [void]$k.ExecuteNonQuery() } }
+          $c.Close()
+          $env:ORDLIST_TEST_DB="$m;Database=ORDLIST"
+          dotnet test Ordlist_data/tests/Ordlist.Tests --logger "console;verbosity=normal"
+  anh:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet build Ordlist_data/src/Ordlist.UI -v q -o C:\moi
+      - shell: powershell
+        run: .github/tam/anh.ps1
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: anh, path: anh/ }
+  do:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with: { ref: main, path: cu }
+      - uses: actions/setup-dotnet@v5
+        with: { dotnet-version: 10.0.x }
+      - run: |
+          dotnet build cu/Ordlist_data/src/Ordlist.UI -v q -o C:\cu
+          dotnet build Ordlist_data/src/Ordlist.UI -v q -o C:\moi
+      - shell: powershell
+        run: .github/tam/do.ps1
