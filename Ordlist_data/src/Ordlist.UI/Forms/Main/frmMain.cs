@@ -2,6 +2,8 @@ using Ordlist.Business.Services;
 using Ordlist.Core.Entities;
 using Ordlist.Core.Enums;
 using Ordlist.Core.Exceptions;
+using Ordlist.Core.Interfaces;
+using Ordlist.UI.Controls;
 using Ordlist.UI.Forms.Customers;
 using Ordlist.UI.Forms.Help;
 using Ordlist.UI.Forms.Promotions;
@@ -42,6 +44,7 @@ public class frmMain : FormCoSo
     private Button? _nutDangChon;
     private MayInBep? _mayInBep;
     private ChuongDonMoi? _chuongDonMoi;
+    private readonly TheoDoiThayDoi _theoDoi;
     private readonly Stack<Button> _mucDaQua = new();
     private (FormBorderStyle Vien, FormWindowState TinhTrang, Rectangle Khung)? _truocToanManHinh;
     private bool _phieuBepCanXem;
@@ -50,6 +53,9 @@ public class frmMain : FormCoSo
 
     /// <summary>True khi người dùng chọn Đăng xuất, false khi chọn Thoát.</summary>
     public bool DaDangXuat { get; private set; }
+
+    /// <summary>Vì sao bị đưa ra màn hình đăng nhập; null khi người dùng tự đăng xuất.</summary>
+    public string? LyDoBiRa { get; private set; }
 
     public frmMain(NguoiDung nguoiDung, DichVu dichVu)
     {
@@ -84,10 +90,16 @@ public class frmMain : FormCoSo
         }
         if (_nguoiDung.VaiTro == VaiTro.ThuNgan)
             _chuongDonMoi = new ChuongDonMoi(_dichVu.DonHang);
+        _theoDoi = new TheoDoiThayDoi(_dichVu.ThayDoi, _nguoiDung.MaNguoiDung);
+        _theoDoi.DaHoi += coDoi => TrangDangMo?.DaHoi(coDoi);
+        _theoDoi.MatKetNoi += loi => TrangDangMo?.MatKetNoi(loi);
+        _theoDoi.CoTin += HienThayDoi;
+        _theoDoi.BiKhoa += async () => await RaVaLuuNhapAsync();
         frmBanInDemo.CuaSoChinh = this;
         Shown += async (_, _) =>
         {
             _tuDongKhoa = new TuDongKhoa(this, HoiMatKhau, DangXuat);
+            _theoDoi.BatDau();
             await MoTrangDauTienAsync();
             if (!IsDisposed && CaiDatNguoiDung.HienTai.HienHuongDan(_nguoiDung.TenDangNhap))
                 MoViecCanLam();
@@ -269,6 +281,7 @@ public class frmMain : FormCoSo
             _toolTip.Dispose();
             _mayInBep?.Dispose();
             _chuongDonMoi?.Dispose();
+            _theoDoi.Dispose();
             _tuDongKhoa?.Dispose();
         }
         base.Dispose(disposing);
@@ -516,8 +529,47 @@ public class frmMain : FormCoSo
         return form.ShowDialog(this);
     }
 
+    private INhanThayDoi? TrangDangMo => _pnlNoiDung.Controls.OfType<INhanThayDoi>().FirstOrDefault();
+
+    /// <summary>Người vừa đổi không cần đọc lại việc mình làm. Riêng Chủ quán thì được báo là các máy khác đã có thể thấy.</summary>
+    private void HienThayDoi(IReadOnlyList<DongThayDoi> tin)
+    {
+        var cuaNguoiKhac = tin.Where(t => t.MaNguoi != _nguoiDung.MaNguoiDung).ToList();
+        if (cuaNguoiKhac.Count > 0)
+            ThongBaoGoc.Hien(_pnlNoiDung, "Vừa có thay đổi", cuaNguoiKhac.Select(t => t.NoiDung));
+        else if (LaChuQuan(_nguoiDung))
+            ThongBaoGoc.Hien(_pnlNoiDung, "Đã gửi tới các máy đang mở", tin.Select(t => t.NoiDung));
+    }
+
+    /// <summary>Tài khoản vừa bị khóa: đóng hộp thoại đang mở, giữ đơn đang lập thành đơn nháp rồi về màn hình đăng nhập.</summary>
+    private async Task RaVaLuuNhapAsync()
+    {
+        Enabled = false;
+        await DongCuaSoCon.DongHetAsync(this);
+        if (IsDisposed)
+            return;
+        LyDoBiRa = "Chủ quán vừa khóa tài khoản này.";
+        if (_phienBanHang.CoDonChuaLuu && _phienBanHang.Don is { } don)
+        {
+            var ten = don.MaDonHang == 0 ? "Đơn đang lập" : $"Đơn {don.SoThuTu}";
+            try
+            {
+                var daLuu = await Task.Run(() => _dichVu.DonHang.LuuNhapTruocKhiRoi(don, _nguoiDung.MaNguoiDung));
+                LyDoBiRa += $"\n{ten} đã được lưu nháp, số {daLuu.SoThuTu}. Người khác mở tiếp được ở mục Đơn hàng.";
+            }
+            catch (Exception ex) when (HopThoai.LaLoiDaBiet(ex))
+            {
+                LyDoBiRa += $"\n{ten} chưa lưu được phần vừa sửa. {ex.Message}";
+            }
+        }
+        if (!IsDisposed)
+            DangXuat();
+    }
+
     private void DangXuat()
     {
+        if (IsDisposed)
+            return;
         DaDangXuat = true;
         Close();
     }

@@ -154,6 +154,26 @@ public class DonHangServiceTests
     }
 
     [Fact]
+    public void BiKhoa_ChiGiuDuocDonNhap_KhongBaoBep()
+    {
+        var khoa = new DonHangService(_kho, new KhoNguoiDungGia
+        {
+            DanhSach = { new NguoiDung { MaNguoiDung = PhucVu, VaiTro = VaiTro.PhucVu, TrangThai = false } }
+        });
+        Assert.Throws<KhongDuQuyenException>(() => khoa.LuuNhap(DonMoi(), PhucVu));
+
+        var don = DonMoi();
+        _kho.Vat = 10; // Chủ quán vừa đổi VAT: vẫn giữ được đơn, theo mức mới.
+        var daLuu = khoa.LuuNhapTruocKhiRoi(don, PhucVu);
+        Assert.Equal((TrangThaiDon.Nhap, false, 10m), (daLuu.TrangThai, daLuu.DaGuiBep, daLuu.TyLeVat));
+        Assert.False(khoa.LuuNhapTruocKhiRoi(DonGiaoHang(), PhucVu).DaGuiBep);
+
+        daLuu.DaGuiBep = true;
+        Assert.Throws<LoiNghiepVuException>(() => khoa.LuuNhapTruocKhiRoi(daLuu, PhucVu));
+        Assert.Throws<KhongDuQuyenException>(() => khoa.LuuNhapTruocKhiRoi(DonMoi(), 99));
+    }
+
+    [Fact]
     public void LuuDonOQuay_ChiBaoBepVoiDonGiaoHangVaDonBepDaNhan()
     {
         Assert.False(_service.LuuDon(DonMoi(), ThuNgan).DaGuiBep);

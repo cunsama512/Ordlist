@@ -90,6 +90,12 @@ Tổng tiền  = Trước thuế + VAT
 - Đăng nhập xong, app hiện màn hình "Việc cần làm" theo vai trò. Mỗi tài khoản tự tắt được, và mở lại từ menu ở tên người dùng.
 - F1 mở file hướng dẫn ở đúng trang của mục đang xem.
 
+## Đồng bộ giữa các máy
+
+- Máy chỉ tải lại thực đơn, khuyến mãi khi có người đổi. Mỗi 5 giây máy hỏi một câu nhỏ để biết có gì mới, nên máy yếu không phải tải và vẽ lại liên tục.
+- Mã giảm giá, phụ phí, giá, VAT, món mới, món hết, ngừng bán: các máy khác hiện thông báo nhỏ ở góc dưới, tự tắt sau vài giây. Máy của Chủ quán được báo là đã gửi.
+- Khóa tài khoản: chỉ máy đang mở tài khoản đó tự về màn hình đăng nhập kèm lý do. Đơn đang lập được lưu nháp.
+
 ## An toàn dữ liệu
 
 - Hai người sửa cùng một đơn nháp: ai lưu trước được giữ, người sau nhận thông báo và tải lại đơn mới nhất.

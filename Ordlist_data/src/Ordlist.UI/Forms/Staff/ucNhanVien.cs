@@ -2,6 +2,7 @@ using Ordlist.Business.Services;
 using Ordlist.Core.Entities;
 using Ordlist.Core.Enums;
 using Ordlist.Core.Exceptions;
+using Ordlist.UI.Controls;
 using Ordlist.UI.Theme;
 
 namespace Ordlist.UI.Forms.Staff;
@@ -321,6 +322,8 @@ public class ucNhanVien : TrangCoSo
             Bao(loi.ThongBao, laLoi: true);
         else
             await TaiLaiAsync(nv.MaNguoiDung, $"Đã {(moKhoa ? "mở khóa" : "khóa")} tài khoản của {nv.HoTen}.");
+        if (ketQua[0] is null && !moKhoa)
+            BaoDaKhoa(nv);
     }
 
     private async Task KhoaKhiDangMoCaAsync(NguoiDung nv, CaLam ca)
@@ -344,9 +347,13 @@ public class ucNhanVien : TrangCoSo
         if (IsDisposed)
             return;
         await TaiLaiAsync(nv.MaNguoiDung, $"Đã chốt ca thay và khóa tài khoản của {nv.HoTen}. Xem lại ở Báo cáo, mục Ca làm và Nhật ký.");
+        BaoDaKhoa(nv);
         if (!saoLuu.ThanhCong && !IsDisposed)
             Bao(saoLuu.ThongBao, laLoi: true);
     }
+
+    private void BaoDaKhoa(NguoiDung nv) => ThongBaoGoc.Hien(this, "Đã khóa tài khoản",
+        [$"{nv.HoTen} không đăng nhập được nữa. Máy nào đang mở tài khoản này sẽ tự đăng xuất trong vài giây."]);
 
     private void Bao(string thongBao, bool laLoi)
     {

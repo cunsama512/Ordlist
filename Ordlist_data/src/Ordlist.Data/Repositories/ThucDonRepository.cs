@@ -116,6 +116,7 @@ public class ThucDonRepository : IThucDonRepository
 
     public int LuuDanhMuc(DanhMuc danhMuc) => _dbHelper.ThucThi(connection =>
     {
+        using var transaction = connection.BeginTransaction();
         using var command = new SqlCommand(danhMuc.MaDanhMuc == 0
             ? """
               INSERT INTO dbo.DanhMuc (KyHieu, TenDanhMuc, ThuTu, TrangThai, TrangThaiGoiY)
@@ -127,14 +128,17 @@ public class ThucDonRepository : IThucDonRepository
                   TrangThaiGoiY = @GoiY, PhienBan += 1
               OUTPUT INSERTED.MaDanhMuc
               WHERE MaDanhMuc = @Ma AND PhienBan = @PhienBan
-              """, connection);
+              """, connection, transaction);
         command.Parameters.Add("@Ma", SqlDbType.Int).Value = danhMuc.MaDanhMuc;
         command.Parameters.Add("@KyHieu", SqlDbType.VarChar, 30).Value = danhMuc.KyHieu;
         command.Parameters.Add("@Ten", SqlDbType.NVarChar, 100).Value = danhMuc.TenDanhMuc;
         command.Parameters.Add("@ThuTu", SqlDbType.Int).Value = danhMuc.ThuTu;
         command.Parameters.Add("@GoiY", SqlDbType.NVarChar, 500).Value = danhMuc.TrangThaiGoiY;
         command.Parameters.Add("@TrangThai", SqlDbType.Bit).Value = danhMuc.TrangThai;
-        return LayMaDaLuu(command, danhMuc.PhienBan, "danh mục");
+        var ma = LayMaDaLuu(command, danhMuc.PhienBan, "danh mục");
+        ThayDoiRepository.Ghi(connection, transaction, null, null);
+        transaction.Commit();
+        return ma;
     });
 
     public int LuuMon(MonAn mon, bool doiAnh, int maNguoi) => _dbHelper.ThucThi(connection =>
@@ -167,6 +171,9 @@ public class ThucDonRepository : IThucDonRepository
         var maMon = LayMaDaLuu(command, mon.PhienBan, "món");
         if (mon.MaMonAn != 0 && giaCu != mon.DonGia)
             GhiSuaGia(connection, transaction, maNguoi, $"Món {mon.KyHieu} - {mon.TenMonAn}", giaCu, mon.DonGia);
+        ThayDoiRepository.Ghi(connection, transaction, maNguoi, mon.MaMonAn == 0
+            ? mon.TrangThai ? $"Món mới: {mon.TenMonAn}, {MoTaNhatKy.Tien(mon.DonGia)}" : null
+            : DoiGia(mon.TenMonAn, giaCu, mon.DonGia));
         transaction.Commit();
         return maMon;
     });
@@ -218,31 +225,46 @@ public class ThucDonRepository : IThucDonRepository
 
         if (combo.MaCombo != 0 && giaCu != combo.GiaCombo)
             GhiSuaGia(connection, transaction, maNguoi, $"Combo {combo.KyHieu} - {combo.TenCombo}", giaCu, combo.GiaCombo);
+        ThayDoiRepository.Ghi(connection, transaction, maNguoi, combo.MaCombo == 0
+            ? combo.TrangThai ? $"Combo mới: {combo.TenCombo}" : null
+            : DoiGia(combo.TenCombo, giaCu, combo.GiaCombo));
         transaction.Commit();
         return maCombo;
     });
 
-    public void DatConHang(int maMonAn, bool conHang) =>
-        DatCo("UPDATE dbo.MonAn SET ConHang = @GiaTri WHERE MaMonAn = @Ma", maMonAn, conHang, "món");
+    public void DatConHang(int maMonAn, bool conHang, int maNguoi) =>
+        DatCo("UPDATE dbo.MonAn SET ConHang = @GiaTri OUTPUT INSERTED.TenMonAn, DELETED.ConHang WHERE MaMonAn = @Ma",
+            maMonAn, conHang, maNguoi, "món", ten => $"{ten} {(conHang ? "đã có lại" : "đã hết")}");
 
-    public void DatTrangThaiDanhMuc(int maDanhMuc, bool trangThai) =>
-        DatCo("UPDATE dbo.DanhMuc SET TrangThai = @GiaTri WHERE MaDanhMuc = @Ma", maDanhMuc, trangThai, "danh mục");
+    public void DatTrangThaiDanhMuc(int maDanhMuc, bool trangThai, int maNguoi) =>
+        DatCo("UPDATE dbo.DanhMuc SET TrangThai = @GiaTri OUTPUT INSERTED.TenDanhMuc, DELETED.TrangThai WHERE MaDanhMuc = @Ma",
+            maDanhMuc, trangThai, maNguoi, "danh mục", ten => $"Nhóm {ten} {BanHayNgung(trangThai)}");
 
-    public void DatTrangThaiMon(int maMonAn, bool trangThai) =>
-        DatCo("UPDATE dbo.MonAn SET TrangThai = @GiaTri WHERE MaMonAn = @Ma", maMonAn, trangThai, "món");
+    public void DatTrangThaiMon(int maMonAn, bool trangThai, int maNguoi) =>
+        DatCo("UPDATE dbo.MonAn SET TrangThai = @GiaTri OUTPUT INSERTED.TenMonAn, DELETED.TrangThai WHERE MaMonAn = @Ma",
+            maMonAn, trangThai, maNguoi, "món", ten => $"{ten} {BanHayNgung(trangThai)}");
 
-    public void DatTrangThaiCombo(int maCombo, bool trangThai) =>
-        DatCo("UPDATE dbo.Combo SET TrangThai = @GiaTri WHERE MaCombo = @Ma", maCombo, trangThai, "combo");
+    public void DatTrangThaiCombo(int maCombo, bool trangThai, int maNguoi) =>
+        DatCo("UPDATE dbo.Combo SET TrangThai = @GiaTri OUTPUT INSERTED.TenCombo, DELETED.TrangThai WHERE MaCombo = @Ma",
+            maCombo, trangThai, maNguoi, "combo", ten => $"{ten} {BanHayNgung(trangThai)}");
 
-    private void DatCo(string sql, int ma, bool giaTri, string loai) => _dbHelper.ThucThi(connection =>
+    private static string BanHayNgung(bool dangBan) => dangBan ? "đã bán lại" : "đã ngừng bán";
+
+    /// <param name="sql">Trả về tên và giá trị cũ của dòng vừa sửa.</param>
+    private void DatCo(string sql, int ma, bool giaTri, int maNguoi, string loai, Func<string, string> cauBao) => _dbHelper.ThucThi(connection =>
     {
-        using var command = new SqlCommand(sql, connection);
-        command.Parameters.Add("@Ma", SqlDbType.Int).Value = ma;
-        command.Parameters.Add("@GiaTri", SqlDbType.Bit).Value = giaTri;
-        if (command.ExecuteNonQuery() != 1)
+        using var transaction = connection.BeginTransaction();
+        var dong = LenhSql.Doc(connection, transaction, sql, r => (Ten: r.GetString(0), Cu: r.GetBoolean(1)), ("@Ma", ma), ("@GiaTri", giaTri));
+        if (dong.Count != 1)
             throw new InvalidOperationException($"Không tìm thấy {loai} cần sửa.");
+        if (dong[0].Cu != giaTri)
+            ThayDoiRepository.Ghi(connection, transaction, maNguoi, cauBao(dong[0].Ten));
+        transaction.Commit();
         return true;
     });
+
+    private static string? DoiGia(string ten, decimal? cu, decimal? moi) => cu == moi ? null
+        : moi is { } gia ? $"{ten} đổi giá thành {MoTaNhatKy.Tien(gia)}" : $"{ten} tính theo tổng giá lẻ";
 
     /// <summary>Null khi thêm mới, hoặc combo chưa đặt giá riêng.</summary>
     private static decimal? LayGiaCu(SqlConnection connection, SqlTransaction transaction, string sql, int ma)

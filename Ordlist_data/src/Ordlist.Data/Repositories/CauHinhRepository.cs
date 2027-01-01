@@ -81,6 +81,7 @@ public class CauHinhRepository(DbHelper dbHelper) : ICauHinhRepository
                 MoTaNhatKy.PhanTram(cu.VatMacDinh), MoTaNhatKy.PhanTram(c.VatMacDinh));
         foreach (var (ten, giaTriCu, giaTriMoi) in MoTaNhatKy.CaiDat(cu, c))
             NhatKyRepository.Ghi(connection, transaction, maNguoi, LoaiNhatKy.DoiCaiDat, ten, giaTriCu, giaTriMoi);
+        ThayDoiRepository.Ghi(connection, transaction, maNguoi, cu.VatMacDinh == c.VatMacDinh ? null : $"VAT đổi thành {MoTaNhatKy.PhanTram(c.VatMacDinh)}");
         transaction.Commit();
         return KetQuaGhi.ThanhCong;
     });

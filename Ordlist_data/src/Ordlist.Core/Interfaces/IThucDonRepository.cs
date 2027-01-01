@@ -22,8 +22,9 @@ public interface IThucDonRepository
     int LuuMon(MonAn mon, bool doiAnh, int maNguoi);
     int LuuCombo(Combo combo, int maNguoi);
 
-    void DatConHang(int maMonAn, bool conHang);
-    void DatTrangThaiDanhMuc(int maDanhMuc, bool trangThai);
-    void DatTrangThaiMon(int maMonAn, bool trangThai);
-    void DatTrangThaiCombo(int maCombo, bool trangThai);
+    /// <summary>Bốn hàm này báo cho các máy khác theo <paramref name="maNguoi"/> nếu giá trị thật sự đổi.</summary>
+    void DatConHang(int maMonAn, bool conHang, int maNguoi);
+    void DatTrangThaiDanhMuc(int maDanhMuc, bool trangThai, int maNguoi);
+    void DatTrangThaiMon(int maMonAn, bool trangThai, int maNguoi);
+    void DatTrangThaiCombo(int maCombo, bool trangThai, int maNguoi);
 }

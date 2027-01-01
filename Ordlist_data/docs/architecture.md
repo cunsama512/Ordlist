@@ -61,7 +61,7 @@ Trang nằm trong cửa sổ chính thì kế thừa `TrangCoSo`, cách dùng gi
 - `Combo.GiaCombo` là giá riêng. Để NULL thì bán theo tổng giá lẻ.
 - Ảnh món nằm trong `MonAn.AnhMon` (JPEG, cạnh dài tối đa 480), không kèm trong `LayMon()`. `ThucDonService` nhớ ảnh theo `PhienBan` nên chỉ tải ảnh vừa đổi. Cột `HinhAnh` cũ không dùng nữa.
 - `PhienBan` của `MonAn`, `Combo`, `DanhMuc` tăng khi sửa nội dung. Lưu bằng phiên bản cũ thì bị từ chối và báo máy khác vừa sửa. Đổi Còn/Hết không tăng số này.
-- Trang danh sách kế thừa `TrangDanhSach`, tự đọc lại mỗi 5 giây và chỉ vẽ lại khi dữ liệu khác.
+- Trang danh sách kế thừa `TrangDanhSach`, tự đọc lại khi số phiên bản đổi và chỉ vẽ lại khi dữ liệu khác.
 
 ## Cài đặt, khuyến mãi, khách hàng
 
@@ -74,6 +74,15 @@ Trang nằm trong cửa sổ chính thì kế thừa `TrangCoSo`, cách dùng gi
 - Mã giảm giá: màn hình lên đơn lấy danh sách bằng `KhuyenMai.LayMaDangDung()` và gọi `KhuyenMai.KiemTraMa(ma, tamTinh)` lúc lưu và thanh toán (null là dùng được, nếu không là lý do). Hạn tính hết ngày theo đồng hồ máy chủ, mức tối thiểu so với `TamTinh`.
 - `KhachHang.LayLichSuMua(maNguoiDung, khach)` chỉ tính đơn đã thanh toán, không tính đơn hủy và đơn nháp.
 - Trang danh sách mới dùng `Controls/KhungDanhSach`, hộp thoại thêm/sửa kế thừa `Theme/FormNhapLieu`.
+
+## Đồng bộ giữa các máy
+
+- Bảng `ThayDoi` (`18_thay_doi.sql`): mỗi lần đổi thực đơn, khuyến mãi hay cài đặt thì thêm một dòng, `So` là số phiên bản. Repository gọi `ThayDoiRepository.Ghi` ở bước cuối của giao dịch. `NoiDung` NULL thì các máy tải lại mà không hiện popup.
+- `TheoDoiThayDoi` (UI) chạy trong `frmMain`, 5 giây hỏi một lần: số lớn nhất và tài khoản này còn hoạt động không. Số không đổi thì không tải, không vẽ gì. Số đổi, vừa có mạng lại, hoặc sang ngày mới (mã giảm có thể hết hạn) thì trang đang mở tải lại qua `INhanThayDoi`.
+- Số có thể nhỏ đi sau khi phục hồi bản sao lưu, nên so bằng "khác", không phải "lớn hơn".
+- Popup là `Controls/ThongBaoGoc`. Người vừa đổi không thấy popup của chính mình, trừ Chủ quán.
+- Tài khoản bị khóa: `frmMain.RaVaLuuNhapAsync` đóng hộp thoại đang mở, gọi `DonHangService.LuuNhapTruocKhiRoi` rồi về `frmLogin` kèm lý do. Đó là hàm ghi duy nhất nhận tài khoản đã khóa, và chỉ lưu nháp.
+- Danh sách đơn và phiếu bếp vẫn có nhịp hỏi riêng, vì đơn đổi liên tục và không tính vào số phiên bản này.
 
 ## Lên đơn, thanh toán, lịch sử đơn
 

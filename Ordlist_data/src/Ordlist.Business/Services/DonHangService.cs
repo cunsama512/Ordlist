@@ -152,6 +152,28 @@ public partial class DonHangService
         return Ghi(don, maNguoi, null, guiBep: false);
     }
 
+    /// <summary>
+    /// Giữ đơn đang lập khi tài khoản vừa bị khóa và máy sắp về màn hình đăng nhập. Đây là hàm ghi duy nhất cho phép tài khoản đã khóa,
+    /// nên chỉ lưu nháp: không báo bếp, không đụng đơn bếp đã nhận. Ném <see cref="LoiNghiepVuException"/> nếu không giữ được.
+    /// </summary>
+    public DonHang LuuNhapTruocKhiRoi(DonHang don, int maNguoi)
+    {
+        if (_nguoiDungRepository.LayTheoMa(maNguoi) is null)
+            throw new KhongDuQuyenException("Không tìm thấy tài khoản.");
+        if (don.DaGuiBep)
+            throw new LoiNghiepVuException("Bếp đã nhận đơn này nên phần sửa thêm không tự lưu được.");
+        try
+        {
+            KiemTra(don, hoiMonHet: false);
+        }
+        catch (LoiNghiepVuException)
+        {
+            // Giá, VAT hay mã giảm vừa đổi thì lần đầu đã cập nhật vào đơn. Còn lỗi khác thì lần này vẫn ném ra.
+            KiemTra(don, hoiMonHet: false);
+        }
+        return Ghi(don, maNguoi, null, guiBep: false);
+    }
+
     /// <summary>Lưu đơn và xếp phiếu cho bếp. Đơn đã gửi trước đó thì bếp chỉ nhận phần thay đổi.</summary>
     public DonHang GuiBep(DonHang don, int maNguoi)
     {

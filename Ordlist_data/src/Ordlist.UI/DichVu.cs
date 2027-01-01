@@ -19,6 +19,7 @@ public sealed class DichVu
     public NhatKyService NhatKy { get; }
     public DonHangService DonHang { get; }
     public PhieuBepService PhieuBep { get; }
+    public ThayDoiService ThayDoi { get; }
 
     /// <summary>Chỉ có ở máy giữ dữ liệu của bản nhà hàng; null thì ẩn nút "Cho máy khác kết nối".</summary>
     public KetNoiMangService? KetNoiMang { get; }
@@ -28,6 +29,7 @@ public sealed class DichVu
         var nguoiDungRepository = new NguoiDungRepository(dbHelper);
         PhieuBep = new PhieuBepService(new PhieuBepRepository(dbHelper), nguoiDungRepository);
         DonHang = new DonHangService(new DonHangRepository(dbHelper), nguoiDungRepository);
+        ThayDoi = new ThayDoiService(new ThayDoiRepository(dbHelper));
         Auth = new AuthService(nguoiDungRepository);
         MaKhoiPhuc = new MaKhoiPhucService(new MaKhoiPhucRepository(dbHelper), Auth);
         var caLamRepository = new CaLamRepository(dbHelper);

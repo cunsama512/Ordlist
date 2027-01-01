@@ -1,17 +1,18 @@
 using Ordlist.Core.Exceptions;
+using Ordlist.UI.Forms.Main;
 using Ordlist.UI.Theme;
 
 namespace Ordlist.UI.Forms.Menu;
 
 /// <summary>Phần chung của trang Thực đơn và trang Combo: tiêu đề, hàng lọc, hàng nút, bảng và dòng thông báo.</summary>
-public abstract class TrangDanhSach : TrangCoSo
+public abstract class TrangDanhSach : TrangCoSo, INhanThayDoi
 {
     private readonly Label _lblTieuDe = new();
     private readonly Label _lblThongBao = new();
     private readonly FlowLayoutPanel _pnlLoc = new();
     private readonly FlowLayoutPanel _pnlNut = new();
 
-    private readonly System.Windows.Forms.Timer _dongHo = new() { Interval = 5000 };
+    private bool _canLamMoi;
     private int _luotDoc;
     private bool _dangLamMoi;
     private bool _dangMatKetNoi;
@@ -74,17 +75,19 @@ public abstract class TrangDanhSach : TrangCoSo
     {
         base.OnLoad(e);
         await TaiLaiAsync();
-        if (IsDisposed)
-            return;
-        _dongHo.Tick += async (_, _) => await LamMoiNgamAsync();
-        _dongHo.Start();
     }
 
-    protected override void Dispose(bool disposing)
+    public async void DaHoi(bool coDoi)
     {
-        if (disposing)
-            _dongHo.Dispose();
-        base.Dispose(disposing);
+        _canLamMoi |= coDoi;
+        if (_canLamMoi || _dangMatKetNoi)
+            await LamMoiNgamAsync();
+    }
+
+    public void MatKetNoi(string thongBao)
+    {
+        _dangMatKetNoi = true;
+        Bao("Đang hiện dữ liệu cũ. " + thongBao, laLoi: true);
     }
 
     protected async Task TaiLaiAsync(string? thongBao = null)
@@ -92,7 +95,10 @@ public abstract class TrangDanhSach : TrangCoSo
         _luotDoc++;
         Action? capNhat = null;
         if (!await ChayAsync(() => capNhat = DocDuLieu()))
+        {
+            _canLamMoi = true;
             return;
+        }
         _dangMatKetNoi = false;
         if (capNhat is null)
             HienDanhSach();
@@ -102,20 +108,24 @@ public abstract class TrangDanhSach : TrangCoSo
             Bao(thongBao);
     }
 
-    /// <summary>Lấy thay đổi từ các máy khác mỗi 5 giây, chỉ vẽ lại khi dữ liệu thật sự khác.</summary>
+    /// <summary>Lấy thay đổi từ các máy khác khi số phiên bản đổi, chỉ vẽ lại khi dữ liệu thật sự khác.</summary>
     private async Task LamMoiNgamAsync()
     {
         // Đang mở hộp thoại thì cửa sổ chính bị khóa: để yên cho tới khi đóng.
         if (_dangLamMoi || !_pnlNut.Enabled || FindForm() is not { CanFocus: true })
             return;
         _dangLamMoi = true;
+        _canLamMoi = false;
         var luot = ++_luotDoc;
         try
         {
             var capNhat = await Task.Run(DocDuLieu);
             // Trong lúc đọc mà người dùng vừa lưu thì bỏ kết quả cũ này.
             if (IsDisposed || luot != _luotDoc)
+            {
+                _canLamMoi = true;
                 return;
+            }
             capNhat?.Invoke();
             if (_dangMatKetNoi && capNhat is null)
                 HienDanhSach();
@@ -125,8 +135,7 @@ public abstract class TrangDanhSach : TrangCoSo
         {
             if (IsDisposed || luot != _luotDoc)
                 return;
-            _dangMatKetNoi = true;
-            Bao("Đang hiện dữ liệu cũ. " + ex.Message, laLoi: true);
+            MatKetNoi(ex.Message);
         }
         finally
         {

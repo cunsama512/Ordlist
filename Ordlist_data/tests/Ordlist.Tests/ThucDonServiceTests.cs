@@ -247,10 +247,10 @@ public class ThucDonServiceTests
         public IReadOnlyDictionary<int, byte[]> LayAnh(IReadOnlyCollection<int> ma) => new Dictionary<int, byte[]>();
         public int LuuMon(MonAn m, bool doiAnh, int maNguoi) => m.MaMonAn = Luu(_mon, m, m.MaMonAn);
         public int LuuCombo(Combo c, int maNguoi) => c.MaCombo = Luu(_combo, c, c.MaCombo);
-        public void DatConHang(int ma, bool giaTri) => _mon[ma - 1].ConHang = giaTri;
-        public void DatTrangThaiDanhMuc(int ma, bool giaTri) => _danhMuc[ma - 1].TrangThai = giaTri;
-        public void DatTrangThaiMon(int ma, bool giaTri) => _mon[ma - 1].TrangThai = giaTri;
-        public void DatTrangThaiCombo(int ma, bool giaTri) => _combo[ma - 1].TrangThai = giaTri;
+        public void DatConHang(int ma, bool giaTri, int maNguoi) => _mon[ma - 1].ConHang = giaTri;
+        public void DatTrangThaiDanhMuc(int ma, bool giaTri, int maNguoi) => _danhMuc[ma - 1].TrangThai = giaTri;
+        public void DatTrangThaiMon(int ma, bool giaTri, int maNguoi) => _mon[ma - 1].TrangThai = giaTri;
+        public void DatTrangThaiCombo(int ma, bool giaTri, int maNguoi) => _combo[ma - 1].TrangThai = giaTri;
 
         private static int Luu<T>(List<T> danhSach, T moi, int ma)
         {

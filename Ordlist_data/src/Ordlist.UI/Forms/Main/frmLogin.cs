@@ -18,8 +18,12 @@ public partial class frmLogin : FormCoSo
     private readonly KhungO _khungMatKhau;
     private readonly Font _phongTenApp = new("Segoe UI", 12F, FontStyle.Bold);
 
-    public frmLogin(DichVu dichVu)
+    private string? _lyDoBiRa;
+
+    /// <param name="lyDoBiRa">Khác null thì hiện thông báo vì sao người dùng bị đưa về đây.</param>
+    public frmLogin(DichVu dichVu, string? lyDoBiRa = null)
     {
+        _lyDoBiRa = lyDoBiRa;
         _dichVu = dichVu;
         _authService = dichVu.Auth;
         InitializeComponent();
@@ -39,6 +43,7 @@ public partial class frmLogin : FormCoSo
         txtTaiKhoan.Text = caiDat.TenDangNhap ?? string.Empty;
         chkGhiNho.Checked = caiDat.TenDangNhap is not null;
         DatConTro();
+        BaoLyDoBiRa();
     }
 
     protected override async void OnLoad(EventArgs e)
@@ -207,7 +212,10 @@ public partial class frmLogin : FormCoSo
         manHinhChinh.FormClosed += (_, _) =>
         {
             if (manHinhChinh.DaDangXuat)
+            {
+                _lyDoBiRa = manHinhChinh.LyDoBiRa;
                 HienLaiSauDangXuat();
+            }
             else
                 Close(); // Người dùng chọn Thoát: đóng luôn ứng dụng.
         };
@@ -223,7 +231,17 @@ public partial class frmLogin : FormCoSo
         Show();
         Activate();
         DatConTro();
+        BaoLyDoBiRa();
         _ = TaiThongTinQuanAsync(); // Chủ quán có thể vừa đổi tên quán hay slogan.
+    }
+
+    /// <summary>Giữ tới khi người dùng bấm vào, vì họ có thể đang không nhìn màn hình lúc bị đưa ra.</summary>
+    private void BaoLyDoBiRa()
+    {
+        if (_lyDoBiRa is not { } lyDo)
+            return;
+        _lyDoBiRa = null;
+        ThongBaoGoc.Hien(this, "Đã đăng xuất khỏi máy này", [lyDo], tuTat: false);
     }
 
     private void LuuTenDangNhap(string ten)

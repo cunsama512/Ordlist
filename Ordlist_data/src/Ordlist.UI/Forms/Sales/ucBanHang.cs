@@ -4,6 +4,7 @@ using Ordlist.Core.BanHang;
 using Ordlist.Core.Entities;
 using Ordlist.Core.Enums;
 using Ordlist.Core.Exceptions;
+using Ordlist.UI.Forms.Main;
 using Ordlist.UI.Forms.Shifts;
 using Ordlist.UI.Controls;
 using Ordlist.UI.Printing;
@@ -12,9 +13,8 @@ using Ordlist.UI.Theme;
 namespace Ordlist.UI.Forms.Sales;
 
 /// <summary>Lên đơn: thẻ món và combo bên trái, đơn đang lập bên phải.</summary>
-public class ucBanHang : TrangCoSo
+public class ucBanHang : TrangCoSo, INhanThayDoi
 {
-    private const int GiayLamMoi = 10;
     private const int RongDon = 486, RongDonItNhat = 404;
     private const int RongNhom = 172;
     private const int NhomTatCa = 0, NhomCombo = -1;
@@ -55,7 +55,6 @@ public class ucBanHang : TrangCoSo
     private readonly Button _btnLuuNhap = new();
     private readonly Button _btnGuiBep = new();
     private readonly Button _btnThanhToan = new();
-    private readonly System.Windows.Forms.Timer _dongHo = new() { Interval = GiayLamMoi * 1000 };
     private readonly ToolTip _toolTip = new();
 
     private readonly Dictionary<int, TheMonControl> _theMon = [];
@@ -69,6 +68,7 @@ public class ucBanHang : TrangCoSo
     private DongMon? _vuaThem; // Dòng chứa món vừa bấm thêm, để bấm nhanh trạng thái cho đúng một phần đó.
     private bool _dangNap;
     private bool _dangLamMoi;
+    private bool _canLamMoi = true; // Thực đơn trên màn hình có thể đã cũ. Chỉ hết khi tải lại xong.
     private bool _dangXuLy;
     private bool _dangChinhConHet; // Bấm vào thẻ thì đổi Còn/Hết, không thêm vào đơn.
     private readonly HashSet<int> _monDangDoi = [];
@@ -98,7 +98,6 @@ public class ucBanHang : TrangCoSo
         PerformLayout();
 
         _pnlDon.Enabled = false;
-        _dongHo.Tick += async (_, _) => await LamMoiAsync();
     }
 
     private bool DuocThuTien => DonHangService.DuocThuTien(_nguoiDung.VaiTro);
@@ -466,7 +465,6 @@ public class ucBanHang : TrangCoSo
     protected override async void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
-        _dongHo.Start();
         await LamMoiAsync();
         await TaiAnhAsync();
     }
@@ -475,7 +473,6 @@ public class ucBanHang : TrangCoSo
     {
         if (disposing)
         {
-            _dongHo.Dispose();
             _toolTip.Dispose();
             foreach (var anh in _anh.Values)
                 anh.Dispose();
@@ -483,29 +480,45 @@ public class ucBanHang : TrangCoSo
         base.Dispose(disposing);
     }
 
-    /// <summary>Chạy định kỳ để giá và Còn/Hết do máy khác đổi hiện lên đây. Mất kết nối thì giữ nguyên màn hình và thử lại.</summary>
+    public async void DaHoi(bool coDoi)
+    {
+        _canLamMoi |= coDoi;
+        if (_canLamMoi)
+            await LamMoiAsync();
+    }
+
+    public void MatKetNoi(string thongBao)
+    {
+        _lblTrangThai.ForeColor = GiaoDien.Mau.Loi;
+        _lblTrangThai.Text = $"{thongBao} Đơn đang lập vẫn được giữ, ứng dụng đang tự thử lại.";
+    }
+
+    /// <summary>Tải lại thực đơn. Mất kết nối hoặc đang bận thì giữ nguyên màn hình, lần hỏi sau thử lại.</summary>
     private async Task LamMoiAsync()
     {
         if (_dangLamMoi || _dangXuLy)
             return;
         _dangLamMoi = true;
         var luot = _luotDoiConHet;
+        _canLamMoi = false; // Đặt trước khi đọc: có thay đổi mới trong lúc đọc thì vẫn được tải thêm lần nữa.
         try
         {
             var moi = await Task.Run(_service.LayThucDon);
             // Vừa đổi Còn/Hết trong lúc đọc thì bản đọc được có thể đã cũ, chờ lượt sau.
             if (IsDisposed || luot != _luotDoiConHet)
+            {
+                _canLamMoi = true;
                 return;
+            }
             NhanThucDon(moi);
             _lblTrangThai.ForeColor = GiaoDien.Mau.ChuPhu;
-            _lblTrangThai.Text = $"{moi.Mon.Count} món, {moi.Combo.Count} combo. Tự cập nhật mỗi {GiayLamMoi} giây.";
+            _lblTrangThai.Text = $"{moi.Mon.Count} món, {moi.Combo.Count} combo. Tự cập nhật khi có thay đổi.";
         }
         catch (Exception ex) when (HopThoai.LaLoiDaBiet(ex))
         {
-            if (IsDisposed)
-                return;
-            _lblTrangThai.ForeColor = GiaoDien.Mau.Loi;
-            _lblTrangThai.Text = $"{ex.Message} Đơn đang lập vẫn được giữ, ứng dụng đang tự thử lại.";
+            _canLamMoi = true;
+            if (!IsDisposed)
+                MatKetNoi(ex.Message);
         }
         finally
         {

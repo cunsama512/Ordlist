@@ -58,6 +58,7 @@ public class KhuyenMaiRepository(DbHelper dbHelper) : IKhuyenMaiRepository
         {
             command.ExecuteNonQuery();
             GhiNhatKy(connection, transaction, maNguoi, $"Thêm mã {giamGia.MaCode}", null, MoTaNhatKy.MaGiam(giamGia));
+            ThayDoiRepository.Ghi(connection, transaction, maNguoi, giamGia.TrangThai ? $"Mã giảm giá mới: {giamGia.MaCode}, {giamGia.TenGiamGia}" : null);
             transaction.Commit();
             return KetQuaGhi.ThanhCong;
         }
@@ -83,6 +84,8 @@ public class KhuyenMaiRepository(DbHelper dbHelper) : IKhuyenMaiRepository
         if (Sua(command, giamGia.PhienBan) is not KetQuaGhi.ThanhCong and var loi)
             return loi;
         GhiNhatKy(connection, transaction, maNguoi, $"Mã {cu!.MaCode}", MoTaNhatKy.MaGiam(cu), MoTaNhatKy.MaGiam(giamGia));
+        ThayDoiRepository.Ghi(connection, transaction, maNguoi,
+            CauBao($"Mã {cu.MaCode}", cu.TrangThai, giamGia.TrangThai, MoTaNhatKy.MaGiam(cu) != MoTaNhatKy.MaGiam(giamGia)));
         transaction.Commit();
         return KetQuaGhi.ThanhCong;
     });
@@ -137,6 +140,7 @@ public class KhuyenMaiRepository(DbHelper dbHelper) : IKhuyenMaiRepository
         ThemThamSo(command, phuPhi);
         command.ExecuteNonQuery();
         GhiNhatKy(connection, transaction, maNguoi, $"Thêm phụ phí {phuPhi.TenPhuPhi}", null, MoTaNhatKy.PhuPhi(phuPhi));
+        ThayDoiRepository.Ghi(connection, transaction, maNguoi, phuPhi.TrangThai ? $"Phụ phí mới: {phuPhi.TenPhuPhi}" : null);
         transaction.Commit();
         return true;
     });
@@ -157,9 +161,15 @@ public class KhuyenMaiRepository(DbHelper dbHelper) : IKhuyenMaiRepository
         if (Sua(command, phuPhi.PhienBan) is not KetQuaGhi.ThanhCong and var loi)
             return loi;
         GhiNhatKy(connection, transaction, maNguoi, $"Phụ phí {cu!.TenPhuPhi}", MoTaNhatKy.PhuPhi(cu), MoTaNhatKy.PhuPhi(phuPhi));
+        ThayDoiRepository.Ghi(connection, transaction, maNguoi,
+            CauBao($"Phụ phí {cu.TenPhuPhi}", cu.TrangThai, phuPhi.TrangThai, MoTaNhatKy.PhuPhi(cu) != MoTaNhatKy.PhuPhi(phuPhi)));
         transaction.Commit();
         return KetQuaGhi.ThanhCong;
     });
+
+    /// <summary>Null khi nhân viên không cần biết: không đổi gì, hoặc sửa một khoản đang tắt.</summary>
+    private static string? CauBao(string ten, bool dangBat, bool bat, bool coDoi) =>
+        dangBat != bat ? $"{ten} {(bat ? "đã bật lại" : "đã tắt")}" : bat && coDoi ? $"{ten} vừa được sửa" : null;
 
     private static void GhiNhatKy(SqlConnection connection, SqlTransaction transaction, int maNguoi, string doiTuong, string? cu, string moi)
     {

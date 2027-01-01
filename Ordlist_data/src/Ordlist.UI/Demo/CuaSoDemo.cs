@@ -21,9 +21,10 @@ internal static class CuaSoDemo
 
     public static void Chay(string? vai, bool moDangNhap, DichVu dichVu, string chuoiKetNoi)
     {
+        string? lyDoBiRa = null;
         if (vai is not null)
         {
-            if (!ChayVai(vai, dichVu))
+            if (!ChayVai(vai, dichVu, out lyDoBiRa))
                 return;
         }
         else if (!moDangNhap && DuLieuDemo.LaCsdlDemo(chuoiKetNoi))
@@ -32,14 +33,15 @@ internal static class CuaSoDemo
             return;
         }
 
-        var dangNhap = new frmLogin(dichVu);
+        var dangNhap = new frmLogin(dichVu, lyDoBiRa);
         dangNhap.Text += " (bản demo)";
         Application.Run(dangNhap);
     }
 
     /// <summary>Trả về true khi cần mở màn hình đăng nhập: người dùng đăng xuất, hoặc mật khẩu mẫu đã bị đổi.</summary>
-    private static bool ChayVai(string vai, DichVu dichVu)
+    private static bool ChayVai(string vai, DichVu dichVu, out string? lyDoBiRa)
     {
+        lyDoBiRa = null;
         CaiDatNguoiDung.HienTai.TenDangNhap ??= vai;
         try
         {
@@ -57,6 +59,7 @@ internal static class CuaSoDemo
                     vung.Y + (vung.Height - form.Height) * viTri / (CacVai.Length - 1));
             };
             Application.Run(form);
+            lyDoBiRa = form.LyDoBiRa;
             return form.DaDangXuat;
         }
         catch (LoiCsdlException)

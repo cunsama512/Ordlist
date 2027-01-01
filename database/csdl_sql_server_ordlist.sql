@@ -25,6 +25,7 @@ GO
 -- Danh sách cập nhật đã chạy, do ứng dụng tự ghi (xem cap_nhat/README.md).
 IF OBJECT_ID(N'dbo.PhienBanCsdl', N'U') IS NOT NULL DROP TABLE dbo.PhienBanCsdl;
 IF OBJECT_ID(N'dbo.NhatKy', N'U') IS NOT NULL DROP TABLE dbo.NhatKy;
+IF OBJECT_ID(N'dbo.ThayDoi', N'U') IS NOT NULL DROP TABLE dbo.ThayDoi;
 IF OBJECT_ID(N'dbo.KichHoat', N'U') IS NOT NULL DROP TABLE dbo.KichHoat;
 IF OBJECT_ID(N'dbo.ThanhToan', N'U') IS NOT NULL DROP TABLE dbo.ThanhToan;
 IF OBJECT_ID(N'dbo.ChiTietPhuPhi', N'U') IS NOT NULL DROP TABLE dbo.ChiTietPhuPhi;
@@ -370,6 +371,15 @@ CREATE TABLE dbo.KichHoat (
     MaMay VARCHAR(20) NOT NULL CONSTRAINT PK_KichHoat PRIMARY KEY,
     MaKichHoat VARCHAR(200) NOT NULL,
     NgayKichHoat DATETIME NOT NULL CONSTRAINT DF_KichHoat_Ngay DEFAULT (GETDATE())
+);
+GO
+
+-- Số phiên bản để các máy biết khi nào cần tải lại, giống 18_thay_doi.sql.
+CREATE TABLE dbo.ThayDoi (
+    So INT NOT NULL CONSTRAINT PK_ThayDoi PRIMARY KEY,
+    Luc DATETIME NOT NULL CONSTRAINT DF_ThayDoi_Luc DEFAULT (GETDATE()),
+    MaNguoi INT NULL,                           -- người đổi
+    NoiDung NVARCHAR(300) NULL                  -- câu hiện ở popup; NULL thì chỉ tải lại, không báo
 );
 GO
 

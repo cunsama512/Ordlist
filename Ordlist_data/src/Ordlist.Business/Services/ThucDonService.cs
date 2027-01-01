@@ -168,25 +168,25 @@ public partial class ThucDonService
     public void DoiConHang(int maNguoiThucHien, int maMonAn, bool conHang)
     {
         YeuCauVaiTro(maNguoiThucHien, "Chỉ Chủ quán và Thu ngân được đổi Còn/Hết.", VaiTro.ChuQuan, VaiTro.ThuNgan);
-        _repository.DatConHang(maMonAn, conHang);
+        _repository.DatConHang(maMonAn, conHang, maNguoiThucHien);
     }
 
     public void AnHienDanhMuc(int maNguoiThucHien, int maDanhMuc, bool hien)
     {
         YeuCauChuQuan(maNguoiThucHien);
-        _repository.DatTrangThaiDanhMuc(maDanhMuc, hien);
+        _repository.DatTrangThaiDanhMuc(maDanhMuc, hien, maNguoiThucHien);
     }
 
     public void AnHienMon(int maNguoiThucHien, int maMonAn, bool hien)
     {
         YeuCauChuQuan(maNguoiThucHien);
-        _repository.DatTrangThaiMon(maMonAn, hien);
+        _repository.DatTrangThaiMon(maMonAn, hien, maNguoiThucHien);
     }
 
     public void AnHienCombo(int maNguoiThucHien, int maCombo, bool hien)
     {
         YeuCauChuQuan(maNguoiThucHien);
-        _repository.DatTrangThaiCombo(maCombo, hien);
+        _repository.DatTrangThaiCombo(maCombo, hien, maNguoiThucHien);
     }
 
     /// <summary>Mã kế tiếp theo kiểu các món cùng danh mục, ví dụ đã có MC01 đến MC10 thì gợi ý MC11.</summary>
